@@ -1,0 +1,12 @@
+# Site settings
+title: devoops
+email: antoine.galataud@gmail.com
+description: > # this means to ignore newlines until "baseurl:"
+  Another blog about development, with particular focus on Java, Groovy, NoSQL, IMDG, and some popular frameworks.
+baseurl: "" # the subpath of your site, e.g. /blog/
+url: "https://antoine-galataud.github.com/blog" # the base hostname & protocol for your site
+twitter_username: abs_antig
+github_username:  antoine-galataud
+
+# Build settings
+markdown: kramdown

@@ -1,0 +1,10 @@
+---
+layout: post
+title:  "Init"
+date:   2014-10-24 09:32:17
+categories: 
+---
+
+This is my first post and it officially launches this blog. 
+
+
