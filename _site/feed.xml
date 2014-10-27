@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>devoops</title>
+    <title>Random thoughts</title>
     <description>Another blog about development, with particular focus on Java, Groovy, NoSQL, IMDG, and some popular frameworks.
 </description>
-    <link>https://antoine-galataud.github.com/blog/</link>
-    <atom:link href="https://antoine-galataud.github.com/blog/feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Fri, 24 Oct 2014 11:12:56 +0200</pubDate>
-    <lastBuildDate>Fri, 24 Oct 2014 11:12:56 +0200</lastBuildDate>
+    <link>https://antoine-galataud.github.com//</link>
+    <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
+    <pubDate>Mon, 27 Oct 2014 12:50:37 +0100</pubDate>
+    <lastBuildDate>Mon, 27 Oct 2014 12:50:37 +0100</lastBuildDate>
     <generator>Jekyll v2.4.0</generator>
     
       <item>
@@ -16,8 +16,8 @@
 
 </description>
         <pubDate>Fri, 24 Oct 2014 11:32:17 +0200</pubDate>
-        <link>https://antoine-galataud.github.com/blog/2014/10/24/init.html</link>
-        <guid isPermaLink="true">https://antoine-galataud.github.com/blog/2014/10/24/init.html</guid>
+        <link>https://antoine-galataud.github.com//2014/10/24/init.html</link>
+        <guid isPermaLink="true">https://antoine-galataud.github.com//2014/10/24/init.html</guid>
         
         
       </item>
