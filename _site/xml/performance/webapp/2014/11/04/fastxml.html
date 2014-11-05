@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>Tips for fast XML processing</title>
+    <meta name="description" content="Another blog about development, with particular focus on Java, Groovy, NoSQL, IMDG, and some popular frameworks.
+">
+
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="canonical" href="https://antoine-galataud.github.com//xml/performance/webapp/2014/11/04/fastxml.html">
+</head>
+
+
+  <body>
+
+    <header class="site-header">
+
+  <div class="wrapper">
+
+    <a class="site-title" href="/">Random thoughts</a>
+
+    <nav class="site-nav">
+      <a href="#" class="menu-icon">
+        <svg viewBox="0 0 18 15">
+          <path fill="#424242" d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.031C17.335,0,18,0.665,18,1.484L18,1.484z"/>
+          <path fill="#424242" d="M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0c0-0.82,0.665-1.484,1.484-1.484 h15.031C17.335,6.031,18,6.696,18,7.516L18,7.516z"/>
+          <path fill="#424242" d="M18,13.516C18,14.335,17.335,15,16.516,15H1.484C0.665,15,0,14.335,0,13.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.031C17.335,12.031,18,12.696,18,13.516L18,13.516z"/>
+        </svg>
+      </a>
+
+      <div class="trigger">
+        
+          
+          <a class="page-link" href="/about/">About</a>
+          
+        
+          
+        
+          
+        
+          
+        
+      </div>
+    </nav>
+
+  </div>
+
+</header>
+
+
+    <div class="page-content">
+      <div class="wrapper">
+        <div class="post">
+
+  <header class="post-header">
+    <h1 class="post-title">Tips for fast XML processing</h1>
+    <p class="post-meta">Nov 4, 2014</p>
+  </header>
+
+  <article class="post-content">
+    <h2 id="context">Context</h2>
+
+<p>XML processing is a known performance bottleneck in many applications. Wether it is in large files reading/writing during ETL phases, dealing with external xml sources (web services) or performing transformations from one domain to another with XML as a source, an intermediary or a target.
+Here I&#39;m going to give few tips regarding the latter case (huge XML files processing may come in a future post).</p>
+
+<p>In the application I&#39;m currently developping, we have a data repository represented by a XML file. This file contains entries representing separated and quite light blocks of data. In the application flow, a process may query this file to pick one or several entries to enrich a previously calculated result, then transform the whole thing into a domain object (POJO).</p>
+
+<p>This raises several performance questions:
+* How to access the file efficiently without loading the whole XML document each time?
+* How to process each entry and transform the result in a fast manner, keeping in mind that we are in a multi-threaded process?
+* Do we need to redo the same when the same data is requested several times?</p>
+
+<h2 id="file-access">File access</h2>
+
+<p>To be able to quickly find an entry in a huge file, a task responsible for indexing entries is run on application startup. It produces a .index file, only if none exists or if current .index file is older than XML file.
+For each indexed entry, the file contains 3 information: the entry Id (ID tag for each entry), the position of the first character of the tag (opening &lt;) and the length of the entry.</p>
+
+<p>When an entry or a set of entries are then requested, the following code is used to read the file and generate the domain object(s)</p>
+<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">List</span><span class="o">&lt;</span><span class="n">DomainObject</span><span class="o">&gt;</span> <span class="nf">findAndTransform</span><span class="o">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span> <span class="n">ids</span><span class="o">)</span> <span class="o">{</span>
+  <span class="n">List</span><span class="o">&lt;</span><span class="n">DomainObject</span><span class="o">&gt;</span> <span class="n">results</span> <span class="o">=</span> <span class="k">new</span> <span class="n">ArrayList</span><span class="o">&lt;</span><span class="n">DomainObject</span><span class="o">&gt;();</span>
+  <span class="n">RandomAccessFile</span> <span class="n">reader</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+  <span class="n">FileChannel</span> <span class="n">channel</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+
+  <span class="k">try</span> <span class="o">{</span>
+
+    <span class="n">reader</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">RandomAccessFile</span><span class="o">(</span><span class="n">listFile</span><span class="o">,</span> <span class="s">&quot;r&quot;</span><span class="o">);</span>
+    <span class="n">channel</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="na">getChannel</span><span class="o">();</span>
+
+    <span class="k">for</span> <span class="o">(</span><span class="n">String</span> <span class="n">id</span> <span class="o">:</span> <span class="n">ids</span><span class="o">)</span> <span class="o">{</span>
+      <span class="c1">//Find index entry</span>
+      <span class="n">IndexEntry</span> <span class="n">entry</span> <span class="o">=</span> <span class="n">indexMap</span> <span class="o">!=</span> <span class="kc">null</span> <span class="o">?</span> <span class="n">indexMap</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="n">id</span><span class="o">)</span> <span class="o">:</span> <span class="kc">null</span><span class="o">;</span>
+      <span class="n">ByteBuffer</span> <span class="n">data</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+
+      <span class="k">if</span> <span class="o">(</span><span class="n">entry</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">//Read at position with known length</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">ByteBuffer</span><span class="o">.</span><span class="na">allocate</span><span class="o">(</span><span class="n">entry</span><span class="o">.</span><span class="na">length</span><span class="o">);</span>
+        <span class="n">channel</span><span class="o">.</span><span class="na">read</span><span class="o">(</span><span class="n">data</span><span class="o">,</span><span class="n">entry</span><span class="o">.</span><span class="na">position</span><span class="o">);</span> 
+
+        <span class="n">DomainObject</span> <span class="n">result</span> <span class="o">=</span> <span class="n">toDomainObject</span><span class="o">(</span><span class="n">data</span><span class="o">.</span><span class="na">array</span><span class="o">());</span>
+        <span class="n">results</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">result</span><span class="o">);</span>
+      <span class="o">}</span>
+    <span class="o">}</span>
+
+  <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="n">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="n">logger</span><span class="o">.</span><span class="na">error</span><span class="o">(</span><span class="s">&quot;Error getting details of XML entity #&quot;</span> <span class="o">+</span> <span class="n">ids</span><span class="o">,</span> <span class="n">e</span><span class="o">);</span>
+  <span class="o">}</span> <span class="k">finally</span> <span class="o">{</span>
+    <span class="k">if</span> <span class="o">(</span><span class="n">channel</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+      <span class="k">try</span> <span class="o">{</span>
+        <span class="n">reader</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+        <span class="n">channel</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+      <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="n">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{}</span>
+  <span class="o">}</span>
+  <span class="k">return</span> <span class="n">results</span><span class="o">;</span>
+<span class="o">}</span>
+</code></pre></div>
+<h2 id="xml-transformation">XML Transformation</h2>
+
+<p>This is what was causing severe slowdowns in the process. Especially, factories and document builders instantiation are CPU and resource loading eaters. Roughly, 2/3 of the whole process time.
+To overcome this, I benchmarked SAX (previously used) against StAX, and restricted the test to JDK-provided implementations (didn&#39;t tested other libraries). In my use case, StAX performed significantly better but we still needed to create factories (input and transformer), which are not thread-safe<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>. </p>
+
+<p>Here I used <code>ThreadLocal</code> mechanism to allow creating factories and transformer just once per thread, and reusing for the whole life of the thread.
+Using ThreadLocal have known drawbacks: if the thread is returned to a pool (cached thread pool or container core pool that serves HTTP requests), the ThreadLocal will not be removed and may be read when thread is reused. For instance this can lead to security issues (security context propagated unduely), or <code>ClassLoader</code> leaks, preventing safe reload of application in the container (ending with OutOfMemory errors in PermGen space).</p>
+
+<p>In my case, I&#39;m using a separate <code>ExecutorService</code> which is shutdown at the end of the process. This allows me to forget the cleanup of my threads (destroyed with the executor). 
+Note that here, it may still be a good idea to attach such ThreadLocal to container threads, as it may http requests benefit from performance improvements. This would however require some cleanup on application unloading.</p>
+
+<p>Sample of XML parser using StAX and <code>ThreadLocal</code>. Starting with the holder utility:</p>
+<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kn">package</span> <span class="n">com</span><span class="o">.</span><span class="na">example</span><span class="o">.</span><span class="na">xml</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">javax.xml.stream.XMLInputFactory</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javax.xml.transform.Transformer</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javax.xml.transform.TransformerFactory</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">org.apache.log4j.Logger</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">FastXmlUtils</span> <span class="o">{</span>
+
+    <span class="kd">static</span> <span class="kd">final</span> <span class="n">String</span>                            <span class="n">TRANSFORMER_FACTORY_CLASS</span> <span class="o">=</span> <span class="s">&quot;com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl&quot;</span><span class="o">;</span>
+
+    <span class="kd">private</span> <span class="n">TransformerFactory</span>                     <span class="n">transformerFactory</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="n">XMLInputFactory</span>                        <span class="n">inputFactory</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="n">Transformer</span>                            <span class="n">transformer</span><span class="o">;</span>
+
+    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="n">ThreadLocal</span><span class="o">&lt;</span><span class="n">FastXmlUtils</span><span class="o">&gt;</span> <span class="n">threadLocal</span>               <span class="o">=</span> <span class="k">new</span> <span class="n">ThreadLocal</span><span class="o">&lt;</span><span class="n">FastXmlUtils</span><span class="o">&gt;()</span> <span class="o">{</span>
+                                                                                 <span class="kd">protected</span> <span class="n">FastXmlUtils</span> <span class="nf">initialValue</span><span class="o">()</span> <span class="o">{</span>
+                                                                                     <span class="k">return</span> <span class="k">new</span> <span class="nf">FastXmlUtils</span><span class="o">();</span>
+                                                                                 <span class="o">}</span>
+                                                                             <span class="o">};</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="n">FastXmlUtils</span> <span class="nf">getThreadLocalInstance</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">threadLocal</span><span class="o">.</span><span class="na">get</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="kt">void</span> <span class="nf">cleanUp</span><span class="o">()</span> <span class="o">{</span>
+        <span class="n">threadLocal</span><span class="o">.</span><span class="na">remove</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="kd">private</span> <span class="nf">FastXmlUtils</span><span class="o">()</span> <span class="o">{</span>
+        <span class="n">transformerFactory</span> <span class="o">=</span> <span class="n">TransformerFactory</span><span class="o">.</span><span class="na">newInstance</span><span class="o">(</span><span class="n">TRANSFORMER_FACTORY_CLASS</span><span class="o">,</span> <span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">class</span><span class="o">.</span><span class="na">getClassLoader</span><span class="o">());</span>
+        <span class="n">inputFactory</span> <span class="o">=</span> <span class="n">javax</span><span class="o">.</span><span class="na">xml</span><span class="o">.</span><span class="na">stream</span><span class="o">.</span><span class="na">XMLInputFactory</span><span class="o">.</span><span class="na">newInstance</span><span class="o">();</span>
+        <span class="k">try</span> <span class="o">{</span>
+            <span class="n">transformer</span> <span class="o">=</span> <span class="n">transformerFactory</span><span class="o">.</span><span class="na">newTransformer</span><span class="o">();</span>
+        <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="n">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+            <span class="n">Logger</span><span class="o">.</span><span class="na">getLogger</span><span class="o">(</span><span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">class</span><span class="o">).</span><span class="na">error</span><span class="o">(</span><span class="s">&quot;Exception initializing FastXmlUtils&quot;</span><span class="o">,</span> <span class="n">e</span><span class="o">);</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="n">XMLInputFactory</span> <span class="nf">getInputFactory</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">inputFactory</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="n">Transformer</span> <span class="nf">getTransformer</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">transformer</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div>
+<p>A sample method using this utility and returning a <code>org.w3c.dom.Document</code></p>
+<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">Document</span> <span class="nf">parse</span><span class="o">(</span><span class="n">InputStream</span> <span class="n">input</span><span class="o">)</span> <span class="kd">throws</span> <span class="n">Exception</span> <span class="o">{</span>
+
+  <span class="n">XMLStreamReader</span> <span class="n">streamReader</span> <span class="o">=</span> <span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">getThreadLocalInstance</span><span class="o">().</span><span class="na">getInputFactory</span><span class="o">().</span><span class="na">createXMLStreamReader</span><span class="o">(</span><span class="n">input</span><span class="o">);</span>
+
+  <span class="n">DOMResult</span> <span class="n">result</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">DOMResult</span><span class="o">();</span>
+  <span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">getThreadLocalInstance</span><span class="o">().</span><span class="na">getTransformer</span><span class="o">().</span><span class="na">transform</span><span class="o">(</span><span class="k">new</span> <span class="nf">StAXSource</span><span class="o">(</span><span class="n">streamReader</span><span class="o">),</span> <span class="n">result</span><span class="o">);</span>
+
+  <span class="k">return</span> <span class="o">(</span><span class="n">Document</span><span class="o">)</span> <span class="n">result</span><span class="o">.</span><span class="na">getNode</span><span class="o">();</span>
+<span class="o">}</span>
+</code></pre></div>
+<p>It divides XML parsing time by more than 2 (compared with our initial version).</p>
+
+<h2 id="re-using-generated-objects">Re-using generated objects</h2>
+
+<p>This is the 3rd and last optimization done. Even if XML parsing is now faster, it still has a cost. When possible (an identifier always returns the same XML entry), caching is a good option.
+I use Spring and its cache abstraction to ease cache configuration and usage in the whole application. It gives great flexibility to the application by being able to chose cache strategies and implementations, and developers access cache with read-through/write-through pattern, where cache resolution and maintenance is done in proxies.<sup id="fnref2"><a href="#fn2" rel="footnote">2</a></sup></p>
+
+<p>Not so much to write here, as we assume that XML repository will not change during application life-time. Otherwise I would have to write tasks for cache eviction and update.
+A sample Spring bean<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup>:</p>
+<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="nd">@Component</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">EntryRepositoryImpl</span> <span class="kd">implements</span> <span class="n">EntryRepository</span> <span class="o">{</span>
+  <span class="nd">@Cacheable</span><span class="o">(</span><span class="s">&quot;MY_CACHE&quot;</span><span class="o">)</span>
+  <span class="nd">@Override</span>
+  <span class="kd">public</span> <span class="n">DomainObject</span> <span class="nf">getEntryDetails</span><span class="o">(</span><span class="n">String</span> <span class="n">entryId</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="nf">findAndTransform</span><span class="o">(</span><span class="n">Arrays</span><span class="o">.</span><span class="na">asList</span><span class="o">(</span><span class="k">new</span> <span class="n">String</span><span class="o">[]</span> <span class="o">{</span><span class="n">entryId</span><span class="o">})).</span><span class="na">get</span><span class="o">(</span><span class="mi">0</span><span class="o">);</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div>
+<h2 id="conclusion">Conclusion</h2>
+
+<p>I didn&#39;t have the opportunity to benchmark the whole thing, only before and after using <code>FileChannel</code>, <code>ThreadLocal</code> and caching (indexing was already there). Nevertheless, XML parsing time has been divided by more than 2 with <code>FastXmlUtils</code> and by 40 with caching enabled.</p>
+
+<p><br/><br/></p>
+
+<div class="footnotes">
+<hr>
+<ol>
+
+<li id="fn1">
+<p>factories creation and configuration are explicitly documented as not thread-safe. <code>javax.xml.transform.Transformer.transform()</code> isn&#39;t thread-safe either, as stated in the documentation: &quot;An object of this class may not be used in multiple threads running concurrently. Different Transformers may be used concurrently by different threads.&quot;&nbsp;<a href="#fnref1" rev="footnote">&#8617;</a></p>
+</li>
+
+<li id="fn2">
+<p>caching using Spring will be covered in details in a future post&nbsp;<a href="#fnref2" rev="footnote">&#8617;</a></p>
+</li>
+
+<li id="fn3">
+<p>Spring cache abstraction reference: <a href="http://docs.spring.io/spring-framework/docs/4.0.x/spring-framework-reference/html/cache.html">http://docs.spring.io/spring-framework/docs/4.0.x/spring-framework-reference/html/cache.html</a>&nbsp;<a href="#fnref3" rev="footnote">&#8617;</a></p>
+</li>
+
+</ol>
+</div>
+
+  </article>
+
+</div>
+
+      </div>
+    </div>
+
+    <footer class="site-footer">
+
+  <div class="wrapper">
+
+    <h2 class="footer-heading">Random thoughts</h2>
+
+    <div class="footer-col-wrapper">
+      <div class="footer-col  footer-col-1">
+        <ul class="contact-list">
+          <li>Random thoughts</li>
+          <li><a href="mailto:antoine.galataud@gmail.com">antoine.galataud@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col  footer-col-2">
+        <ul class="social-media-list">
+          
+          <li>
+            <a href="https://github.com/antoine-galataud">
+              <span class="icon  icon--github">
+                <svg viewBox="0 0 16 16">
+                  <path fill="#828282" d="M7.999,0.431c-4.285,0-7.76,3.474-7.76,7.761 c0,3.428,2.223,6.337,5.307,7.363c0.388,0.071,0.53-0.168,0.53-0.374c0-0.184-0.007-0.672-0.01-1.32 c-2.159,0.469-2.614-1.04-2.614-1.04c-0.353-0.896-0.862-1.135-0.862-1.135c-0.705-0.481,0.053-0.472,0.053-0.472 c0.779,0.055,1.189,0.8,1.189,0.8c0.692,1.186,1.816,0.843,2.258,0.645c0.071-0.502,0.271-0.843,0.493-1.037 C4.86,11.425,3.049,10.76,3.049,7.786c0-0.847,0.302-1.54,0.799-2.082C3.768,5.507,3.501,4.718,3.924,3.65 c0,0,0.652-0.209,2.134,0.796C6.677,4.273,7.34,4.187,8,4.184c0.659,0.003,1.323,0.089,1.943,0.261 c1.482-1.004,2.132-0.796,2.132-0.796c0.423,1.068,0.157,1.857,0.077,2.054c0.497,0.542,0.798,1.235,0.798,2.082 c0,2.981-1.814,3.637-3.543,3.829c0.279,0.24,0.527,0.713,0.527,1.437c0,1.037-0.01,1.874-0.01,2.129 c0,0.208,0.14,0.449,0.534,0.373c3.081-1.028,5.302-3.935,5.302-7.362C15.76,3.906,12.285,0.431,7.999,0.431z"/>
+                </svg>
+              </span>
+
+              <span class="username">antoine-galataud</span>
+            </a>
+          </li>
+          
+
+          
+          <li>
+            <a href="https://twitter.com/abs_antig">
+              <span class="icon  icon--twitter">
+                <svg viewBox="0 0 16 16">
+                  <path fill="#828282" d="M15.969,3.058c-0.586,0.26-1.217,0.436-1.878,0.515c0.675-0.405,1.194-1.045,1.438-1.809
+                  c-0.632,0.375-1.332,0.647-2.076,0.793c-0.596-0.636-1.446-1.033-2.387-1.033c-1.806,0-3.27,1.464-3.27,3.27 c0,0.256,0.029,0.506,0.085,0.745C5.163,5.404,2.753,4.102,1.14,2.124C0.859,2.607,0.698,3.168,0.698,3.767 c0,1.134,0.577,2.135,1.455,2.722C1.616,6.472,1.112,6.325,0.671,6.08c0,0.014,0,0.027,0,0.041c0,1.584,1.127,2.906,2.623,3.206 C3.02,9.402,2.731,9.442,2.433,9.442c-0.211,0-0.416-0.021-0.615-0.059c0.416,1.299,1.624,2.245,3.055,2.271 c-1.119,0.877-2.529,1.4-4.061,1.4c-0.264,0-0.524-0.015-0.78-0.046c1.447,0.928,3.166,1.469,5.013,1.469 c6.015,0,9.304-4.983,9.304-9.304c0-0.142-0.003-0.283-0.009-0.423C14.976,4.29,15.531,3.714,15.969,3.058z"/>
+                </svg>
+              </span>
+
+              <span class="username">abs_antig</span>
+            </a>
+          </li>
+          
+        </ul>
+      </div>
+
+      <div class="footer-col  footer-col-3">
+        <p class="text">Another blog about development, with particular focus on Java, Groovy, NoSQL, IMDG, and some popular frameworks.
+</p>
+      </div>
+    </div>
+
+  </div>
+
+</footer>
+
+
+  </body>
+
+</html>

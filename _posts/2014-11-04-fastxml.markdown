@@ -1,0 +1,172 @@
+---
+layout: post
+title:  "Tips for fast XML processing"
+date:   2014-11-04 16:30:00
+categories: xml performance webapp
+---
+
+## Context
+XML processing is a known performance bottleneck in many applications. Wether it is in large files reading/writing during ETL phases, dealing with external xml sources (web services) or performing transformations from one domain to another with XML as a source, an intermediary or a target.
+Here I'm going to give few tips regarding the latter case (huge XML files processing may come in a future post).
+
+In the application I'm currently developping, we have a data repository represented by a XML file. This file contains entries representing separated and quite light blocks of data. In the application flow, a process may query this file to pick one or several entries to enrich a previously calculated result, then transform the whole thing into a domain object (POJO).
+
+This raises several performance questions:
+* How to access the file efficiently without loading the whole XML document each time?
+* How to process each entry and transform the result in a fast manner, keeping in mind that we are in a multi-threaded process?
+* Do we need to redo the same when the same data is requested several times?
+
+## File access
+
+To be able to quickly find an entry in a huge file, a task responsible for indexing entries is run on application startup. It produces a .index file, only if none exists or if current .index file is older than XML file.
+For each indexed entry, the file contains 3 information: the entry Id (ID tag for each entry), the position of the first character of the tag (opening &lt;) and the length of the entry.
+
+When an entry or a set of entries are then requested, the following code is used to read the file and generate the domain object(s)
+
+```java
+public List<DomainObject> findAndTransform(List<String> ids) {
+  List<DomainObject> results = new ArrayList<DomainObject>();
+  RandomAccessFile reader = null;
+  FileChannel channel = null;
+        
+  try {
+
+    reader = new RandomAccessFile(listFile, "r");
+    channel = reader.getChannel();
+            
+    for (String id : ids) {
+      //Find index entry
+      IndexEntry entry = indexMap != null ? indexMap.get(id) : null;
+      ByteBuffer data = null;
+
+      if (entry != null) {
+        //Read at position with known length
+        data = ByteBuffer.allocate(entry.length);
+        channel.read(data,entry.position); 
+
+        DomainObject result = toDomainObject(data.array());
+        results.add(result);
+      }
+    }
+
+  } catch (Exception e) {
+    logger.error("Error getting details of XML entity #" + ids, e);
+  } finally {
+    if (channel != null)
+      try {
+        reader.close();
+        channel.close();
+      } catch (Exception e) {}
+  }
+  return results;
+}
+```
+
+## XML Transformation
+
+This is what was causing severe slowdowns in the process. Especially, factories and document builders instantiation are CPU and resource loading eaters. Roughly, 2/3 of the whole process time.
+To overcome this, I benchmarked SAX (previously used) against StAX, and restricted the test to JDK-provided implementations (didn't tested other libraries). In my use case, StAX performed significantly better but we still needed to create factories (input and transformer), which are not thread-safe[^1]. 
+
+Here I used <code>ThreadLocal</code> mechanism to allow creating factories and transformer just once per thread, and reusing for the whole life of the thread.
+Using ThreadLocal have known drawbacks: if the thread is returned to a pool (cached thread pool or container core pool that serves HTTP requests), the ThreadLocal will not be removed and may be read when thread is reused. For instance this can lead to security issues (security context propagated unduely), or <code>ClassLoader</code> leaks, preventing safe reload of application in the container (ending with OutOfMemory errors in PermGen space).
+
+In my case, I'm using a separate <code>ExecutorService</code> which is shutdown at the end of the process. This allows me to forget the cleanup of my threads (destroyed with the executor). 
+Note that here, it may still be a good idea to attach such ThreadLocal to container threads, as it may http requests benefit from performance improvements. This would however require some cleanup on application unloading.
+
+Sample of XML parser using StAX and <code>ThreadLocal</code>. Starting with the holder utility:
+
+```java
+package com.example.xml;
+
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+
+import org.apache.log4j.Logger;
+
+public class FastXmlUtils {
+
+    static final String                            TRANSFORMER_FACTORY_CLASS = "com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl";
+
+    private TransformerFactory                     transformerFactory;
+    private XMLInputFactory                        inputFactory;
+    private Transformer                            transformer;
+
+    private static final ThreadLocal<FastXmlUtils> threadLocal               = new ThreadLocal<FastXmlUtils>() {
+                                                                                 protected FastXmlUtils initialValue() {
+                                                                                     return new FastXmlUtils();
+                                                                                 }
+                                                                             };
+
+    public static final FastXmlUtils getThreadLocalInstance() {
+        return threadLocal.get();
+    }
+
+    public static final void cleanUp() {
+        threadLocal.remove();
+    }
+
+    private FastXmlUtils() {
+        transformerFactory = TransformerFactory.newInstance(TRANSFORMER_FACTORY_CLASS, FastXmlUtils.class.getClassLoader());
+        inputFactory = javax.xml.stream.XMLInputFactory.newInstance();
+        try {
+            transformer = transformerFactory.newTransformer();
+        } catch (Exception e) {
+            Logger.getLogger(FastXmlUtils.class).error("Exception initializing FastXmlUtils", e);
+        }
+    }
+
+    public XMLInputFactory getInputFactory() {
+        return inputFactory;
+    }
+
+    public Transformer getTransformer() {
+        return transformer;
+    }
+}
+```
+
+A sample method using this utility and returning a <code>org.w3c.dom.Document</code>
+
+```java
+public Document parse(InputStream input) throws Exception {
+
+  XMLStreamReader streamReader = FastXmlUtils.getThreadLocalInstance().getInputFactory().createXMLStreamReader(input);
+
+  DOMResult result = new DOMResult();
+  FastXmlUtils.getThreadLocalInstance().getTransformer().transform(new StAXSource(streamReader), result);
+
+  return (Document) result.getNode();
+}
+```
+
+It divides XML parsing time by more than 2 (compared with our initial version).
+
+## Re-using generated objects
+
+This is the 3rd and last optimization done. Even if XML parsing is now faster, it still has a cost. When possible (an identifier always returns the same XML entry), caching is a good option.
+I use Spring and its cache abstraction to ease cache configuration and usage in the whole application. It gives great flexibility to the application by being able to chose cache strategies and implementations, and developers access cache with read-through/write-through pattern, where cache resolution and maintenance is done in proxies.[^2]
+
+Not so much to write here, as we assume that XML repository will not change during application life-time. Otherwise I would have to write tasks for cache eviction and update.
+A sample Spring bean[^3]:
+
+```java
+@Component
+public class EntryRepositoryImpl implements EntryRepository {
+  @Cacheable("MY_CACHE")
+  @Override
+  public DomainObject getEntryDetails(String entryId) {
+    return findAndTransform(Arrays.asList(new String[] {entryId})).get(0);
+  }
+}
+```
+
+## Conclusion
+
+I didn't have the opportunity to benchmark the whole thing, only before and after using <code>FileChannel</code>, <code>ThreadLocal</code> and caching (indexing was already there). Nevertheless, XML parsing time has been divided by more than 2 with <code>FastXmlUtils</code> and by 40 with caching enabled.
+
+<br/><br/>
+[^1]: factories creation and configuration are explicitly documented as not thread-safe. <code>javax.xml.transform.Transformer.transform()</code> isn't thread-safe either, as stated in the documentation: "An object of this class may not be used in multiple threads running concurrently. Different Transformers may be used concurrently by different threads."
+[^2]: caching using Spring will be covered in details in a future post
+[^3]: Spring cache abstraction reference: http://docs.spring.io/spring-framework/docs/4.0.x/spring-framework-reference/html/cache.html
+
