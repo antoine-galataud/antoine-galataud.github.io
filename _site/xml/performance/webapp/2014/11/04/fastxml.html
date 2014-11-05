@@ -125,8 +125,8 @@ To overcome this, I benchmarked SAX (previously used) against StAX, and restrict
 <p>Here I used <code>ThreadLocal</code> mechanism to allow creating factories and transformer just once per thread, and reusing for the whole life of the thread.
 Using ThreadLocal have known drawbacks: if the thread is returned to a pool (cached thread pool or container core pool that serves HTTP requests), the ThreadLocal will not be removed and may be read when thread is reused. For instance this can lead to security issues (security context propagated unduely), or <code>ClassLoader</code> leaks, preventing safe reload of application in the container (ending with OutOfMemory errors in PermGen space).</p>
 
-<p>In my case, I&#39;m using a separate <code>ExecutorService</code> which is shutdown at the end of the process. This allows me to forget the cleanup of my threads (destroyed with the executor). 
-Note that here, it may still be a good idea to attach such ThreadLocal to container threads, as it may http requests benefit from performance improvements. This would however require some cleanup on application unloading.</p>
+<p>In my case, I&#39;m using a separate <code>ExecutorService</code> which is shutted down at the end of the process. This allows me to forget the cleanup of my threads (destroyed with the executor). 
+Note that here, it may still be a good idea to attach such ThreadLocal to container threads, as it may make http requests benefit from performance improvements. This would however require some cleanup on application unloading.</p>
 
 <p>Sample of XML parser using StAX and <code>ThreadLocal</code>. Starting with the holder utility:</p>
 <div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kn">package</span> <span class="n">com</span><span class="o">.</span><span class="na">example</span><span class="o">.</span><span class="na">xml</span><span class="o">;</span>
