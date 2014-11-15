@@ -101,5 +101,9 @@ With this sample, everything from <code>groovy.sql</code> and <code>java.sql</co
 
 We now have a convenient way to secure usage of Groovy when it's open and scripts are exposed to users. I've let packages blacklist open for flexibility purposes, so users can allow or disallow more of them.
 
+## References
+
+Slides written and presented by Guillaume Laforge, head of Groovy development: http://fr.slideshare.net/glaforge/going-to-mars-with-groovy-domainspecific-languages<br/>
+It covers DSLs writting but also a lot of Groovy features.
 <br/><br/>
 [^1]: requires Spring 3.1

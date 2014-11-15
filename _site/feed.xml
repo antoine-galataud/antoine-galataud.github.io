@@ -6,8 +6,8 @@
 </description>
     <link>https://antoine-galataud.github.com//</link>
     <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Sat, 15 Nov 2014 14:56:06 +0100</pubDate>
-    <lastBuildDate>Sat, 15 Nov 2014 14:56:06 +0100</lastBuildDate>
+    <pubDate>Sat, 15 Nov 2014 14:59:51 +0100</pubDate>
+    <lastBuildDate>Sat, 15 Nov 2014 14:59:51 +0100</lastBuildDate>
     <generator>Jekyll v2.4.0</generator>
     
       <item>
@@ -102,7 +102,11 @@ Here is an example:&lt;/p&gt;
 
 &lt;p&gt;We now have a convenient way to secure usage of Groovy when it&amp;#39;s open and scripts are exposed to users. I&amp;#39;ve let packages blacklist open for flexibility purposes, so users can allow or disallow more of them.&lt;/p&gt;
 
-&lt;p&gt;&lt;br/&gt;&lt;br/&gt;&lt;/p&gt;
+&lt;h2 id=&quot;references&quot;&gt;References&lt;/h2&gt;
+
+&lt;p&gt;Slides written and presented by Guillaume Laforge, head of Groovy development: &lt;a href=&quot;http://fr.slideshare.net/glaforge/going-to-mars-with-groovy-domainspecific-languages&quot;&gt;http://fr.slideshare.net/glaforge/going-to-mars-with-groovy-domainspecific-languages&lt;/a&gt;&lt;br/&gt;
+It covers DSLs writting but also a lot of Groovy features.
+&lt;br/&gt;&lt;br/&gt;&lt;/p&gt;
 
 &lt;div class=&quot;footnotes&quot;&gt;
 &lt;hr&gt;
