@@ -6,9 +6,143 @@
 </description>
     <link>https://antoine-galataud.github.com//</link>
     <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Sat, 15 Nov 2014 14:59:51 +0100</pubDate>
-    <lastBuildDate>Sat, 15 Nov 2014 14:59:51 +0100</lastBuildDate>
+    <pubDate>Wed, 19 Nov 2014 15:53:58 +0100</pubDate>
+    <lastBuildDate>Wed, 19 Nov 2014 15:53:58 +0100</lastBuildDate>
     <generator>Jekyll v2.4.0</generator>
+    
+      <item>
+        <title>My markdown resume</title>
+        <description>&lt;p&gt;Today I used markdown to create my resume. With its simple and fluid syntax, along with some CSS styling, the thing was quite fast and I like the result.&lt;/p&gt;
+
+&lt;p&gt;My markdown resume:&lt;/p&gt;
+
+&lt;pre&gt;
+Antoine Galataud
+================
+
+----
+
+&gt; **Senior software developer** with 8 years experience\
+&gt; Specialties: Java and its ecosystem, large scale application design, performance
+
+----
+
+Experience
+----------
+
+Apr. 2013 - Today
+:   **Senior software engineer** at FircoSoft
+
+    * Hired to bootstrap development of new products branch and a SDK shared by 4 products and 11 developers:
+        * Design modules and dependencies, select external APIs
+        * Define and create development environment, build artifacts, CI process
+        * Structure development around IoC, statelessness and scalability principles
+        * Introduce modern concurrency and distributed computing bases
+    \
+    * Daily missions
+        * Services and business requirements analysis and implementation
+        * Particular focus on performance, scalability, concurrency 
+        * Ensure best development practices are used
+        * Assist others with regular follow-up and trainings
+        * Strengthen automated testing and CI process with QA team
+
+Feb. 2012 - Apr. 2013
+:   **Technical consultant** at Misys (ex-Reuters risk software)
+
+    Troubleshooting and follow up of issues or user requests raised by customers based in EMEA West\
+    Author of monitoring and technical reporting tool, maintained and used by other consultants\
+    Back office technical specialist, regularly sent abroad to train others or unblock critical situations\
+    Customer advocate for customers with reference implementations in Europe.
+
+Feb. 2010 - Feb. 2012
+:   **Technical supporter (3rd level)** at Thomson Reuters
+
+    Troubleshooting and follow up of technical issues\
+    In charge of 2nd level supporters training
+
+Feb. 2006 - Feb. 2012
+:   **Software engineer** at Thomson Reuters
+    
+    Technical design and implementation of BO modules, mainly for back office validation, cash management, Swift messages generation, and deals life cycle management\
+    Introduced Spring and Hibernate in the project
+
+Technical Experience
+--------------------
+
+Key skills
+:   **Design** (from the ground up) and maintainance of **large scale applications**\
+    Best practices in performance, concurrency and scalability aspects\
+    Tooling and usages for **simple application building, packaging and deployment**\
+    **Continuous integration**, deployment and testing processes
+
+Programming Languages
+:   Strong knowledge of **Java, SQL, HTML, CSS**\
+    Intermediate skills in JavaScript, Groovy, C++, Shell scripting\
+    Basic knowledge of C, Python
+
+Frameworks and APIs
+:   Strong knowledge in Spring, Spring Security, GWT, Atmosphere, Hazelcast, JAX-WS, Quartz
+
+Containers
+:   Tomcat, Weblogic
+
+RDBMS
+:   Oracle, MS SqlServer, Sybase
+
+IDE, Build, CI
+:   Eclipse, Maven, Ant, Jenkins, SVN, Git
+
+OS
+:   Linux, Solaris, Windows
+
+Education
+---------
+
+2003-2006
+:   **Engineer degree**; Institut National des Sciences Appliquées (Rouen - France)
+    *Computer sciences - Information systems architecture*
+
+2001-2003
+:   **2 years CS degree**; IUT II, University Joseph Fourier (Grenoble - France)
+
+Languages
+---------
+
+* Spoken and written languages:
+    * French (native)
+    * English (fluent)
+
+Interests and activities
+----------------------------------------
+
+* Open source: follow few communities, give a hand when possible (minor contributions to Atmosphere)
+* Sports: swimming, biking, half-marathon runner
+* Music
+* Litterature, especially american contemporary writers
+
+----
+
+&gt; email:    antoine.galataud@gmail.com \
+&gt; phone:    +352 621 555 076 \
+&gt; Luxembourg
+
+----
+&lt;/pre&gt;
+
+&lt;p&gt;To generate HTML, I use pandoc. And to generate a PDF (from HTML), I use wkhtmltopdf. 
+Those 2 tools are available as standard packages in most of linux distributions.&lt;/p&gt;
+
+&lt;p&gt;My resume is available in &lt;a href=&quot;/resume/index.html&quot;&gt;html&lt;/a&gt; and &lt;a href=&quot;/resume/antoine-galataud.pdf&quot;&gt;pdf&lt;/a&gt;.
+You can find raw sources, HTML and PDF on my &lt;a href=&quot;https://github.com/antoine-galataud/resume&quot;&gt;github&lt;/a&gt;&lt;/p&gt;
+</description>
+        <pubDate>Sun, 16 Nov 2014 13:00:00 +0100</pubDate>
+        <link>https://antoine-galataud.github.com//markdown/2014/11/16/resume.html</link>
+        <guid isPermaLink="true">https://antoine-galataud.github.com//markdown/2014/11/16/resume.html</guid>
+        
+        
+        <category>markdown</category>
+        
+      </item>
     
       <item>
         <title>Securing Groovy: forbidding imports</title>
@@ -20,8 +154,8 @@ Groovy is an obvious choice: easy to learn and extend, very flexible, easy to in
 &lt;p&gt;There are several entry points to change application behavior when and where needed, but with the same common principle: we expose some functions, in the shape of other groovy scripts and java interfaces.&lt;/p&gt;
 
 &lt;p&gt;We try to expose only necessary packages in script edition (java interfaces, bundled groovy scripts); this requires to carefully identify needs and translate them into function packages, or domain specific languages. 
-This has limitations, which are inherent to solving problems with DSLs, like cost of design, learning cost for users, proliferation of similar DSLs, ... But we&amp;#39;re ok with that, as we have clear functional needs, isolated from each other.
-A customer may still need something we have not thought of and implemented, but this would go in the regular bug/requirement request and patch.&lt;/p&gt;
+This has limitations, which are inherent to solving problems with DSLs, like cost of design, learning cost for users...
+A customer may still need something we have not thought of and implemented, but this would go through the regular bug/requirement request and patch process.&lt;/p&gt;
 
 &lt;p&gt;Problem is: what if he decides to go with his own database queries? How can we guarantee data integrity and security?&lt;/p&gt;
 

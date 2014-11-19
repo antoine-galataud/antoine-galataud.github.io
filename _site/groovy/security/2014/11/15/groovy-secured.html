@@ -70,8 +70,8 @@ Groovy is an obvious choice: easy to learn and extend, very flexible, easy to in
 <p>There are several entry points to change application behavior when and where needed, but with the same common principle: we expose some functions, in the shape of other groovy scripts and java interfaces.</p>
 
 <p>We try to expose only necessary packages in script edition (java interfaces, bundled groovy scripts); this requires to carefully identify needs and translate them into function packages, or domain specific languages. 
-This has limitations, which are inherent to solving problems with DSLs, like cost of design, learning cost for users, proliferation of similar DSLs, ... But we&#39;re ok with that, as we have clear functional needs, isolated from each other.
-A customer may still need something we have not thought of and implemented, but this would go in the regular bug/requirement request and patch.</p>
+This has limitations, which are inherent to solving problems with DSLs, like cost of design, learning cost for users...
+A customer may still need something we have not thought of and implemented, but this would go through the regular bug/requirement request and patch process.</p>
 
 <p>Problem is: what if he decides to go with his own database queries? How can we guarantee data integrity and security?</p>
 
