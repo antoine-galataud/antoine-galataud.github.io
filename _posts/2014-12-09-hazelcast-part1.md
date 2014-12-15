@@ -24,5 +24,214 @@ Hazelcast is, compared to other similars solutions, fits well in a project: simp
 
 In this post, I'll introduce Hazelcast and the way we integrated it. In part II, how we designed big caches (data design, warm-up, updates...) and heavy distributed jobs.
 
+## About Hazelcast
 
+Hazelcast has been founded in 2009, and they are releasing a community edition (Apache 2.0 licence) and an enterprise edition. I'll talk only about community edition, I haven't had the opportunity to test entreprise features, like off-heap or encryption.
+
+The first thing that you notice is the ease of integration: you can put 1 jar as a dependency (we use 2 for Spring support), and you're done. With only few lines of configuration, Hazelcast will start when JVM starts, will try to discover other cluster members automatically using multicast (enabled by default) and join the cluster if one exists. 
+There are plenty of examples of configuration and details about distributed objects and documentation is getting better and better over time, just check out how to setup a sample project from there: http://hazelcast.org/documentation/
+
+## Wrapping API
+
+Another very good thing is that Hazelcast proposes distributed objects implementations based on standard APIs, like <code>IMap</code> that is an extension of <code>java.util.Map</code>. This is very convenient for several reasons, but mostly for wrapping it and not exposing Hazelcast API everywhere in the code. Wrapping can be very lightweight, and it gives a first protection against costs of changing provider. We also use that to hide actual cache provider at runtime, so we can chose if we instantiate hazelcast objects (client has asked for a cluster), a local atlernative (<code>ConcurrentHashMap</code> from Java API - when setup says there is only one node) or a *NoOp* provider (caching is deactivated).
+
+We've also used Spring cache abstraction because it provides an easy way to chose what cache provider to request at runtime.<br>
+Then, there will be 2 ways to access cache: directly from the exposed maps, or through Spring with <code>@Cacheable</code> annotations (one can use JCache API, both Hazelcast and Spring supports it).<br>
+
+Here is a basic sample of integrating Hazelcast with Spring and chosing cache provider from configuration.<br>
+First we setup a basic hazelcast instance, thanks to Hazelcast's spring support:
+<pre>&lt;hz:hazelcast id="hazelcastInstance"&gt;
+  &lt;hz:config&gt;
+    &lt;hz:instance-name&gt;INSTANCE&lt;/hz:instance-name&gt;
+    &lt;hz:group name="GROUP" password="PASS"/&gt;
+    &lt;hz:network port="5002" port-auto-increment="true"&gt;
+      &lt;hz:join&gt;
+        &lt;hz:multicast enabled="true" multicast-group="224.2.2.4" multicast-port="54326"/&gt;
+      &lt;/hz:join&gt;
+    &lt;/hz:network&gt;
+  &lt;/hz:config&gt;
+&lt;/hz:hazelcast&gt;
+</pre>
+
+In the same application context file, we can define cache management beans that will be used for Spring-related caching features:
+<pre>&lt;bean id="noOpCacheManager" class="org.springframework.cache.support.NoOpCacheManager"/&gt;
+&lt;bean id="cacheManagerWrapper" class="com.fircosoft.cdb.server.clustering.CacheManagerWrapper"&gt;
+  &lt;property name="dcManager" ref="dcManager"/&gt;
+  &lt;property name="clusteringEnabled" value="${clustering.enabled}"/&gt;
+&lt;/bean&gt;
+&lt;bean id="cacheFactory" class="com.fircosoft.cdb.server.clustering.CacheManagerFactoryBean"&gt;
+  &lt;property name="noOpCacheManager" ref="noOpCacheManager" /&gt;
+  &lt;property name="cacheManagerWrapper" ref="cacheManagerWrapper" /&gt;
+  &lt;property name="cachingEnabled" value="${caching.enabled}"/&gt;
+&lt;/bean&gt;
+&lt;bean id="cacheManager" factory-bean="cacheFactory" factory-method="getCacheManager"/&gt;
+&lt;cache:annotation-driven cache-manager="cacheManager"/&gt;
+</pre>
+
+This section requires some explanations. The first bean is provided by spring for the unique purpose of deactivating caching. It is one of the 3 cache implementation options we propose.<br>
+The second bean is responsible for wrapping what real implementation (hazelcast or local) will be used.<br>
+Here is a sample:
+
+```java
+package com.sample;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map.Entry;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.concurrent.ConcurrentMapCache;
+import org.springframework.util.Assert;
+
+import com.hazelcast.core.IMap;
+import com.hazelcast.spring.cache.HazelcastCache;
+
+public class CacheManagerWrapper implements CacheManager, InitializingBean {
+
+	DistributedComputingProvider dcManager;
+	private final ConcurrentMap<String, Cache> caches = new ConcurrentHashMap<String, Cache>();
+	private boolean clusteringEnabled;
+
+	@Override
+	public void afterPropertiesSet() throws Exception {
+		Assert.notNull(dcManager);
+		for (Entry<String, ConcurrentMap<Object, Object>> map : dcManager.getAllMaps().entrySet()) {
+			if (clusteringEnabled)
+				caches.put(map.getKey(), new HazelcastCache((IMap<Object, Object>) map.getValue()));
+			else
+				caches.put(map.getKey(), new ConcurrentMapCache(map.getKey(), map.getValue(), true));
+		}
+	}
+
+	@Override
+	public Cache getCache(String name) {
+		Cache cache = caches.get(name);
+		if (cache == null) {
+			final ConcurrentMap<Object, Object> map = dcManager.getMap(name);
+			cache = clusteringEnabled ? new HazelcastCache((IMap<Object, Object>) map) : new ConcurrentMapCache(name, map, true);
+			final Cache currentCache = caches.putIfAbsent(name, cache);
+			if (currentCache != null) {
+				cache = currentCache;
+			}
+		}
+		return cache;
+	}
+
+	@Override
+	public Collection<String> getCacheNames() {
+		return Collections.unmodifiableCollection(caches.keySet());
+	}
+
+	public void setDistributedComputingProvider(DistributedComputingProvider dcManager) {
+		this.dcManager = dcManager;
+	}
+
+	public void setClusteringEnabled(boolean enabled) {
+		this.clusteringEnabled = enabled;
+	}
+}
+```
+
+This code basically maintains a map of caches (refreshed when a node is started and there are already nodes alive), and returns the correct cache implementation depending on configuration (clustering enabled or not).<br>
+The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a real cache implementation, depending on <code>caching.enabled</code> configuration. Factory method can be something like:
+
+```java
+public CacheManager getCacheManager() {
+	if (StringUtils.isEmpty(cachingEnabled) || !Boolean.valueOf(cachingEnabled))
+		return noOpCacheManager;
+	else
+		return cacheManagerWrapper;
+}
+```
+
+Finally we enable caching with the <code>&lt;cache:annotation-driven/&gt;</code> instruction and tell Spring where to find the correct implementation. <br>
+
+Now, let's see a sample of <code>DistributedComputingProvider</code>. We already used <code>getAllMaps()</code>, but this bean will also be responsible for serving distributed/local objects directly. Here is a sample interface:
+
+```java
+package com.sample;
+
+import java.util.concurrent.ConcurrentMap;
+
+public interface DistributedComputingProvider {
+
+  public<K,V> ConcurrentMap<K,V> getMap(String mapName);
+		
+  public<K,V> ConcurrentMap<String,ConcurrentMap<K,V>> getAllMaps();
+}
+```
+
+and a sample implementation (using Spring annotations this time):
+
+```java
+@Component("dcManager")
+public class DistributedComputingProviderImpl implements DistributedComputingProvider {
+
+	@Autowired
+	private HazelcastInstance hazelcastInstance;
+
+	@Value("${clustering.enabled}")
+	private boolean	clusteringEnabled;
+
+	private ConcurrentMap<String, ConcurrentMap<?, ?>> maps = new ConcurrentHashMap<String, ConcurrentMap<?, ?>>();
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Override
+	public <K, V> ConcurrentMap<K, V> getMap(String mapName) {
+		if (clusteringEnabled)
+			return hazelcastInstance.getMap(mapName);
+		else {
+			return getOrPutIfAbsent((ConcurrentMap) maps, mapName, new ConstructorFunction<ConcurrentMap<K, V>>() {
+				public ConcurrentMap<K, V> createNew() {
+					return new ConcurrentHashMap<K, V>();
+				};
+			});
+		}
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Override
+	public ConcurrentMap<String, ConcurrentMap<?, ?>> getAllMaps() {
+		if (clusteringEnabled)) {
+			final Collection<DistributedObject> distributedObjects = hazelcastInstance.getDistributedObjects();
+			final ConcurrentMap<String, ConcurrentMap<?, ?>> distMaps = new ConcurrentHashMap<String, ConcurrentMap<?, ?>>();
+			for (DistributedObject distributedObject : distributedObjects) {
+				if (distributedObject instanceof IMap) {
+					distMaps.put(((IMap) distributedObject).getName(), (IMap) distributedObject);
+				}
+			}
+			return distMaps;
+		} else {
+			return this.maps;
+		}
+	}
+
+	private <K, V> V getOrPutIfAbsent(ConcurrentMap<K, V> map, K key, ConstructorFunction<V> func) {
+		V value = map.get(key);
+		if (value == null) {
+			value = func.createNew();
+			V current = map.putIfAbsent(key, value);
+			value = current == null ? value : current;
+		}
+		return value;
+	}
+}
+```
+
+This bean returns the correct map implementation depending on caching configuration (distributed or not). Thanks to Hazelcast, we're able to hide implementation behind Java standard API.
+
+## Sample usage
+ 
+There are 2 ways to use the cache providers we've defined: either by direct usage of <code>DistributedComputingProvider.getMap(name)</code> or with Spring <code>@Cacheable("map_name")</code>.
+
+It's now completely transparent to the API user what cache is used (if any), how it is implemented, and how it is managed.
+
+## Conclusion
+
+In this first part, we've seen first steps of Hazelcast integration with Spring.<br>
+In next parts, we'll see how to define BIG caches (here we didn't say anything about sizes, eviction policies, ...) and distributed executions (or how to move computation to data).
 
