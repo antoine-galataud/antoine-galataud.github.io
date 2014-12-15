@@ -6,8 +6,8 @@
 </description>
     <link>https://antoine-galataud.github.com//</link>
     <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Mon, 15 Dec 2014 12:02:29 +0100</pubDate>
-    <lastBuildDate>Mon, 15 Dec 2014 12:02:29 +0100</lastBuildDate>
+    <pubDate>Mon, 15 Dec 2014 15:43:04 +0100</pubDate>
+    <lastBuildDate>Mon, 15 Dec 2014 15:43:04 +0100</lastBuildDate>
     <generator>Jekyll v2.4.0</generator>
     
       <item>
@@ -195,7 +195,10 @@ A customer may still need something we have not thought of and implemented, but 
 
 &lt;h2 id=&quot;groovy-shell&quot;&gt;Groovy Shell&lt;/h2&gt;
 
-&lt;p&gt;Groovy scripts are executed with &lt;code&gt;GroovyShell&lt;/code&gt;. It is responsible for compiling user scripts and managing imports for the script. Note that script compilation has a cost, and we may have to execute thousands of them per second under heavy load, so we cache &lt;code&gt;groovy.lang.Script&lt;/code&gt; instances. If you need performance, forget about &lt;code&gt;GroovyShell.evaluate()&lt;/code&gt;, and prefer &lt;code&gt;GroovyShell.parse()&lt;/code&gt; and &lt;code&gt;Script.run()&lt;/code&gt;, then cache the result.&lt;/p&gt;
+&lt;p&gt;Groovy scripts are executed with &lt;code&gt;GroovyShell&lt;/code&gt;. It is responsible for compiling user scripts and managing imports for the script. Note that script compilation has a cost, and we may have to execute thousands of them per second under heavy load. If you need performance, forget about &lt;code&gt;GroovyShell.evaluate()&lt;/code&gt;, and prefer &lt;code&gt;GroovyShell.parse()&lt;/code&gt; and &lt;code&gt;Script.run()&lt;/code&gt;.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;An important note about thread-safety&lt;/strong&gt;: 
+you can&amp;#39;t cache &lt;code&gt;Script&lt;/code&gt; objects and reuse them without being careful of synchronization problems. In complex scenarii, there could be no other choice than falling back to &lt;code&gt;GroovyClassLoader&lt;/code&gt; usage, which doesn&amp;#39;t provide compiler configuration options.&lt;/p&gt;
 
 &lt;p&gt;To manage imports required at compilation and runtime, and also to allow/disallow imports or other groovy language features (method definition, closure usage, ...), there&amp;#39;s a very powerful feature available: &lt;code&gt;CompilerConfiguration&lt;/code&gt;.
 It allows to define imports (regular, static, static star or star imports), define white and black lists of imports, and set features to enable/disable.

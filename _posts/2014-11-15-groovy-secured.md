@@ -20,7 +20,10 @@ Problem is: what if he decides to go with his own database queries? How can we g
 
 ## Groovy Shell
 
-Groovy scripts are executed with <code>GroovyShell</code>. It is responsible for compiling user scripts and managing imports for the script. Note that script compilation has a cost, and we may have to execute thousands of them per second under heavy load, so we cache <code>groovy.lang.Script</code> instances. If you need performance, forget about <code>GroovyShell.evaluate()</code>, and prefer <code>GroovyShell.parse()</code> and <code>Script.run()</code>, then cache the result.
+Groovy scripts are executed with <code>GroovyShell</code>. It is responsible for compiling user scripts and managing imports for the script. Note that script compilation has a cost, and we may have to execute thousands of them per second under heavy load. If you need performance, forget about <code>GroovyShell.evaluate()</code>, and prefer <code>GroovyShell.parse()</code> and <code>Script.run()</code>.
+
+**An important note about thread-safety**: 
+you can't cache <code>Script</code> objects and reuse them without being careful of synchronization problems. In complex scenarii, there could be no other choice than falling back to <code>GroovyClassLoader</code> usage, which doesn't provide compiler configuration options.
 
 To manage imports required at compilation and runtime, and also to allow/disallow imports or other groovy language features (method definition, closure usage, ...), there's a very powerful feature available: <code>CompilerConfiguration</code>.
 It allows to define imports (regular, static, static star or star imports), define white and black lists of imports, and set features to enable/disable.
