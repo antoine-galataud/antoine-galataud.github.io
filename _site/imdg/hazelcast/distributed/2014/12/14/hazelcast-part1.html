@@ -77,7 +77,7 @@ I won&#39;t discuss the pros and cons of different techniques. It just let me re
 
 <p>I&#39;ve learned from past failures: if you need to introduce a change that will have a big impact, that can make a project fail or succeed, then make it as simple as possible, involve people from the start and communicate (ok, that&#39;s true for everything, but even more here).</p>
 
-<p>Hazelcast is, compared to other similars solutions, fits well in a project: simple API using Java standards (java.util, java.concurrent, ...),  seamless integration, perfect deployment scheme. We&#39;ve tested it and selected some of its features, and it&#39;s now our principal distributed computing tool for a project that is being run on databases with several GBs of data, huge batches, complex processes with multiple iterations over data.</p>
+<p>Hazelcast, compared to other similars solutions, fits well in a project: simple API using Java standards (java.util, java.concurrent, ...), seamless integration, perfect deployment scheme. We&#39;ve tested it and selected some of its features, and it&#39;s now our principal distributed computing tool for a project that is being run on databases with several GBs of data, huge batches, complex processes with multiple iterations over data.</p>
 
 <p>In this post, I&#39;ll introduce Hazelcast and the way we integrated it. In part II, how we designed big caches (data design, warm-up, updates...) and heavy distributed jobs.</p>
 
@@ -96,35 +96,33 @@ There are plenty of examples of configuration and details about distributed obje
 Then, there will be 2 ways to access cache: directly from the exposed maps, or through Spring with <code>@Cacheable</code> annotations (one can use JCache API, both Hazelcast and Spring supports it).<br></p>
 
 <p>Here is a basic sample of integrating Hazelcast with Spring and chosing cache provider from configuration.<br>
-First we setup a basic hazelcast instance, thanks to Hazelcast&#39;s spring support:
-<pre>&lt;hz:hazelcast id=&quot;hazelcastInstance&quot;&gt;
-  &lt;hz:config&gt;
-    &lt;hz:instance-name&gt;INSTANCE&lt;/hz:instance-name&gt;
-    &lt;hz:group name=&quot;GROUP&quot; password=&quot;PASS&quot;/&gt;
-    &lt;hz:network port=&quot;5002&quot; port-auto-increment=&quot;true&quot;&gt;
-      &lt;hz:join&gt;
-        &lt;hz:multicast enabled=&quot;true&quot; multicast-group=&quot;224.2.2.4&quot; multicast-port=&quot;54326&quot;/&gt;
-      &lt;/hz:join&gt;
-    &lt;/hz:network&gt;
-  &lt;/hz:config&gt;
-&lt;/hz:hazelcast&gt;
-</pre></p>
-
-<p>In the same application context file, we can define cache management beans that will be used for Spring-related caching features:
-<pre>&lt;bean id=&quot;noOpCacheManager&quot; class=&quot;org.springframework.cache.support.NoOpCacheManager&quot;/&gt;
-&lt;bean id=&quot;cacheManagerWrapper&quot; class=&quot;com.fircosoft.cdb.server.clustering.CacheManagerWrapper&quot;&gt;
-  &lt;property name=&quot;dcManager&quot; ref=&quot;dcManager&quot;/&gt;
-  &lt;property name=&quot;clusteringEnabled&quot; value=&quot;${clustering.enabled}&quot;/&gt;
-&lt;/bean&gt;
-&lt;bean id=&quot;cacheFactory&quot; class=&quot;com.fircosoft.cdb.server.clustering.CacheManagerFactoryBean&quot;&gt;
-  &lt;property name=&quot;noOpCacheManager&quot; ref=&quot;noOpCacheManager&quot; /&gt;
-  &lt;property name=&quot;cacheManagerWrapper&quot; ref=&quot;cacheManagerWrapper&quot; /&gt;
-  &lt;property name=&quot;cachingEnabled&quot; value=&quot;${caching.enabled}&quot;/&gt;
-&lt;/bean&gt;
-&lt;bean id=&quot;cacheManager&quot; factory-bean=&quot;cacheFactory&quot; factory-method=&quot;getCacheManager&quot;/&gt;
-&lt;cache:annotation-driven cache-manager=&quot;cacheManager&quot;/&gt;
-</pre></p>
-
+First we setup a basic hazelcast instance, thanks to Hazelcast&#39;s spring support:</p>
+<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="nt">&lt;hz:hazelcast</span> <span class="na">id=</span><span class="s">&quot;hazelcastInstance&quot;</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;hz:config&gt;</span>
+    <span class="nt">&lt;hz:instance-name&gt;</span>INSTANCE<span class="nt">&lt;/hz:instance-name&gt;</span>
+    <span class="nt">&lt;hz:group</span> <span class="na">name=</span><span class="s">&quot;GROUP&quot;</span> <span class="na">password=</span><span class="s">&quot;PASS&quot;</span><span class="nt">/&gt;</span>
+    <span class="nt">&lt;hz:network</span> <span class="na">port=</span><span class="s">&quot;5002&quot;</span> <span class="na">port-auto-increment=</span><span class="s">&quot;true&quot;</span><span class="nt">&gt;</span>
+      <span class="nt">&lt;hz:join&gt;</span>
+        <span class="nt">&lt;hz:multicast</span> <span class="na">enabled=</span><span class="s">&quot;true&quot;</span> <span class="na">multicast-group=</span><span class="s">&quot;224.2.2.4&quot;</span> <span class="na">multicast-port=</span><span class="s">&quot;54326&quot;</span><span class="nt">/&gt;</span>
+      <span class="nt">&lt;/hz:join&gt;</span>
+    <span class="nt">&lt;/hz:network&gt;</span>
+  <span class="nt">&lt;/hz:config&gt;</span>
+<span class="nt">&lt;/hz:hazelcast&gt;</span>
+</code></pre></div>
+<p>In the same application context file, we can define cache management beans that will be used for Spring-related caching features:</p>
+<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">&quot;noOpCacheManager&quot;</span> <span class="na">class=</span><span class="s">&quot;org.springframework.cache.support.NoOpCacheManager&quot;</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">&quot;cacheManagerWrapper&quot;</span> <span class="na">class=</span><span class="s">&quot;com.sample.CacheManagerWrapper&quot;</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;dcManager&quot;</span> <span class="na">ref=</span><span class="s">&quot;dcManager&quot;</span><span class="nt">/&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;clusteringEnabled&quot;</span> <span class="na">value=</span><span class="s">&quot;${clustering.enabled}&quot;</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/bean&gt;</span>
+<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">&quot;cacheFactory&quot;</span> <span class="na">class=</span><span class="s">&quot;com.sample.CacheManagerFactoryBean&quot;</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;noOpCacheManager&quot;</span> <span class="na">ref=</span><span class="s">&quot;noOpCacheManager&quot;</span><span class="nt">/&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;cacheManagerWrapper&quot;</span> <span class="na">ref=</span><span class="s">&quot;cacheManagerWrapper&quot;</span><span class="nt">/&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;cachingEnabled&quot;</span> <span class="na">value=</span><span class="s">&quot;${caching.enabled}&quot;</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/bean&gt;</span>
+<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">&quot;cacheManager&quot;</span> <span class="na">factory-bean=</span><span class="s">&quot;cacheFactory&quot;</span> <span class="na">factory-method=</span><span class="s">&quot;getCacheManager&quot;</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;cache:annotation-driven</span> <span class="na">cache-manager=</span><span class="s">&quot;cacheManager&quot;</span><span class="nt">/&gt;</span>
+</code></pre></div>
 <p>This section requires some explanations. The first bean is provided by spring for the unique purpose of deactivating caching. It is one of the 3 cache implementation options we propose.<br>
 The second bean is responsible for wrapping what real implementation (hazelcast or local) will be used.<br>
 Here is a sample:</p>
@@ -191,6 +189,7 @@ Here is a sample:</p>
 <span class="o">}</span>
 </code></pre></div>
 <p>This code basically maintains a map of caches (refreshed when a node is started and there are already nodes alive), and returns the correct cache implementation depending on configuration (clustering enabled or not).<br>
+Notice the calls to <code>dcManager</code>: it will be responsible for serving all maps, distributed or not, and is accessed directly or via spring caches; it&#39;s a central point that guarantees consistency and that map instances are the same whether you access them directly or not. The bean is defined later in the post.<br>
 The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a real cache implementation, depending on <code>caching.enabled</code> configuration. Factory method can be something like:</p>
 <div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">CacheManager</span> <span class="nf">getCacheManager</span><span class="o">()</span> <span class="o">{</span>
     <span class="k">if</span> <span class="o">(</span><span class="n">StringUtils</span><span class="o">.</span><span class="na">isEmpty</span><span class="o">(</span><span class="n">cachingEnabled</span><span class="o">)</span> <span class="o">||</span> <span class="o">!</span><span class="n">Boolean</span><span class="o">.</span><span class="na">valueOf</span><span class="o">(</span><span class="n">cachingEnabled</span><span class="o">))</span>
@@ -199,9 +198,9 @@ The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a r
         <span class="k">return</span> <span class="n">cacheManagerWrapper</span><span class="o">;</span>
 <span class="o">}</span>
 </code></pre></div>
-<p>Finally we enable caching with the <code>&lt;cache:annotation-driven/&gt;</code> instruction and tell Spring where to find the correct implementation. <br></p>
+<p>Finally we enable caching with the <code class="xml">&lt;cache:annotation-driven/&gt;</code> instruction and tell Spring where to find the correct implementation. <br></p>
 
-<p>Now, let&#39;s see a sample of <code>DistributedComputingProvider</code>. We already used <code>getAllMaps()</code>, but this bean will also be responsible for serving distributed/local objects directly. Here is a sample interface:</p>
+<p>Now, let&#39;s see a sample of <code>DistributedComputingProvider</code>. We already used <code>getAllMaps()</code> and <code>getMap(name)</code> in <code>CacheManagerWrapper</code>, so you know this bean will be responsible for serving distributed/local objects both through direct calls and through Spring cache abstraction. Here is a sample interface:</p>
 <div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kn">package</span> <span class="n">com</span><span class="o">.</span><span class="na">sample</span><span class="o">;</span>
 
 <span class="kn">import</span> <span class="nn">java.util.concurrent.ConcurrentMap</span><span class="o">;</span>
@@ -242,9 +241,9 @@ The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a r
     <span class="nd">@SuppressWarnings</span><span class="o">({</span> <span class="s">&quot;unchecked&quot;</span><span class="o">,</span> <span class="s">&quot;rawtypes&quot;</span> <span class="o">})</span>
     <span class="nd">@Override</span>
     <span class="kd">public</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;?,</span> <span class="o">?&gt;&gt;</span> <span class="n">getAllMaps</span><span class="o">()</span> <span class="o">{</span>
-        <span class="k">if</span> <span class="o">(</span><span class="n">clusteringEnabled</span><span class="o">))</span> <span class="o">{</span>
-            <span class="kd">final</span> <span class="n">Collection</span><span class="o">&lt;</span><span class="n">DistributedObject</span><span class="o">&gt;</span> <span class="n">distributedObjects</span> <span class="o">=</span> <span class="n">hazelcastInstance</span><span class="o">.</span><span class="na">getDistributedObjects</span><span class="o">();</span>
-            <span class="kd">final</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;?,</span> <span class="o">?&gt;&gt;</span> <span class="n">distMaps</span> <span class="o">=</span> <span class="k">new</span> <span class="n">ConcurrentHashMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;?,</span> <span class="o">?&gt;&gt;();</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">clusteringEnabled</span><span class="o">)</span> <span class="o">{</span>
+            <span class="n">Collection</span><span class="o">&lt;</span><span class="n">DistributedObject</span><span class="o">&gt;</span> <span class="n">distributedObjects</span> <span class="o">=</span> <span class="n">hazelcastInstance</span><span class="o">.</span><span class="na">getDistributedObjects</span><span class="o">();</span>
+            <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;?,</span> <span class="o">?&gt;&gt;</span> <span class="n">distMaps</span> <span class="o">=</span> <span class="k">new</span> <span class="n">ConcurrentHashMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;?,</span> <span class="o">?&gt;&gt;();</span>
             <span class="k">for</span> <span class="o">(</span><span class="n">DistributedObject</span> <span class="n">distributedObject</span> <span class="o">:</span> <span class="n">distributedObjects</span><span class="o">)</span> <span class="o">{</span>
                 <span class="k">if</span> <span class="o">(</span><span class="n">distributedObject</span> <span class="k">instanceof</span> <span class="n">IMap</span><span class="o">)</span> <span class="o">{</span>
                     <span class="n">distMaps</span><span class="o">.</span><span class="na">put</span><span class="o">(((</span><span class="n">IMap</span><span class="o">)</span> <span class="n">distributedObject</span><span class="o">).</span><span class="na">getName</span><span class="o">(),</span> <span class="o">(</span><span class="n">IMap</span><span class="o">)</span> <span class="n">distributedObject</span><span class="o">);</span>
@@ -273,12 +272,17 @@ The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a r
 
 <p>There are 2 ways to use the cache providers we&#39;ve defined: either by direct usage of <code>DistributedComputingProvider.getMap(name)</code> or with Spring <code>@Cacheable(&quot;map_name&quot;)</code>.</p>
 
-<p>It&#39;s now completely transparent to the API user what cache is used (if any), how it is implemented, and how it is managed.</p>
+<p>It&#39;s now completely transparent to the API user what cache is used and how it is implemented.</p>
 
 <h2 id="conclusion">Conclusion</h2>
 
 <p>In this first part, we&#39;ve seen first steps of Hazelcast integration with Spring.<br>
 In next parts, we&#39;ll see how to define BIG caches (here we didn&#39;t say anything about sizes, eviction policies, ...) and distributed executions (or how to move computation to data).</p>
+
+<h2 id="references">References</h2>
+
+<p><a href="http://hazelcast.org/documentation/">Hazelcast documentation</a><br>
+<a href="http://docs.spring.io/spring/docs/current/spring-framework-reference/html/cache.html">Spring cache abstraction</a></p>
 
   </article>
   
