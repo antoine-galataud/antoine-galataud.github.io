@@ -224,6 +224,10 @@ public class DistributedComputingProviderImpl implements DistributedComputingPro
 		}
 		return value;
 	}
+
+	interface ConstructorFunction<V> {
+		V createNew();
+	}
 }
 ```
 

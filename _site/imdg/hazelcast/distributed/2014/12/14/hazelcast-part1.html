@@ -264,6 +264,10 @@ The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a r
         <span class="o">}</span>
         <span class="k">return</span> <span class="n">value</span><span class="o">;</span>
     <span class="o">}</span>
+
+    <span class="kd">interface</span> <span class="nc">ConstructorFunction</span><span class="o">&lt;</span><span class="n">V</span><span class="o">&gt;</span> <span class="o">{</span>
+        <span class="n">V</span> <span class="nf">createNew</span><span class="o">();</span>
+    <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div>
 <p>This bean returns the correct map implementation depending on caching configuration (distributed or not). Thanks to Hazelcast, we&#39;re able to hide implementation behind Java standard API.</p>
