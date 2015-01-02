@@ -6,8 +6,8 @@
 </description>
     <link>https://antoine-galataud.github.com//</link>
     <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Tue, 16 Dec 2014 10:21:45 +0100</pubDate>
-    <lastBuildDate>Tue, 16 Dec 2014 10:21:45 +0100</lastBuildDate>
+    <pubDate>Fri, 02 Jan 2015 14:08:39 +0100</pubDate>
+    <lastBuildDate>Fri, 02 Jan 2015 14:08:39 +0100</lastBuildDate>
     <generator>Jekyll v2.4.0</generator>
     
       <item>
@@ -461,19 +461,19 @@ Here is an example:&lt;/p&gt;
 &lt;span class=&quot;na&quot;&gt;scripting.security.allowClosures&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;true&lt;/span&gt;
 &lt;span class=&quot;na&quot;&gt;scripting.security.allowMethodDefinition&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;true&lt;/span&gt;
 &lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;And a Spring configuration file (you can use java-based configuration)&lt;sup id=&quot;fnref1&quot;&gt;&lt;a href=&quot;#fn1&quot; rel=&quot;footnote&quot;&gt;1&lt;/a&gt;&lt;/sup&gt;:
-&lt;pre class=&quot;xml&quot;&gt;&amp;lt;?xml version=&amp;quot;1.0&amp;quot; encoding=&amp;quot;UTF-8&amp;quot;?&amp;gt;
-&amp;lt;beans xmlns=&amp;quot;&lt;a href=&quot;http://www.springframework.org/schema/beans&quot;&gt;http://www.springframework.org/schema/beans&lt;/a&gt;&amp;quot;
-    xmlns:xsi=&amp;quot;&lt;a href=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&gt;http://www.w3.org/2001/XMLSchema-instance&lt;/a&gt;&amp;quot;
-    xmlns:context=&amp;quot;&lt;a href=&quot;http://www.springframework.org/schema/context&quot;&gt;http://www.springframework.org/schema/context&lt;/a&gt;&amp;quot;
-    xsi:schemaLocation=&amp;quot;
-        &lt;a href=&quot;http://www.springframework.org/schema/context&quot;&gt;http://www.springframework.org/schema/context&lt;/a&gt;
-        &lt;a href=&quot;http://www.springframework.org/schema/context/spring-context-3.2.xsd&quot;&gt;http://www.springframework.org/schema/context/spring-context-3.2.xsd&lt;/a&gt;
-    &amp;quot;&amp;gt;
-    &amp;lt;context:component-scan base-package=&amp;quot;com.mypackage.scripting&amp;quot;/&amp;gt;
-    &amp;lt;context:property-placeholder location=&amp;quot;classpath:scripting.properties&amp;quot; /&amp;gt;
-&amp;lt;/beans&amp;gt;&lt;/pre&gt;&lt;/p&gt;
-
+&lt;p&gt;And a Spring configuration file (you can use java-based configuration)&lt;sup id=&quot;fnref1&quot;&gt;&lt;a href=&quot;#fn1&quot; rel=&quot;footnote&quot;&gt;1&lt;/a&gt;&lt;/sup&gt;:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-xml&quot; data-lang=&quot;xml&quot;&gt;&lt;span class=&quot;cp&quot;&gt;&amp;lt;?xml version=&amp;quot;1.0&amp;quot; encoding=&amp;quot;UTF-8&amp;quot;?&amp;gt;&lt;/span&gt;
+&lt;span class=&quot;nt&quot;&gt;&amp;lt;beans&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;xmlns=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;&amp;quot;http://www.springframework.org/schema/beans&amp;quot;&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;xmlns:xsi=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;&amp;quot;http://www.w3.org/2001/XMLSchema-instance&amp;quot;&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;xmlns:context=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;&amp;quot;http://www.springframework.org/schema/context&amp;quot;&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;xsi:schemaLocation=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;&amp;quot;&lt;/span&gt;
+&lt;span class=&quot;s&quot;&gt;        http://www.springframework.org/schema/context&lt;/span&gt;
+&lt;span class=&quot;s&quot;&gt;        http://www.springframework.org/schema/context/spring-context-3.2.xsd&lt;/span&gt;
+&lt;span class=&quot;s&quot;&gt;    &amp;quot;&lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;&amp;gt;&lt;/span&gt;
+    &lt;span class=&quot;nt&quot;&gt;&amp;lt;context:component-scan&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;base-package=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;&amp;quot;com.mypackage.scripting&amp;quot;&lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;/&amp;gt;&lt;/span&gt;
+    &lt;span class=&quot;nt&quot;&gt;&amp;lt;context:property-placeholder&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;location=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;&amp;quot;classpath:scripting.properties&amp;quot;&lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;/&amp;gt;&lt;/span&gt;
+&lt;span class=&quot;nt&quot;&gt;&amp;lt;/beans&amp;gt;&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p&gt;With this sample, everything from &lt;code&gt;groovy.sql&lt;/code&gt; and &lt;code&gt;java.sql&lt;/code&gt; will be forbidden during compilation (throws &lt;code&gt;java.lang.SecurityException&lt;/code&gt;)&lt;/p&gt;
 
 &lt;h2 id=&quot;conclusion&quot;&gt;Conclusion&lt;/h2&gt;

@@ -136,19 +136,19 @@ Here is an example:</p>
 <span class="na">scripting.security.allowClosures</span><span class="o">=</span><span class="s">true</span>
 <span class="na">scripting.security.allowMethodDefinition</span><span class="o">=</span><span class="s">true</span>
 </code></pre></div>
-<p>And a Spring configuration file (you can use java-based configuration)<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>:
-<pre class="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
-&lt;beans xmlns=&quot;<a href="http://www.springframework.org/schema/beans">http://www.springframework.org/schema/beans</a>&quot;
-    xmlns:xsi=&quot;<a href="http://www.w3.org/2001/XMLSchema-instance">http://www.w3.org/2001/XMLSchema-instance</a>&quot;
-    xmlns:context=&quot;<a href="http://www.springframework.org/schema/context">http://www.springframework.org/schema/context</a>&quot;
-    xsi:schemaLocation=&quot;
-        <a href="http://www.springframework.org/schema/context">http://www.springframework.org/schema/context</a>
-        <a href="http://www.springframework.org/schema/context/spring-context-3.2.xsd">http://www.springframework.org/schema/context/spring-context-3.2.xsd</a>
-    &quot;&gt;
-    &lt;context:component-scan base-package=&quot;com.mypackage.scripting&quot;/&gt;
-    &lt;context:property-placeholder location=&quot;classpath:scripting.properties&quot; /&gt;
-&lt;/beans&gt;</pre></p>
-
+<p>And a Spring configuration file (you can use java-based configuration)<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>:</p>
+<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
+<span class="nt">&lt;beans</span> <span class="na">xmlns=</span><span class="s">&quot;http://www.springframework.org/schema/beans&quot;</span>
+    <span class="na">xmlns:xsi=</span><span class="s">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span>
+    <span class="na">xmlns:context=</span><span class="s">&quot;http://www.springframework.org/schema/context&quot;</span>
+    <span class="na">xsi:schemaLocation=</span><span class="s">&quot;</span>
+<span class="s">        http://www.springframework.org/schema/context</span>
+<span class="s">        http://www.springframework.org/schema/context/spring-context-3.2.xsd</span>
+<span class="s">    &quot;</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;context:component-scan</span> <span class="na">base-package=</span><span class="s">&quot;com.mypackage.scripting&quot;</span><span class="nt">/&gt;</span>
+    <span class="nt">&lt;context:property-placeholder</span> <span class="na">location=</span><span class="s">&quot;classpath:scripting.properties&quot;</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/beans&gt;</span>
+</code></pre></div>
 <p>With this sample, everything from <code>groovy.sql</code> and <code>java.sql</code> will be forbidden during compilation (throws <code>java.lang.SecurityException</code>)</p>
 
 <h2 id="conclusion">Conclusion</h2>

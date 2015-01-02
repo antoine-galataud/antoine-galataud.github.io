@@ -86,17 +86,20 @@ scripting.security.allowMethodDefinition=true
 ```
 
 And a Spring configuration file (you can use java-based configuration)[^1]:
-<pre class="xml">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
-&lt;beans xmlns="http://www.springframework.org/schema/beans"
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:context="http://www.springframework.org/schema/context"
     xsi:schemaLocation="
         http://www.springframework.org/schema/context
         http://www.springframework.org/schema/context/spring-context-3.2.xsd
-	"&gt;
-    &lt;context:component-scan base-package="com.mypackage.scripting"/&gt;
-    &lt;context:property-placeholder location="classpath:scripting.properties" /&gt;
-&lt;/beans&gt;</pre>
+	">
+    <context:component-scan base-package="com.mypackage.scripting"/>
+    <context:property-placeholder location="classpath:scripting.properties"/>
+</beans>
+```
 
 With this sample, everything from <code>groovy.sql</code> and <code>java.sql</code> will be forbidden during compilation (throws <code>java.lang.SecurityException</code>)
 
