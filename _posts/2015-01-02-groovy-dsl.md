@@ -89,28 +89,24 @@ class RiskDSL {
   def minus(def toSub) {
     result-toSub
   }
-  
-  def evaluateRiskClosure(clo) { 
-    clo.call() 
-  }
-  
+    
   def car(clo) { 
-    evaluateRiskClosure(clo) 
+    clo()
   }
   
   def usesPetrolOrDiesel(clo) {
     if (customer.usesPetrol || customer.usesDiesel)
-    	evaluateRiskClosure(clo) 
+      clo() 
   }
 
   def isGreen(clo) { 
     if (customer.usesGreenCar)
-    	evaluateRiskClosure(clo) 
+      clo()
   }
   
   def isMoreThan10years(clo) {
     if (customer.usesOldCar)
-      evaluateRiskClosure(clo) 
+      clo()
   }
 
   //[...]

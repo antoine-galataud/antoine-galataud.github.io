@@ -137,27 +137,23 @@ A basic script using the resulting DSL may be:</p>
     <span class="n">result</span><span class="o">-</span><span class="n">toSub</span>
   <span class="o">}</span>
 
-  <span class="kt">def</span> <span class="nf">evaluateRiskClosure</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> <span class="o">{</span> 
-    <span class="n">clo</span><span class="o">.</span><span class="na">call</span><span class="o">()</span> 
-  <span class="o">}</span>
-
   <span class="kt">def</span> <span class="nf">car</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> <span class="o">{</span> 
-    <span class="n">evaluateRiskClosure</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> 
+    <span class="n">clo</span><span class="o">()</span>
   <span class="o">}</span>
 
   <span class="kt">def</span> <span class="nf">usesPetrolOrDiesel</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> <span class="o">{</span>
     <span class="k">if</span> <span class="o">(</span><span class="n">customer</span><span class="o">.</span><span class="na">usesPetrol</span> <span class="o">||</span> <span class="n">customer</span><span class="o">.</span><span class="na">usesDiesel</span><span class="o">)</span>
-        <span class="n">evaluateRiskClosure</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> 
+      <span class="n">clo</span><span class="o">()</span> 
   <span class="o">}</span>
 
   <span class="kt">def</span> <span class="nf">isGreen</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> <span class="o">{</span> 
     <span class="k">if</span> <span class="o">(</span><span class="n">customer</span><span class="o">.</span><span class="na">usesGreenCar</span><span class="o">)</span>
-        <span class="n">evaluateRiskClosure</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> 
+      <span class="n">clo</span><span class="o">()</span>
   <span class="o">}</span>
 
   <span class="kt">def</span> <span class="nf">isMoreThan10years</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> <span class="o">{</span>
     <span class="k">if</span> <span class="o">(</span><span class="n">customer</span><span class="o">.</span><span class="na">usesOldCar</span><span class="o">)</span>
-      <span class="n">evaluateRiskClosure</span><span class="o">(</span><span class="n">clo</span><span class="o">)</span> 
+      <span class="n">clo</span><span class="o">()</span>
   <span class="o">}</span>
 
   <span class="c1">//[...]</span>
