@@ -2,13 +2,118 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Random thoughts</title>
-    <description>Another blog about development, with particular focus on Java, Groovy, NoSQL, IMDG, and some popular frameworks.
+    <description>Another blog about software development, with focus on Java and other JVM languages, performance, NoSQL, IMDG, and some popular frameworks.
 </description>
     <link>https://antoine-galataud.github.com//</link>
     <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Fri, 02 Jan 2015 15:37:45 +0100</pubDate>
-    <lastBuildDate>Fri, 02 Jan 2015 15:37:45 +0100</lastBuildDate>
+    <pubDate>Tue, 06 Jan 2015 13:35:20 +0100</pubDate>
+    <lastBuildDate>Tue, 06 Jan 2015 13:35:20 +0100</lastBuildDate>
     <generator>Jekyll v2.4.0</generator>
+    
+      <item>
+        <title>Binding mouse buttons on Linux</title>
+        <description>&lt;h2 id=&quot;context&quot;&gt;Context&lt;/h2&gt;
+
+&lt;p&gt;Just bought a &lt;a href=&quot;http://www.logitech.com/en-hk/product/wireless-mouse-m560&quot;&gt;Logitech M560&lt;/a&gt;, without reading the back of the package, without paying attention to the &lt;em&gt;Designed for Windows 8&lt;/em&gt;, and of course I didn&amp;#39;t google to find if other people were having troubles configuring it.&lt;/p&gt;
+
+&lt;p&gt;Actually, this bluetooth device is recognized and works very well out of the box. But when it comes to mouse buttons mappings, it&amp;#39;s a different story. First, this mouse doesn&amp;#39;t have a middle-click button, although the wheel looks standard. But when clicking on it, you realize that it&amp;#39;s just mechanical and has no mapping behind.
+The button just below is also a trap: it&amp;#39;s a two states button, so you can&amp;#39;t map it a to an action or a key.
+Then you have the side up and side down buttons, which are respectively mapped to the unity launcher shortcut (Ubuntu) and nothing.&lt;/p&gt;
+
+&lt;p&gt;Here is how I got copy and paste in terminal and other X11 applications working, as well as another shortcut to launch a terminal.
+Note: it doesn&amp;#39;t help for pasting selected text (different buffer in X11, can be accessed with tools like xclip or xsel, but needs to be redirected to the correct output). &lt;/p&gt;
+
+&lt;h2 id=&quot;pre-requisites&quot;&gt;Pre-requisites&lt;/h2&gt;
+
+&lt;p&gt;Here are the dependencies to install&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;sudo apt-get install compizconfig-settings-manager xbindkeys xdotool xautomation
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;First of all, we need to remove binding between &amp;quot;side up&amp;quot; and launcher, because it creates conflict with xbindkeys: it will complain that another program is listening to mouse clicks and will not be able to bind &amp;quot;side up&amp;quot; nor &amp;quot;side down&amp;quot; buttons.&lt;/p&gt;
+
+&lt;p&gt;Once compiz config manager is installed, open the launcher, search for &lt;em&gt;CompizConfig Settings Manager&lt;/em&gt;, and start it.&lt;br&gt;
+Go to &lt;em&gt;All -&amp;gt; Ubuntu Unity Plugin -&amp;gt; Launcher (tab)&lt;/em&gt; and edit the key of the first line &lt;em&gt;Key to show the Dash, Launcher and Help Overlay&lt;/em&gt;. By default, it&amp;#39;s mapped to the &lt;em&gt;Super&lt;/em&gt; key (a.k.a windows key), and so is the &amp;quot;side up&amp;quot;. 
+Just use key combination to associate it to something like &lt;em&gt;Super + o&lt;/em&gt; so a &amp;quot;side up&amp;quot; click will have no effect anymore.&lt;/p&gt;
+
+&lt;h2 id=&quot;binding-keys&quot;&gt;Binding keys&lt;/h2&gt;
+
+&lt;p&gt;Now we can map the buttons to the actions we want.&lt;/p&gt;
+
+&lt;p&gt;Here are my current mappings: &lt;/p&gt;
+
+&lt;ul&gt;
+&lt;li&gt;wheel left: copy (ctrl+shift+c in terminal / ctrl+c otherwise)&lt;/li&gt;
+&lt;li&gt;wheel right: paste (ctrl+shift+v in terminal / ctrl+v otherwise)&lt;/li&gt;
+&lt;li&gt;side down: open gnome terminal&lt;/li&gt;
+&lt;li&gt;side up: nothing for now&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;To find what keys or combination of keys are associated with each button, you can use &lt;em&gt;xbindkeys -k&lt;/em&gt;, which gives this information. Repeat for each button to map.
+Here is a sample output for side down button:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;xbindkeys -k
+Press combination of keys or/and click under the window.
+You can use one of the two lines after &lt;span class=&quot;s2&quot;&gt;&amp;quot;NoCommand&amp;quot;&lt;/span&gt;
+in &lt;span class=&quot;nv&quot;&gt;$HOME&lt;/span&gt;/.xbindkeysrc to &lt;span class=&quot;nb&quot;&gt;bind &lt;/span&gt;a key.
+&lt;span class=&quot;s2&quot;&gt;&amp;quot;(Scheme function)&amp;quot;&lt;/span&gt;
+    m:0x50 + c:134
+    Mod2+Mod4 + d
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;Now we can associate a command to each key. First, create a default file using:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;xbindkeys -d &amp;gt; ~/.xindkeysrc
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;Edit this file, and add your mappings. Here are mines:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span class=&quot;c&quot;&gt;#wheel left&lt;/span&gt;
+&lt;span class=&quot;s2&quot;&gt;&amp;quot;/home/antoine/keycp.sh copy&amp;quot;&lt;/span&gt;
+        b:8
+&lt;span class=&quot;c&quot;&gt;#wheel right&lt;/span&gt;
+&lt;span class=&quot;s2&quot;&gt;&amp;quot;/home/antoine/keycp.sh paste&amp;quot;&lt;/span&gt;
+        b:9
+&lt;span class=&quot;c&quot;&gt;#side down&lt;/span&gt;
+&lt;span class=&quot;s2&quot;&gt;&amp;quot;gnome-terminal&amp;quot;&lt;/span&gt;
+        Mod2+Mod4 + d
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;And now the script that will trigger the actions (keycp.sh):&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;&lt;span class=&quot;c&quot;&gt;#!/bin/bash&lt;/span&gt;
+
+&lt;span class=&quot;nv&quot;&gt;wid&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;k&quot;&gt;$(&lt;/span&gt;xdotool getactivewindow&lt;span class=&quot;k&quot;&gt;)&lt;/span&gt;
+&lt;span class=&quot;nv&quot;&gt;wClass&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;k&quot;&gt;$(&lt;/span&gt;xprop -id &lt;span class=&quot;nv&quot;&gt;$wid&lt;/span&gt; WM_CLASS &lt;span class=&quot;p&quot;&gt;|&lt;/span&gt; cut -d&lt;span class=&quot;se&quot;&gt;\&amp;quot;&lt;/span&gt; -f2&lt;span class=&quot;k&quot;&gt;)&lt;/span&gt;
+&lt;span class=&quot;nv&quot;&gt;action&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;$1&lt;/span&gt;
+
+&lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;[&lt;/span&gt; &lt;span class=&quot;s2&quot;&gt;&amp;quot;$wClass&amp;quot;&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;==&lt;/span&gt; &lt;span class=&quot;s2&quot;&gt;&amp;quot;gnome-terminal&amp;quot;&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;]&lt;/span&gt;
+&lt;span class=&quot;k&quot;&gt;then&lt;/span&gt;
+  &lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;[&lt;/span&gt; &lt;span class=&quot;s2&quot;&gt;&amp;quot;$action&amp;quot;&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;==&lt;/span&gt; &lt;span class=&quot;s2&quot;&gt;&amp;quot;copy&amp;quot;&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;]&lt;/span&gt;
+  &lt;span class=&quot;k&quot;&gt;then&lt;/span&gt;
+    xte &lt;span class=&quot;s1&quot;&gt;&amp;#39;keydown Control_L&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;keydown Shift_L&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;key c&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;keyup Shift_L&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;keyup Control_L&amp;#39;&lt;/span&gt;
+  &lt;span class=&quot;k&quot;&gt;else&lt;/span&gt;
+    xte &lt;span class=&quot;s1&quot;&gt;&amp;#39;keydown Control_L&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;keydown Shift_L&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;key v&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;keyup Shift_L&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;keyup Control_L&amp;#39;&lt;/span&gt;
+  &lt;span class=&quot;k&quot;&gt;fi&lt;/span&gt;
+&lt;span class=&quot;k&quot;&gt;else&lt;/span&gt;
+  &lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;[&lt;/span&gt; &lt;span class=&quot;s2&quot;&gt;&amp;quot;$action&amp;quot;&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;==&lt;/span&gt; &lt;span class=&quot;s2&quot;&gt;&amp;quot;copy&amp;quot;&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;]&lt;/span&gt;
+  &lt;span class=&quot;k&quot;&gt;then&lt;/span&gt;
+    xte &lt;span class=&quot;s1&quot;&gt;&amp;#39;keydown Control_L&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;key c&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;keyup Control_L&amp;#39;&lt;/span&gt;
+  &lt;span class=&quot;k&quot;&gt;else&lt;/span&gt;
+    xte &lt;span class=&quot;s1&quot;&gt;&amp;#39;keydown Control_L&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;key v&amp;#39;&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&amp;#39;keyup Control_L&amp;#39;&lt;/span&gt;
+  &lt;span class=&quot;k&quot;&gt;fi&lt;/span&gt;
+&lt;span class=&quot;k&quot;&gt;fi&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;You can test your configuration with &lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;xbindkeys -n -v
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;Remember to use killall on this process each time you change your configuration. 
+Last step: make this permanent. Just call &lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;xbindkeys_autostart
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;</description>
+        <pubDate>Tue, 06 Jan 2015 20:00:00 +0100</pubDate>
+        <link>https://antoine-galataud.github.com//linux/hardware/x11/2015/01/06/mouse-mappings.html</link>
+        <guid isPermaLink="true">https://antoine-galataud.github.com//linux/hardware/x11/2015/01/06/mouse-mappings.html</guid>
+        
+        
+        <category>linux</category>
+        
+        <category>hardware</category>
+        
+        <category>x11</category>
+        
+      </item>
     
       <item>
         <title>Writing a Domain Specific Language in Groovy</title>
