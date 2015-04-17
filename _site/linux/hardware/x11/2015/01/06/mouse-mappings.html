@@ -97,6 +97,9 @@ Just use key combination to associate it to something like <em>Super + o</em> so
 <li>side up: nothing for now</li>
 </ul>
 
+<p>First, create a default configuration file for xbindkeys using:</p>
+<div class="highlight"><pre><code class="language-bash" data-lang="bash">xbindkeys -d &gt; ~/.xindkeysrc
+</code></pre></div>
 <p>To find what keys or combination of keys are associated with each button, you can use <em>xbindkeys -k</em>, which gives this information. Repeat for each button to map.
 Here is a sample output for side down button:</p>
 <div class="highlight"><pre><code class="language-bash" data-lang="bash">xbindkeys -k
@@ -107,10 +110,9 @@ in <span class="nv">$HOME</span>/.xbindkeysrc to <span class="nb">bind </span>a 
     m:0x50 + c:134
     Mod2+Mod4 + d
 </code></pre></div>
-<p>Now we can associate a command to each key. First, create a default file using:</p>
-<div class="highlight"><pre><code class="language-bash" data-lang="bash">xbindkeys -d &gt; ~/.xindkeysrc
-</code></pre></div>
-<p>Edit this file, and add your mappings. Here are mines:</p>
+<p>Now we can associate a command to each key. </p>
+
+<p>Edit <em>~/.xindkeysrc</em>, and add your mappings. Here are mines:</p>
 <div class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="c">#wheel left</span>
 <span class="s2">&quot;/home/antoine/keycp.sh copy&quot;</span>
         b:8
