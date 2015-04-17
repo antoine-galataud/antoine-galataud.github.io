@@ -42,6 +42,12 @@ Here are my current mappings:
 * side down: open gnome terminal
 * side up: nothing for now
 
+First, create a default configuration file for xbindkeys using:
+
+```bash
+xbindkeys -d > ~/.xindkeysrc
+```
+
 To find what keys or combination of keys are associated with each button, you can use *xbindkeys -k*, which gives this information. Repeat for each button to map.
 Here is a sample output for side down button:
 
@@ -55,13 +61,9 @@ in $HOME/.xbindkeysrc to bind a key.
     Mod2+Mod4 + d
 ```
 
-Now we can associate a command to each key. First, create a default file using:
+Now we can associate a command to each key. 
 
-```bash
-xbindkeys -d > ~/.xindkeysrc
-```
-
-Edit this file, and add your mappings. Here are mines:
+Edit *~/.xindkeysrc*, and add your mappings. Here are mines:
 
 ```bash
 #wheel left
