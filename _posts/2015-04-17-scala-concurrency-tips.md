@@ -41,6 +41,7 @@ def discoverEndPoints(instances: Seq[String], webClient: SimpleWebClient)(implic
 
   //Future.sequence will nicely transform a List[Future[String]] to a Future[List[String]]
   //Then Await.result will block until end of execution
+  val longTimeout = Timeout(20 seconds)
   Await.result(Future.sequence(futures.toList), longTimeout.duration)
 }
 ```
