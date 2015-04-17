@@ -46,6 +46,7 @@ def discoverEndPoints(instances: Seq[String], webClient: SimpleWebClient)(implic
 }
 ```
 
+This is very powerful and makes me think of Java invokeAll on steroids. Also have a look at Future.traverse().
 Then you just need to take result and filter defined options
 
 ```
