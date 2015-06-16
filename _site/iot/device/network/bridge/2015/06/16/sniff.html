@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <title>Sniffing your connected device network</title>
+    <meta name="description" content="Another blog about software development, with focus on Java and other JVM languages, performance, NoSQL, IMDG, and some popular frameworks.
+">
+
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="canonical" href="https://antoine-galataud.github.com//iot/device/network/bridge/2015/06/16/sniff.html">
+</head>
+
+
+  <body>
+
+    <header class="site-header">
+
+  <div class="wrapper">
+
+    <a class="site-title" href="/">Random thoughts</a>
+
+    <nav class="site-nav">
+      <a href="#" class="menu-icon">
+        <svg viewBox="0 0 18 15">
+          <path fill="#424242" d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.031C17.335,0,18,0.665,18,1.484L18,1.484z"/>
+          <path fill="#424242" d="M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0c0-0.82,0.665-1.484,1.484-1.484 h15.031C17.335,6.031,18,6.696,18,7.516L18,7.516z"/>
+          <path fill="#424242" d="M18,13.516C18,14.335,17.335,15,16.516,15H1.484C0.665,15,0,14.335,0,13.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.031C17.335,12.031,18,12.696,18,13.516L18,13.516z"/>
+        </svg>
+      </a>
+
+      <div class="trigger">
+        
+          
+          <a class="page-link" href="/about/">About</a>
+          
+        
+          
+        
+          
+        
+          
+        
+      </div>
+    </nav>
+
+  </div>
+
+</header>
+
+
+    <div class="page-content">
+      <div class="wrapper">
+        <div class="post">
+
+  <header class="post-header">
+    <h1 class="post-title">Sniffing your connected device network</h1>
+    <p class="post-meta">Jun 16, 2015</p>
+  </header>
+
+  <article class="post-content">
+    <p>It&#39;s often quite difficult to print or debug network output of a connected device. It can require extra development time if there is no debug mode available, and the output can be cumbersome to understand. Anyway, it&#39;s interesting to have a non intrusive way of sniffing its network without having to flash a firmware or extract debug traces somewhere difficult to access.</p>
+
+<p>There are certainly several ways to do so, and I tried 2 of them: putting my wlan network interface into monitoring mode and turning it into an access point. I was successful only with the 2nd option, as my driver wasn&#39;t really ok with monitoring mode.</p>
+
+<p>Here I&#39;ll detail the access point method.</p>
+
+<p>First of all, you need a laptop with both an ethernet and a wifi adapter. Next, you need to get some extra packages</p>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo apt-get install bridge-utils hostapd wireshark
+</code></pre></div>
+<h2 id="access-point-setup">Access point setup</h2>
+
+<p><em>hostapd</em> will be used for access point setup, <em>bridge-utils</em> to define a bridge between the access point and your ethernet interface, and <em>wireshark</em> for network traffic monitoring This allCities uses Slick plain sql feature. It&#39;s only a definition of the query, that we can execute in an Akka actor in response to a user request:*.</p>
+
+<p><em>hostapd</em> setup: edit <em>/etc/hostapd/hostapd.conf</em></p>
+<div class="highlight"><pre><code class="language-properties" data-lang="properties"><span class="na">interface</span><span class="o">=</span><span class="s">wlan0</span>
+<span class="na">bridge</span><span class="o">=</span><span class="s">br0</span>
+<span class="na">driver</span><span class="o">=</span><span class="s">nl80211</span>
+<span class="na">ssid</span><span class="o">=</span><span class="s">MyAccessPoint</span>
+<span class="na">hw_mode</span><span class="o">=</span><span class="s">g</span>
+<span class="na">channel</span><span class="o">=</span><span class="s">7</span>
+<span class="na">macaddr_acl</span><span class="o">=</span><span class="s">0</span>
+<span class="na">auth_algs</span><span class="o">=</span><span class="s">1</span>
+<span class="na">ignore_broadcast_ssid</span><span class="o">=</span><span class="s">0</span>
+<span class="na">wpa</span><span class="o">=</span><span class="s">3</span>
+<span class="na">wpa_passphrase</span><span class="o">=</span><span class="s">testaccesspoint</span>
+<span class="na">wpa_key_mgmt</span><span class="o">=</span><span class="s">WPA-PSK</span>
+<span class="na">wpa_pairwise</span><span class="o">=</span><span class="s">TKIP</span>
+<span class="na">rsn_pairwise</span><span class="o">=</span><span class="s">CCMP</span>
+</code></pre></div>
+<p>Then enable ipv4 forwarding and launch <em>hostapd</em>:</p>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh"><span class="nv">DAEMON_CONF</span><span class="o">=</span><span class="s2">&quot;/etc/hostapd/hostapd.conf&quot;</span>
+sudo sysctl -w net.ipv4.ip_forward<span class="o">=</span>1
+sudo hostapd /etc/hostapd/hostapd.conf
+</code></pre></div>
+<p>If you get the following error message:</p>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh">nl80211: Could not configure driver mode
+nl80211 driver initialization failed.
+hostapd_free_hapd_data: Interface wlan0 wasn<span class="err">&#39;</span>t started
+</code></pre></div>
+<p>You first need to deassociate your wlan interface from the network manager. You can do it with</p>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo nmcli nm wifi off
+sudo rfkill unblock wlan
+</code></pre></div>
+<p>Now try again to start <em>hostapd</em>. Standard output should end with something like this</p>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh">wlan0: AP-ENABLED
+</code></pre></div>
+<h2 id="bridge-setup">Bridge setup</h2>
+
+<p>Now we need to bridge the wlan (wlan0) and ethernet (eth0) interfaces. It&#39;s necessary to give the connected device internet access.</p>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo ifconfig eth0 inet 0.0.0.0
+sudo brctl addif br0 eth0
+sudo ifconfig br0 up
+sudo dhclient br0
+</code></pre></div>
+<p>At any moment, you can undo this configuration with:</p>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo service network-manager restart
+</code></pre></div>
+<h2 id="network-monitoring">Network monitoring</h2>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo wireshark wlan0
+</code></pre></div>
+<p>Tada! You can now enjoy the UI of Wireshark to discover and monitor your connected device traffic.</p>
+
+  </article>
+  
+  
+<div id="disqus_thread"></div>
+  <script type="text/javascript">
+        /* * * CONFIGURATION VARIABLES: EDIT BEFORE PASTING INTO YOUR WEBPAGE * * */
+        var disqus_shortname = 'antoinegalataud'; // required: replace example with your forum shortname
+	var disqus_url = 'https://antoine-galataud.github.com//iot/device/network/bridge/2015/06/16/sniff.html';
+        /* * * DON'T EDIT BELOW THIS LINE * * */
+        (function() {
+            var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+            dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+            (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+        })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    
+
+</div>
+
+      </div>
+    </div>
+
+    <footer class="site-footer">
+
+  <div class="wrapper">
+
+    <h2 class="footer-heading">Random thoughts</h2>
+
+    <div class="footer-col-wrapper">
+      <div class="footer-col  footer-col-1">
+        <ul class="contact-list">
+          <li>Random thoughts</li>
+          <li><a href="mailto:antoine.galataud@gmail.com">antoine.galataud@gmail.com</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col  footer-col-2">
+        <ul class="social-media-list">
+          
+          <li>
+            <a href="https://github.com/antoine-galataud">
+              <span class="icon  icon--github">
+                <svg viewBox="0 0 16 16">
+                  <path fill="#828282" d="M7.999,0.431c-4.285,0-7.76,3.474-7.76,7.761 c0,3.428,2.223,6.337,5.307,7.363c0.388,0.071,0.53-0.168,0.53-0.374c0-0.184-0.007-0.672-0.01-1.32 c-2.159,0.469-2.614-1.04-2.614-1.04c-0.353-0.896-0.862-1.135-0.862-1.135c-0.705-0.481,0.053-0.472,0.053-0.472 c0.779,0.055,1.189,0.8,1.189,0.8c0.692,1.186,1.816,0.843,2.258,0.645c0.071-0.502,0.271-0.843,0.493-1.037 C4.86,11.425,3.049,10.76,3.049,7.786c0-0.847,0.302-1.54,0.799-2.082C3.768,5.507,3.501,4.718,3.924,3.65 c0,0,0.652-0.209,2.134,0.796C6.677,4.273,7.34,4.187,8,4.184c0.659,0.003,1.323,0.089,1.943,0.261 c1.482-1.004,2.132-0.796,2.132-0.796c0.423,1.068,0.157,1.857,0.077,2.054c0.497,0.542,0.798,1.235,0.798,2.082 c0,2.981-1.814,3.637-3.543,3.829c0.279,0.24,0.527,0.713,0.527,1.437c0,1.037-0.01,1.874-0.01,2.129 c0,0.208,0.14,0.449,0.534,0.373c3.081-1.028,5.302-3.935,5.302-7.362C15.76,3.906,12.285,0.431,7.999,0.431z"/>
+                </svg>
+              </span>
+
+              <span class="username">antoine-galataud</span>
+            </a>
+          </li>
+          
+
+          
+          <li>
+            <a href="https://twitter.com/abs_antig">
+              <span class="icon  icon--twitter">
+                <svg viewBox="0 0 16 16">
+                  <path fill="#828282" d="M15.969,3.058c-0.586,0.26-1.217,0.436-1.878,0.515c0.675-0.405,1.194-1.045,1.438-1.809
+                  c-0.632,0.375-1.332,0.647-2.076,0.793c-0.596-0.636-1.446-1.033-2.387-1.033c-1.806,0-3.27,1.464-3.27,3.27 c0,0.256,0.029,0.506,0.085,0.745C5.163,5.404,2.753,4.102,1.14,2.124C0.859,2.607,0.698,3.168,0.698,3.767 c0,1.134,0.577,2.135,1.455,2.722C1.616,6.472,1.112,6.325,0.671,6.08c0,0.014,0,0.027,0,0.041c0,1.584,1.127,2.906,2.623,3.206 C3.02,9.402,2.731,9.442,2.433,9.442c-0.211,0-0.416-0.021-0.615-0.059c0.416,1.299,1.624,2.245,3.055,2.271 c-1.119,0.877-2.529,1.4-4.061,1.4c-0.264,0-0.524-0.015-0.78-0.046c1.447,0.928,3.166,1.469,5.013,1.469 c6.015,0,9.304-4.983,9.304-9.304c0-0.142-0.003-0.283-0.009-0.423C14.976,4.29,15.531,3.714,15.969,3.058z"/>
+                </svg>
+              </span>
+
+              <span class="username">abs_antig</span>
+            </a>
+          </li>
+          
+        </ul>
+      </div>
+
+      <div class="footer-col  footer-col-3">
+        <p class="text">Another blog about software development, with focus on Java and other JVM languages, performance, NoSQL, IMDG, and some popular frameworks.
+</p>
+      </div>
+    </div>
+
+  </div>
+
+</footer>
+
+
+    
+<div id="disqus_thread"></div>
+  <script type="text/javascript">
+        /* * * CONFIGURATION VARIABLES: EDIT BEFORE PASTING INTO YOUR WEBPAGE * * */
+        var disqus_shortname = 'antoinegalataud'; // required: replace example with your forum shortname
+	var disqus_url = 'https://antoine-galataud.github.com//iot/device/network/bridge/2015/06/16/sniff.html';
+        /* * * DON'T EDIT BELOW THIS LINE * * */
+        (function() {
+            var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+            dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
+            (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+        })();
+  </script>
+<noscript>Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+
+    
+
+  </body>
+
+</html>

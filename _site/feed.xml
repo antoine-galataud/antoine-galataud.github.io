@@ -6,9 +6,88 @@
 </description>
     <link>https://antoine-galataud.github.com//</link>
     <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Fri, 15 May 2015 14:41:59 +0200</pubDate>
-    <lastBuildDate>Fri, 15 May 2015 14:41:59 +0200</lastBuildDate>
+    <pubDate>Tue, 16 Jun 2015 08:21:49 +0200</pubDate>
+    <lastBuildDate>Tue, 16 Jun 2015 08:21:49 +0200</lastBuildDate>
     <generator>Jekyll v2.5.3</generator>
+    
+      <item>
+        <title>Sniffing your connected device network</title>
+        <description>&lt;p&gt;It&amp;#39;s often quite difficult to print or debug network output of a connected device. It can require extra development time if there is no debug mode available, and the output can be cumbersome to understand. Anyway, it&amp;#39;s interesting to have a non intrusive way of sniffing its network without having to flash a firmware or extract debug traces somewhere difficult to access.&lt;/p&gt;
+
+&lt;p&gt;There are certainly several ways to do so, and I tried 2 of them: putting my wlan network interface into monitoring mode and turning it into an access point. I was successful only with the 2nd option, as my driver wasn&amp;#39;t really ok with monitoring mode.&lt;/p&gt;
+
+&lt;p&gt;Here I&amp;#39;ll detail the access point method.&lt;/p&gt;
+
+&lt;p&gt;First of all, you need a laptop with both an ethernet and a wifi adapter. Next, you need to get some extra packages&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;sudo apt-get install bridge-utils hostapd wireshark
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;h2 id=&quot;access-point-setup&quot;&gt;Access point setup&lt;/h2&gt;
+
+&lt;p&gt;&lt;em&gt;hostapd&lt;/em&gt; will be used for access point setup, &lt;em&gt;bridge-utils&lt;/em&gt; to define a bridge between the access point and your ethernet interface, and &lt;em&gt;wireshark&lt;/em&gt; for network traffic monitoring This allCities uses Slick plain sql feature. It&amp;#39;s only a definition of the query, that we can execute in an Akka actor in response to a user request:*.&lt;/p&gt;
+
+&lt;p&gt;&lt;em&gt;hostapd&lt;/em&gt; setup: edit &lt;em&gt;/etc/hostapd/hostapd.conf&lt;/em&gt;&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-properties&quot; data-lang=&quot;properties&quot;&gt;&lt;span class=&quot;na&quot;&gt;interface&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;wlan0&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;bridge&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;br0&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;driver&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;nl80211&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;ssid&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;MyAccessPoint&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;hw_mode&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;g&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;channel&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;7&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;macaddr_acl&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;0&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;auth_algs&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;1&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;ignore_broadcast_ssid&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;0&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;wpa&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;3&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;wpa_passphrase&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;testaccesspoint&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;wpa_key_mgmt&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;WPA-PSK&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;wpa_pairwise&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;TKIP&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;rsn_pairwise&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;CCMP&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;Then enable ipv4 forwarding and launch &lt;em&gt;hostapd&lt;/em&gt;:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;&lt;span class=&quot;nv&quot;&gt;DAEMON_CONF&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;s2&quot;&gt;&amp;quot;/etc/hostapd/hostapd.conf&amp;quot;&lt;/span&gt;
+sudo sysctl -w net.ipv4.ip_forward&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;1
+sudo hostapd /etc/hostapd/hostapd.conf
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;If you get the following error message:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;nl80211: Could not configure driver mode
+nl80211 driver initialization failed.
+hostapd_free_hapd_data: Interface wlan0 wasn&lt;span class=&quot;err&quot;&gt;&amp;#39;&lt;/span&gt;t started
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;You first need to deassociate your wlan interface from the network manager. You can do it with&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;sudo nmcli nm wifi off
+sudo rfkill unblock wlan
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;Now try again to start &lt;em&gt;hostapd&lt;/em&gt;. Standard output should end with something like this&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;wlan0: AP-ENABLED
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;h2 id=&quot;bridge-setup&quot;&gt;Bridge setup&lt;/h2&gt;
+
+&lt;p&gt;Now we need to bridge the wlan (wlan0) and ethernet (eth0) interfaces. It&amp;#39;s necessary to give the connected device internet access.&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;sudo ifconfig eth0 inet 0.0.0.0
+sudo brctl addif br0 eth0
+sudo ifconfig br0 up
+sudo dhclient br0
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;At any moment, you can undo this configuration with:&lt;/p&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;sudo service network-manager restart
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;h2 id=&quot;network-monitoring&quot;&gt;Network monitoring&lt;/h2&gt;
+&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-sh&quot; data-lang=&quot;sh&quot;&gt;sudo wireshark wlan0
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;Tada! You can now enjoy the UI of Wireshark to discover and monitor your connected device traffic.&lt;/p&gt;
+</description>
+        <pubDate>Tue, 16 Jun 2015 10:00:00 +0200</pubDate>
+        <link>https://antoine-galataud.github.com//iot/device/network/bridge/2015/06/16/sniff.html</link>
+        <guid isPermaLink="true">https://antoine-galataud.github.com//iot/device/network/bridge/2015/06/16/sniff.html</guid>
+        
+        
+        <category>iot</category>
+        
+        <category>device</category>
+        
+        <category>network</category>
+        
+        <category>bridge</category>
+        
+      </item>
     
       <item>
         <title>Accessing database in Scala with Slick</title>
