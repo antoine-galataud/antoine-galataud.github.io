@@ -102,7 +102,8 @@ nl80211 driver initialization failed.
 hostapd_free_hapd_data: Interface wlan0 wasn<span class="err">&#39;</span>t started
 </code></pre></div>
 <p>You first need to deassociate your wlan interface from the network manager. You can do it with</p>
-<div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo nmcli nm wifi off
+<div class="highlight"><pre><code class="language-sh" data-lang="sh"><span class="c">#if object nm doesn&#39;t exist, try with radio</span>
+sudo nmcli nm wifi off
 sudo rfkill unblock wlan
 </code></pre></div>
 <p>Now try again to start <em>hostapd</em>. Standard output should end with something like this</p>
