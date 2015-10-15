@@ -117,8 +117,12 @@ sudo brctl addif br0 eth0
 sudo ifconfig br0 up
 sudo dhclient br0
 </code></pre></div>
-<p>At any moment, you can undo this configuration with:</p>
-<div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo service network-manager restart
+<p>You can undo this configuration with:</p>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo ifconfig br0 down
+sudo brctl delif br0 wlan0
+sudo brctl delif br0 eth0
+sudo ifconfig br0 down
+sudo dhclient eth0
 </code></pre></div>
 <h2 id="network-monitoring">Network monitoring</h2>
 <div class="highlight"><pre><code class="language-sh" data-lang="sh">sudo wireshark wlan0
