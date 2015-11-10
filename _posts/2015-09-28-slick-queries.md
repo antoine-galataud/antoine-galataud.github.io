@@ -9,7 +9,9 @@ comments: true
 Some more examples and explanations about Slick, that I recently used to write a new service. 
 For that purpose I digged deeper in Slick querying capabilites, as I needed more than simple reads. 
 
-## Main table definition
+## A simple CRUD example
+
+Using following Slick table definition; mapping to a SQL schema is quite straightforward.
 
 ```scala
 package foo.persistent
@@ -30,7 +32,7 @@ class Attributes(tag: Tag) extends Table[Attribute](tag, "Attribute") {
 
 Here you get a mapping between the case class _Attribute_ and its persistent pair.
 
-## Reads with filters
+#### **Reads with filters**
 
 ```scala
 package foo.persistent
@@ -51,7 +53,7 @@ object AttributeQueries {
 
 This snipet illustrates a common usage: reading one row for a given filter. Note the implicit parameters declaration, that will help to use queries in both container and unit tests code.
 
-## Deleting and creating one row
+#### **Deleting and creating one row**
 
 ```scala
   private def equalsFilter(a: Attributes, toCheck: Attribute) = {
@@ -63,7 +65,7 @@ This snipet illustrates a common usage: reading one row for a given filter. Note
   }
 ```
 
-## Deleting and creating multiple rows
+#### **Deleting and creating multiple rows**
 
 ```scala
 
@@ -82,7 +84,7 @@ This snipet illustrates a common usage: reading one row for a given filter. Note
 
 Attributes are first filtered, then deleted, and then list passed as argument is inserted. Transactionally.
 
-## Updating
+#### **Updating**
 
 ```scala
   def setUserAttributeCurrentValue(userId: Int, attrName: String, curVal: String)(implicit db: Database, tq: TableQuery[Attributes]) = {
@@ -102,7 +104,7 @@ You can print the resulting SQL update statement with:
   println(dbioAction.updateStatement)
 ```
 
-## Unit testing
+#### **Unit testing**
 
 The testing phase
 
@@ -145,7 +147,7 @@ class AttributeTest {
 }
 ```
 
-## In action
+#### **In action**
 
 We could create an Akka Actor that will receive request messages and respond with slick future results, as following
 
@@ -179,5 +181,48 @@ class PersistentAttribute extends Actor with ActorLogging {
 
     case AddAttribute(a) => sender ! addAttribute(a)
   }
+}
+```
+
+## More complex queries
+
+#### **Queries with IN set parameter**
+
+It's an usual use case: you need something like
+
+```sql
+SELECT * FROM MyTable WHERE Field IN ('A','B')
+```
+
+Slick DSL provides operator to do that. Here is an example:
+
+```scala
+val possibleNames = List("A","B")
+val query = for {
+              r <- tq
+              if r.name inSetBind possibleNames
+            } yield r
+```
+
+#### **Queries with custom SQL functions**
+
+Let's say you want to return the closest location for a given couple of latitude and longitude. 
+A solution is to use the (Haversine formula)[https://en.wikipedia.org/wiki/Haversine_formula], that uses sinus, cosinus, arc cosinus and radians functions.
+
+Here is a way to access those functions (here with underlying MySQL):
+
+```scala
+import slick.driver.MySQLDriver.api._
+
+val sin     = SimpleFunction.unary[Double, Double]("sin")
+val acos    = SimpleFunction.unary[Double, Double]("acos")
+val cos     = SimpleFunction.unary[Double, Double]("cos")
+val radians = SimpleFunction.unary[Double, Double]("radians")
+
+def closest(lat: Double, lon: Double)(implicit db: Database, tq: TableQuery[Locations]) = {
+  val query = tq.sortBy { city => 
+    acos(cos(radians(lat)) * cos(radians(city.lat)) * cos(radians(city.lon) - radians(lon)) + sin(radians(lat)) * sin(radians(city.lat)))
+  }
+  db.run(query.take(1).result)
 }
 ```

@@ -65,7 +65,9 @@
     <p>Some more examples and explanations about Slick, that I recently used to write a new service. 
 For that purpose I digged deeper in Slick querying capabilites, as I needed more than simple reads. </p>
 
-<h2 id="main-table-definition">Main table definition</h2>
+<h2 id="a-simple-crud-example">A simple CRUD example</h2>
+
+<p>Using following Slick table definition; mapping to a SQL schema is quite straightforward.</p>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">package</span> <span class="nn">foo.persistent</span>
 
 <span class="k">import</span> <span class="nn">slick.driver.MySQLDriver.api._</span>
@@ -83,7 +85,7 @@ For that purpose I digged deeper in Slick querying capabilites, as I needed more
 </code></pre></div>
 <p>Here you get a mapping between the case class <em>Attribute</em> and its persistent pair.</p>
 
-<h2 id="reads-with-filters">Reads with filters</h2>
+<h4 id="reads-with-filters"><strong>Reads with filters</strong></h4>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">package</span> <span class="nn">foo.persistent</span>
 
 <span class="k">import</span> <span class="nn">slick.driver.MySQLDriver.api._</span>
@@ -101,7 +103,7 @@ For that purpose I digged deeper in Slick querying capabilites, as I needed more
 </code></pre></div>
 <p>This snipet illustrates a common usage: reading one row for a given filter. Note the implicit parameters declaration, that will help to use queries in both container and unit tests code.</p>
 
-<h2 id="deleting-and-creating-one-row">Deleting and creating one row</h2>
+<h4 id="deleting-and-creating-one-row"><strong>Deleting and creating one row</strong></h4>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala">  <span class="k">private</span> <span class="k">def</span> <span class="n">equalsFilter</span><span class="o">(</span><span class="n">a</span><span class="k">:</span> <span class="kt">Attributes</span><span class="o">,</span> <span class="n">toCheck</span><span class="k">:</span> <span class="kt">Attribute</span><span class="o">)</span> <span class="k">=</span> <span class="o">{</span>
     <span class="n">a</span><span class="o">.</span><span class="n">userId</span> <span class="o">===</span> <span class="n">toCheck</span><span class="o">.</span><span class="n">userId</span> <span class="o">&amp;&amp;</span> <span class="n">a</span><span class="o">.</span><span class="n">name</span> <span class="o">===</span> <span class="n">toCheck</span><span class="o">.</span><span class="n">name</span>
   <span class="o">}</span>
@@ -110,7 +112,7 @@ For that purpose I digged deeper in Slick querying capabilites, as I needed more
     <span class="n">db</span><span class="o">.</span><span class="n">run</span><span class="o">(</span><span class="n">tq</span><span class="o">.</span><span class="n">filter</span><span class="o">(</span><span class="n">equalsFilter</span><span class="o">(</span><span class="k">_</span><span class="o">,</span> <span class="n">a</span><span class="o">)).</span><span class="n">delete</span> <span class="n">andThen</span> <span class="o">(</span><span class="n">tq</span> <span class="o">+=</span> <span class="n">a</span><span class="o">).</span><span class="n">transactionally</span><span class="o">)</span>
   <span class="o">}</span>
 </code></pre></div>
-<h2 id="deleting-and-creating-multiple-rows">Deleting and creating multiple rows</h2>
+<h4 id="deleting-and-creating-multiple-rows"><strong>Deleting and creating multiple rows</strong></h4>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala">  <span class="k">private</span> <span class="k">def</span> <span class="n">userScopeAttrsFilter</span><span class="o">(</span><span class="n">a</span><span class="k">:</span> <span class="kt">Attributes</span><span class="o">,</span> <span class="n">id</span><span class="k">:</span> <span class="kt">Int</span><span class="o">)</span> <span class="k">=</span> <span class="o">{</span>
     <span class="n">a</span><span class="o">.</span><span class="n">userId</span> <span class="o">===</span> <span class="n">id</span>
   <span class="o">}</span>
@@ -125,7 +127,7 @@ For that purpose I digged deeper in Slick querying capabilites, as I needed more
 </code></pre></div>
 <p>Attributes are first filtered, then deleted, and then list passed as argument is inserted. Transactionally.</p>
 
-<h2 id="updating">Updating</h2>
+<h4 id="updating"><strong>Updating</strong></h4>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala">  <span class="k">def</span> <span class="n">setUserAttributeCurrentValue</span><span class="o">(</span><span class="n">userId</span><span class="k">:</span> <span class="kt">Int</span><span class="o">,</span> <span class="n">attrName</span><span class="k">:</span> <span class="kt">String</span><span class="o">,</span> <span class="n">curVal</span><span class="k">:</span> <span class="kt">String</span><span class="o">)(</span><span class="k">implicit</span> <span class="n">db</span><span class="k">:</span> <span class="kt">Database</span><span class="o">,</span> <span class="n">tq</span><span class="k">:</span> <span class="kt">TableQuery</span><span class="o">[</span><span class="kt">Attributes</span><span class="o">])</span> <span class="k">=</span> <span class="o">{</span>
 
     <span class="k">val</span> <span class="n">q</span> <span class="k">=</span> <span class="k">for</span> <span class="o">{</span> <span class="n">a</span> <span class="k">&lt;-</span> <span class="n">tq</span> <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">userId</span> <span class="o">===</span> <span class="n">userId</span> <span class="o">&amp;&amp;</span> <span class="n">a</span><span class="o">.</span><span class="n">name</span> <span class="o">===</span> <span class="n">attrName</span> <span class="o">}</span> 
@@ -139,7 +141,7 @@ You can print the resulting SQL update statement with:</p>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala">  <span class="k">val</span> <span class="n">dbioAction</span> <span class="k">=</span> <span class="n">q</span><span class="o">.</span><span class="n">update</span><span class="o">(</span><span class="n">curVal</span><span class="o">)</span>
   <span class="n">println</span><span class="o">(</span><span class="n">dbioAction</span><span class="o">.</span><span class="n">updateStatement</span><span class="o">)</span>
 </code></pre></div>
-<h2 id="unit-testing">Unit testing</h2>
+<h4 id="unit-testing"><strong>Unit testing</strong></h4>
 
 <p>The testing phase</p>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">package</span> <span class="nn">foo.persistent.test</span>
@@ -179,7 +181,7 @@ You can print the resulting SQL update statement with:</p>
   <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div>
-<h2 id="in-action">In action</h2>
+<h4 id="in-action"><strong>In action</strong></h4>
 
 <p>We could create an Akka Actor that will receive request messages and respond with slick future results, as following</p>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">package</span> <span class="nn">foo.persistent</span>
@@ -211,6 +213,40 @@ You can print the resulting SQL update statement with:</p>
 
     <span class="k">case</span> <span class="nc">AddAttribute</span><span class="o">(</span><span class="n">a</span><span class="o">)</span> <span class="k">=&gt;</span> <span class="n">sender</span> <span class="o">!</span> <span class="n">addAttribute</span><span class="o">(</span><span class="n">a</span><span class="o">)</span>
   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div>
+<h2 id="more-complex-queries">More complex queries</h2>
+
+<h4 id="queries-with-in-set-parameter"><strong>Queries with IN set parameter</strong></h4>
+
+<p>It&#39;s an usual use case: you need something like</p>
+<div class="highlight"><pre><code class="language-sql" data-lang="sql"><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">MyTable</span> <span class="k">WHERE</span> <span class="n">Field</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;B&#39;</span><span class="p">)</span>
+</code></pre></div>
+<p>Slick DSL provides operator to do that. Here is an example:</p>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="n">possibleNames</span> <span class="k">=</span> <span class="nc">List</span><span class="o">(</span><span class="s">&quot;A&quot;</span><span class="o">,</span><span class="s">&quot;B&quot;</span><span class="o">)</span>
+<span class="k">val</span> <span class="n">query</span> <span class="k">=</span> <span class="k">for</span> <span class="o">{</span>
+              <span class="n">r</span> <span class="k">&lt;-</span> <span class="n">tq</span>
+              <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">name</span> <span class="n">inSetBind</span> <span class="n">possibleNames</span>
+            <span class="o">}</span> <span class="k">yield</span> <span class="n">r</span>
+</code></pre></div>
+<h4 id="queries-with-custom-sql-functions"><strong>Queries with custom SQL functions</strong></h4>
+
+<p>Let&#39;s say you want to return the closest location for a given couple of latitude and longitude. 
+A solution is to use the (Haversine formula)[<a href="https://en.wikipedia.org/wiki/Haversine_formula">https://en.wikipedia.org/wiki/Haversine_formula</a>], that uses sinus, cosinus, arc cosinus and radians functions.</p>
+
+<p>Here is a way to access those functions (here with underlying MySQL):</p>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">import</span> <span class="nn">slick.driver.MySQLDriver.api._</span>
+
+<span class="k">val</span> <span class="n">sin</span>     <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">&quot;sin&quot;</span><span class="o">)</span>
+<span class="k">val</span> <span class="n">acos</span>    <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">&quot;acos&quot;</span><span class="o">)</span>
+<span class="k">val</span> <span class="n">cos</span>     <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">&quot;cos&quot;</span><span class="o">)</span>
+<span class="k">val</span> <span class="n">radians</span> <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">&quot;radians&quot;</span><span class="o">)</span>
+
+<span class="k">def</span> <span class="n">closest</span><span class="o">(</span><span class="n">lat</span><span class="k">:</span> <span class="kt">Double</span><span class="o">,</span> <span class="n">lon</span><span class="k">:</span> <span class="kt">Double</span><span class="o">)(</span><span class="k">implicit</span> <span class="n">db</span><span class="k">:</span> <span class="kt">Database</span><span class="o">,</span> <span class="n">tq</span><span class="k">:</span> <span class="kt">TableQuery</span><span class="o">[</span><span class="kt">Locations</span><span class="o">])</span> <span class="k">=</span> <span class="o">{</span>
+  <span class="k">val</span> <span class="n">query</span> <span class="k">=</span> <span class="n">tq</span><span class="o">.</span><span class="n">sortBy</span> <span class="o">{</span> <span class="n">city</span> <span class="k">=&gt;</span> 
+    <span class="n">acos</span><span class="o">(</span><span class="n">cos</span><span class="o">(</span><span class="n">radians</span><span class="o">(</span><span class="n">lat</span><span class="o">))</span> <span class="o">*</span> <span class="n">cos</span><span class="o">(</span><span class="n">radians</span><span class="o">(</span><span class="n">city</span><span class="o">.</span><span class="n">lat</span><span class="o">))</span> <span class="o">*</span> <span class="n">cos</span><span class="o">(</span><span class="n">radians</span><span class="o">(</span><span class="n">city</span><span class="o">.</span><span class="n">lon</span><span class="o">)</span> <span class="o">-</span> <span class="n">radians</span><span class="o">(</span><span class="n">lon</span><span class="o">))</span> <span class="o">+</span> <span class="n">sin</span><span class="o">(</span><span class="n">radians</span><span class="o">(</span><span class="n">lat</span><span class="o">))</span> <span class="o">*</span> <span class="n">sin</span><span class="o">(</span><span class="n">radians</span><span class="o">(</span><span class="n">city</span><span class="o">.</span><span class="n">lat</span><span class="o">)))</span>
+  <span class="o">}</span>
+  <span class="n">db</span><span class="o">.</span><span class="n">run</span><span class="o">(</span><span class="n">query</span><span class="o">.</span><span class="n">take</span><span class="o">(</span><span class="mi">1</span><span class="o">).</span><span class="n">result</span><span class="o">)</span>
 <span class="o">}</span>
 </code></pre></div>
   </article>
