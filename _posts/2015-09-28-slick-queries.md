@@ -207,7 +207,7 @@ val query = for {
 #### **Queries with custom SQL functions**
 
 Let's say you want to return the closest location for a given couple of latitude and longitude. 
-A solution is to use the (Haversine formula)[https://en.wikipedia.org/wiki/Haversine_formula], that uses sinus, cosinus, arc cosinus and radians functions.
+A solution is to use an equation that uses sinus, cosinus, arc cosinus and radians functions.
 
 Here is a way to access those functions (here with underlying MySQL):
 
