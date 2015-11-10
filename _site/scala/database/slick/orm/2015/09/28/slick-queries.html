@@ -232,7 +232,7 @@ You can print the resulting SQL update statement with:</p>
 <h4 id="queries-with-custom-sql-functions"><strong>Queries with custom SQL functions</strong></h4>
 
 <p>Let&#39;s say you want to return the closest location for a given couple of latitude and longitude. 
-A solution is to use the (Haversine formula)[<a href="https://en.wikipedia.org/wiki/Haversine_formula">https://en.wikipedia.org/wiki/Haversine_formula</a>], that uses sinus, cosinus, arc cosinus and radians functions.</p>
+A solution is to use an equation that uses sinus, cosinus, arc cosinus and radians functions.</p>
 
 <p>Here is a way to access those functions (here with underlying MySQL):</p>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">import</span> <span class="nn">slick.driver.MySQLDriver.api._</span>
