@@ -35,7 +35,10 @@ ul, ol, dl, figure,
     margin-bottom: $spacing-unit / 2;
 }
 
-
+h2 {
+    margin-top: 50px;
+    border-bottom: 1px solid $grey-color-light;
+}
 
 /**
  * Images
@@ -127,7 +130,7 @@ blockquote {
  */
 pre,
 code {
-    font-size: 15px;
+    font-size: 14px;
     border: 1px solid $grey-color-light;
     border-radius: 3px;
     background-color: #eef;

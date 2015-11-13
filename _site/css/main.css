@@ -28,6 +28,10 @@ ul, ol, dl, figure,
 .highlight {
   margin-bottom: 15px; }
 
+h2 {
+  margin-top: 50px;
+  border-bottom: 1px solid #e8e8e8; }
+
 /**
  * Images
  */
@@ -90,7 +94,7 @@ blockquote {
  */
 pre,
 code {
-  font-size: 15px;
+  font-size: 14px;
   border: 1px solid #e8e8e8;
   border-radius: 3px;
   background-color: #eef; }
