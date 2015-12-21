@@ -75,10 +75,10 @@ My requirement is to provide this list grouped by city, a city may have several 
 
 <span class="k">object</span> <span class="nc">Queries</span> <span class="o">{</span>
 
-  <span class="k">def</span> <span class="n">allCities</span><span class="o">(</span><span class="n">lastSync</span><span class="k">:</span> <span class="kt">String</span><span class="o">)</span> <span class="k">=</span> <span class="n">sql</span><span class="s">&quot;&quot;&quot;</span>
-<span class="s">    select id, city_name, lat, lon, location </span>
-<span class="s">    from Cities </span>
-<span class="s">  &quot;&quot;&quot;</span>
+  <span class="k">def</span> <span class="n">allCities</span><span class="o">(</span><span class="n">lastSync</span><span class="k">:</span> <span class="kt">String</span><span class="o">)</span> <span class="k">=</span> <span class="n">sql</span><span class="s">"""
+    select id, city_name, lat, lon, location 
+    from Cities 
+  """</span>
     <span class="o">.</span><span class="n">as</span><span class="o">[(</span><span class="kt">Int</span>, <span class="kt">String</span>, <span class="kt">Double</span>, <span class="kt">Double</span>, <span class="kt">String</span><span class="o">)]</span>
     <span class="o">.</span><span class="n">map</span> <span class="o">{</span>
       <span class="k">_</span><span class="o">.</span><span class="n">groupBy</span> <span class="o">{</span> <span class="k">_</span><span class="o">.</span><span class="n">_2</span> <span class="o">}</span>
@@ -91,10 +91,10 @@ My requirement is to provide this list grouped by city, a city may have several 
 
 <span class="k">class</span> <span class="nc">PersistentCities</span> <span class="k">extends</span> <span class="nc">Actor</span> <span class="k">with</span> <span class="nc">ActorLogging</span> <span class="o">{</span>
 
-  <span class="k">val</span> <span class="n">db</span> <span class="k">=</span> <span class="nc">Database</span><span class="o">.</span><span class="n">forName</span><span class="o">(</span><span class="s">&quot;java:comp/env/jdbc/mypool&quot;</span><span class="o">)</span>
+  <span class="k">val</span> <span class="n">db</span> <span class="k">=</span> <span class="nc">Database</span><span class="o">.</span><span class="n">forName</span><span class="o">(</span><span class="s">"java:comp/env/jdbc/mypool"</span><span class="o">)</span>
 
   <span class="k">def</span> <span class="n">receive</span> <span class="k">=</span> <span class="o">{</span>
-    <span class="k">case</span> <span class="s">&quot;cities&quot;</span> <span class="k">=&gt;</span> <span class="n">sender</span> <span class="o">!</span> <span class="n">db</span><span class="o">.</span><span class="n">run</span><span class="o">(</span><span class="n">allCities</span><span class="o">)</span>
+    <span class="k">case</span> <span class="s">"cities"</span> <span class="k">=&gt;</span> <span class="n">sender</span> <span class="o">!</span> <span class="n">db</span><span class="o">.</span><span class="n">run</span><span class="o">(</span><span class="n">allCities</span><span class="o">)</span>
   <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div>

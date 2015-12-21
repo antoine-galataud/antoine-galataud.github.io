@@ -80,14 +80,14 @@ Here I&#39;m going to give few tips regarding the latter case (huge XML files pr
 For each indexed entry, the file contains 3 information: the entry Id (ID tag for each entry), the position of the first character of the tag (opening &lt;) and the length of the entry.</p>
 
 <p>When an entry or a set of entries are then requested, the following code is used to read the file and generate the domain object(s)</p>
-<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">List</span><span class="o">&lt;</span><span class="n">DomainObject</span><span class="o">&gt;</span> <span class="nf">findAndTransform</span><span class="o">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span> <span class="n">ids</span><span class="o">)</span> <span class="o">{</span>
+<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">List</span><span class="o">&lt;</span><span class="n">DomainObject</span><span class="o">&gt;</span> <span class="n">findAndTransform</span><span class="o">(</span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span> <span class="n">ids</span><span class="o">)</span> <span class="o">{</span>
   <span class="n">List</span><span class="o">&lt;</span><span class="n">DomainObject</span><span class="o">&gt;</span> <span class="n">results</span> <span class="o">=</span> <span class="k">new</span> <span class="n">ArrayList</span><span class="o">&lt;</span><span class="n">DomainObject</span><span class="o">&gt;();</span>
   <span class="n">RandomAccessFile</span> <span class="n">reader</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
   <span class="n">FileChannel</span> <span class="n">channel</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
 
   <span class="k">try</span> <span class="o">{</span>
 
-    <span class="n">reader</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">RandomAccessFile</span><span class="o">(</span><span class="n">listFile</span><span class="o">,</span> <span class="s">&quot;r&quot;</span><span class="o">);</span>
+    <span class="n">reader</span> <span class="o">=</span> <span class="k">new</span> <span class="n">RandomAccessFile</span><span class="o">(</span><span class="n">listFile</span><span class="o">,</span> <span class="s">"r"</span><span class="o">);</span>
     <span class="n">channel</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="na">getChannel</span><span class="o">();</span>
 
     <span class="k">for</span> <span class="o">(</span><span class="n">String</span> <span class="n">id</span> <span class="o">:</span> <span class="n">ids</span><span class="o">)</span> <span class="o">{</span>
@@ -106,7 +106,7 @@ For each indexed entry, the file contains 3 information: the entry Id (ID tag fo
     <span class="o">}</span>
 
   <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="n">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
-    <span class="n">logger</span><span class="o">.</span><span class="na">error</span><span class="o">(</span><span class="s">&quot;Error getting details of XML entity #&quot;</span> <span class="o">+</span> <span class="n">ids</span><span class="o">,</span> <span class="n">e</span><span class="o">);</span>
+    <span class="n">logger</span><span class="o">.</span><span class="na">error</span><span class="o">(</span><span class="s">"Error getting details of XML entity #"</span> <span class="o">+</span> <span class="n">ids</span><span class="o">,</span> <span class="n">e</span><span class="o">);</span>
   <span class="o">}</span> <span class="k">finally</span> <span class="o">{</span>
     <span class="k">if</span> <span class="o">(</span><span class="n">channel</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
       <span class="k">try</span> <span class="o">{</span>
@@ -139,52 +139,52 @@ Note that here, it may still be a good idea to attach such ThreadLocal to contai
 
 <span class="kd">public</span> <span class="kd">class</span> <span class="nc">FastXmlUtils</span> <span class="o">{</span>
 
-    <span class="kd">static</span> <span class="kd">final</span> <span class="n">String</span>                            <span class="n">TRANSFORMER_FACTORY_CLASS</span> <span class="o">=</span> <span class="s">&quot;com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl&quot;</span><span class="o">;</span>
+    <span class="kd">static</span> <span class="kd">final</span> <span class="n">String</span>                            <span class="n">TRANSFORMER_FACTORY_CLASS</span> <span class="o">=</span> <span class="s">"com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl"</span><span class="o">;</span>
 
     <span class="kd">private</span> <span class="n">TransformerFactory</span>                     <span class="n">transformerFactory</span><span class="o">;</span>
     <span class="kd">private</span> <span class="n">XMLInputFactory</span>                        <span class="n">inputFactory</span><span class="o">;</span>
     <span class="kd">private</span> <span class="n">Transformer</span>                            <span class="n">transformer</span><span class="o">;</span>
 
     <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="n">ThreadLocal</span><span class="o">&lt;</span><span class="n">FastXmlUtils</span><span class="o">&gt;</span> <span class="n">threadLocal</span>               <span class="o">=</span> <span class="k">new</span> <span class="n">ThreadLocal</span><span class="o">&lt;</span><span class="n">FastXmlUtils</span><span class="o">&gt;()</span> <span class="o">{</span>
-                                                                                 <span class="kd">protected</span> <span class="n">FastXmlUtils</span> <span class="nf">initialValue</span><span class="o">()</span> <span class="o">{</span>
-                                                                                     <span class="k">return</span> <span class="k">new</span> <span class="nf">FastXmlUtils</span><span class="o">();</span>
+                                                                                 <span class="kd">protected</span> <span class="n">FastXmlUtils</span> <span class="n">initialValue</span><span class="o">()</span> <span class="o">{</span>
+                                                                                     <span class="k">return</span> <span class="k">new</span> <span class="n">FastXmlUtils</span><span class="o">();</span>
                                                                                  <span class="o">}</span>
                                                                              <span class="o">};</span>
 
-    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="n">FastXmlUtils</span> <span class="nf">getThreadLocalInstance</span><span class="o">()</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="n">FastXmlUtils</span> <span class="n">getThreadLocalInstance</span><span class="o">()</span> <span class="o">{</span>
         <span class="k">return</span> <span class="n">threadLocal</span><span class="o">.</span><span class="na">get</span><span class="o">();</span>
     <span class="o">}</span>
 
-    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="kt">void</span> <span class="nf">cleanUp</span><span class="o">()</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kd">final</span> <span class="kt">void</span> <span class="n">cleanUp</span><span class="o">()</span> <span class="o">{</span>
         <span class="n">threadLocal</span><span class="o">.</span><span class="na">remove</span><span class="o">();</span>
     <span class="o">}</span>
 
-    <span class="kd">private</span> <span class="nf">FastXmlUtils</span><span class="o">()</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="n">FastXmlUtils</span><span class="o">()</span> <span class="o">{</span>
         <span class="n">transformerFactory</span> <span class="o">=</span> <span class="n">TransformerFactory</span><span class="o">.</span><span class="na">newInstance</span><span class="o">(</span><span class="n">TRANSFORMER_FACTORY_CLASS</span><span class="o">,</span> <span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">class</span><span class="o">.</span><span class="na">getClassLoader</span><span class="o">());</span>
         <span class="n">inputFactory</span> <span class="o">=</span> <span class="n">javax</span><span class="o">.</span><span class="na">xml</span><span class="o">.</span><span class="na">stream</span><span class="o">.</span><span class="na">XMLInputFactory</span><span class="o">.</span><span class="na">newInstance</span><span class="o">();</span>
         <span class="k">try</span> <span class="o">{</span>
             <span class="n">transformer</span> <span class="o">=</span> <span class="n">transformerFactory</span><span class="o">.</span><span class="na">newTransformer</span><span class="o">();</span>
         <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="n">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
-            <span class="n">Logger</span><span class="o">.</span><span class="na">getLogger</span><span class="o">(</span><span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">class</span><span class="o">).</span><span class="na">error</span><span class="o">(</span><span class="s">&quot;Exception initializing FastXmlUtils&quot;</span><span class="o">,</span> <span class="n">e</span><span class="o">);</span>
+            <span class="n">Logger</span><span class="o">.</span><span class="na">getLogger</span><span class="o">(</span><span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">class</span><span class="o">).</span><span class="na">error</span><span class="o">(</span><span class="s">"Exception initializing FastXmlUtils"</span><span class="o">,</span> <span class="n">e</span><span class="o">);</span>
         <span class="o">}</span>
     <span class="o">}</span>
 
-    <span class="kd">public</span> <span class="n">XMLInputFactory</span> <span class="nf">getInputFactory</span><span class="o">()</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="n">XMLInputFactory</span> <span class="n">getInputFactory</span><span class="o">()</span> <span class="o">{</span>
         <span class="k">return</span> <span class="n">inputFactory</span><span class="o">;</span>
     <span class="o">}</span>
 
-    <span class="kd">public</span> <span class="n">Transformer</span> <span class="nf">getTransformer</span><span class="o">()</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="n">Transformer</span> <span class="n">getTransformer</span><span class="o">()</span> <span class="o">{</span>
         <span class="k">return</span> <span class="n">transformer</span><span class="o">;</span>
     <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div>
 <p>A sample method using this utility and returning a <code>org.w3c.dom.Document</code></p>
-<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">Document</span> <span class="nf">parse</span><span class="o">(</span><span class="n">InputStream</span> <span class="n">input</span><span class="o">)</span> <span class="kd">throws</span> <span class="n">Exception</span> <span class="o">{</span>
+<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">Document</span> <span class="nf">parse</span><span class="p">(</span><span class="n">InputStream</span> <span class="n">input</span><span class="o">)</span> <span class="kd">throws</span> <span class="n">Exception</span> <span class="o">{</span>
 
   <span class="n">XMLStreamReader</span> <span class="n">streamReader</span> <span class="o">=</span> <span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">getThreadLocalInstance</span><span class="o">().</span><span class="na">getInputFactory</span><span class="o">().</span><span class="na">createXMLStreamReader</span><span class="o">(</span><span class="n">input</span><span class="o">);</span>
 
-  <span class="n">DOMResult</span> <span class="n">result</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">DOMResult</span><span class="o">();</span>
-  <span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">getThreadLocalInstance</span><span class="o">().</span><span class="na">getTransformer</span><span class="o">().</span><span class="na">transform</span><span class="o">(</span><span class="k">new</span> <span class="nf">StAXSource</span><span class="o">(</span><span class="n">streamReader</span><span class="o">),</span> <span class="n">result</span><span class="o">);</span>
+  <span class="n">DOMResult</span> <span class="n">result</span> <span class="o">=</span> <span class="k">new</span> <span class="n">DOMResult</span><span class="o">();</span>
+  <span class="n">FastXmlUtils</span><span class="o">.</span><span class="na">getThreadLocalInstance</span><span class="o">().</span><span class="na">getTransformer</span><span class="o">().</span><span class="na">transform</span><span class="o">(</span><span class="k">new</span> <span class="n">StAXSource</span><span class="o">(</span><span class="n">streamReader</span><span class="o">),</span> <span class="n">result</span><span class="o">);</span>
 
   <span class="k">return</span> <span class="o">(</span><span class="n">Document</span><span class="o">)</span> <span class="n">result</span><span class="o">.</span><span class="na">getNode</span><span class="o">();</span>
 <span class="o">}</span>
@@ -200,10 +200,10 @@ I use Spring and its cache abstraction to ease cache configuration and usage in 
 A sample Spring bean<sup id="fnref3"><a href="#fn3" rel="footnote">3</a></sup>:</p>
 <div class="highlight"><pre><code class="language-java" data-lang="java"><span class="nd">@Component</span>
 <span class="kd">public</span> <span class="kd">class</span> <span class="nc">EntryRepositoryImpl</span> <span class="kd">implements</span> <span class="n">EntryRepository</span> <span class="o">{</span>
-  <span class="nd">@Cacheable</span><span class="o">(</span><span class="s">&quot;MY_CACHE&quot;</span><span class="o">)</span>
+  <span class="nd">@Cacheable</span><span class="o">(</span><span class="s">"MY_CACHE"</span><span class="o">)</span>
   <span class="nd">@Override</span>
-  <span class="kd">public</span> <span class="n">DomainObject</span> <span class="nf">getEntryDetails</span><span class="o">(</span><span class="n">String</span> <span class="n">entryId</span><span class="o">)</span> <span class="o">{</span>
-    <span class="k">return</span> <span class="nf">findAndTransform</span><span class="o">(</span><span class="n">Arrays</span><span class="o">.</span><span class="na">asList</span><span class="o">(</span><span class="k">new</span> <span class="n">String</span><span class="o">[]</span> <span class="o">{</span><span class="n">entryId</span><span class="o">})).</span><span class="na">get</span><span class="o">(</span><span class="mi">0</span><span class="o">);</span>
+  <span class="kd">public</span> <span class="n">DomainObject</span> <span class="n">getEntryDetails</span><span class="o">(</span><span class="n">String</span> <span class="n">entryId</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">findAndTransform</span><span class="o">(</span><span class="n">Arrays</span><span class="o">.</span><span class="na">asList</span><span class="o">(</span><span class="k">new</span> <span class="n">String</span><span class="o">[]</span> <span class="o">{</span><span class="n">entryId</span><span class="o">})).</span><span class="na">get</span><span class="o">(</span><span class="mi">0</span><span class="o">);</span>
   <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div>

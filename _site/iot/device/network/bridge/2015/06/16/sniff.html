@@ -76,33 +76,33 @@
 <p><em>hostapd</em> will be used for access point setup, <em>bridge-utils</em> to define a bridge between the access point and your ethernet interface, and <em>wireshark</em> for network traffic monitoring.</p>
 
 <p><em>hostapd</em> setup: edit <em>/etc/hostapd/hostapd.conf</em></p>
-<div class="highlight"><pre><code class="language-properties" data-lang="properties"><span class="na">interface</span><span class="o">=</span><span class="s">wlan0</span>
-<span class="na">bridge</span><span class="o">=</span><span class="s">br0</span>
-<span class="na">driver</span><span class="o">=</span><span class="s">nl80211</span>
-<span class="na">ssid</span><span class="o">=</span><span class="s">MyAccessPoint</span>
-<span class="na">hw_mode</span><span class="o">=</span><span class="s">g</span>
-<span class="na">channel</span><span class="o">=</span><span class="s">7</span>
-<span class="na">macaddr_acl</span><span class="o">=</span><span class="s">0</span>
-<span class="na">auth_algs</span><span class="o">=</span><span class="s">1</span>
-<span class="na">ignore_broadcast_ssid</span><span class="o">=</span><span class="s">0</span>
-<span class="na">wpa</span><span class="o">=</span><span class="s">3</span>
-<span class="na">wpa_passphrase</span><span class="o">=</span><span class="s">testaccesspoint</span>
-<span class="na">wpa_key_mgmt</span><span class="o">=</span><span class="s">WPA-PSK</span>
-<span class="na">wpa_pairwise</span><span class="o">=</span><span class="s">TKIP</span>
-<span class="na">rsn_pairwise</span><span class="o">=</span><span class="s">CCMP</span>
+<div class="highlight"><pre><code class="language-properties" data-lang="properties"><span class="py">interface</span><span class="p">=</span><span class="s">wlan0</span>
+<span class="py">bridge</span><span class="p">=</span><span class="s">br0</span>
+<span class="py">driver</span><span class="p">=</span><span class="s">nl80211</span>
+<span class="py">ssid</span><span class="p">=</span><span class="s">MyAccessPoint</span>
+<span class="py">hw_mode</span><span class="p">=</span><span class="s">g</span>
+<span class="py">channel</span><span class="p">=</span><span class="s">7</span>
+<span class="py">macaddr_acl</span><span class="p">=</span><span class="s">0</span>
+<span class="py">auth_algs</span><span class="p">=</span><span class="s">1</span>
+<span class="py">ignore_broadcast_ssid</span><span class="p">=</span><span class="s">0</span>
+<span class="py">wpa</span><span class="p">=</span><span class="s">3</span>
+<span class="py">wpa_passphrase</span><span class="p">=</span><span class="s">testaccesspoint</span>
+<span class="py">wpa_key_mgmt</span><span class="p">=</span><span class="s">WPA-PSK</span>
+<span class="py">wpa_pairwise</span><span class="p">=</span><span class="s">TKIP</span>
+<span class="py">rsn_pairwise</span><span class="p">=</span><span class="s">CCMP</span>
 </code></pre></div>
 <p>Then enable ipv4 forwarding and launch <em>hostapd</em>:</p>
-<div class="highlight"><pre><code class="language-sh" data-lang="sh"><span class="nv">DAEMON_CONF</span><span class="o">=</span><span class="s2">&quot;/etc/hostapd/hostapd.conf&quot;</span>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh"><span class="nv">DAEMON_CONF</span><span class="o">=</span><span class="s2">"/etc/hostapd/hostapd.conf"</span>
 sudo sysctl -w net.ipv4.ip_forward<span class="o">=</span>1
 sudo hostapd /etc/hostapd/hostapd.conf
 </code></pre></div>
 <p>If you get the following error message:</p>
 <div class="highlight"><pre><code class="language-sh" data-lang="sh">nl80211: Could not configure driver mode
 nl80211 driver initialization failed.
-hostapd_free_hapd_data: Interface wlan0 wasn<span class="err">&#39;</span>t started
-</code></pre></div>
+hostapd_free_hapd_data: Interface wlan0 wasn<span class="s1">'t started
+</span></code></pre></div>
 <p>You first need to deassociate your wlan interface from the network manager. You can do it with</p>
-<div class="highlight"><pre><code class="language-sh" data-lang="sh"><span class="c">#if object nm doesn&#39;t exist, try with radio</span>
+<div class="highlight"><pre><code class="language-sh" data-lang="sh"><span class="c">#if object nm doesn't exist, try with radio</span>
 sudo nmcli nm wifi off
 sudo rfkill unblock wlan
 </code></pre></div>

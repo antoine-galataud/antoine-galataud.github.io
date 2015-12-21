@@ -97,31 +97,31 @@ Then, there will be 2 ways to access cache: directly from the exposed maps, or t
 
 <p>Here is a basic sample of integrating Hazelcast with Spring and chosing cache provider from configuration.<br>
 First we setup a basic hazelcast instance, thanks to Hazelcast&#39;s spring support:</p>
-<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="nt">&lt;hz:hazelcast</span> <span class="na">id=</span><span class="s">&quot;hazelcastInstance&quot;</span><span class="nt">&gt;</span>
+<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="nt">&lt;hz:hazelcast</span> <span class="na">id=</span><span class="s">"hazelcastInstance"</span><span class="nt">&gt;</span>
   <span class="nt">&lt;hz:config&gt;</span>
     <span class="nt">&lt;hz:instance-name&gt;</span>INSTANCE<span class="nt">&lt;/hz:instance-name&gt;</span>
-    <span class="nt">&lt;hz:group</span> <span class="na">name=</span><span class="s">&quot;GROUP&quot;</span> <span class="na">password=</span><span class="s">&quot;PASS&quot;</span><span class="nt">/&gt;</span>
-    <span class="nt">&lt;hz:network</span> <span class="na">port=</span><span class="s">&quot;5002&quot;</span> <span class="na">port-auto-increment=</span><span class="s">&quot;true&quot;</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;hz:group</span> <span class="na">name=</span><span class="s">"GROUP"</span> <span class="na">password=</span><span class="s">"PASS"</span><span class="nt">/&gt;</span>
+    <span class="nt">&lt;hz:network</span> <span class="na">port=</span><span class="s">"5002"</span> <span class="na">port-auto-increment=</span><span class="s">"true"</span><span class="nt">&gt;</span>
       <span class="nt">&lt;hz:join&gt;</span>
-        <span class="nt">&lt;hz:multicast</span> <span class="na">enabled=</span><span class="s">&quot;true&quot;</span> <span class="na">multicast-group=</span><span class="s">&quot;224.2.2.4&quot;</span> <span class="na">multicast-port=</span><span class="s">&quot;54326&quot;</span><span class="nt">/&gt;</span>
+        <span class="nt">&lt;hz:multicast</span> <span class="na">enabled=</span><span class="s">"true"</span> <span class="na">multicast-group=</span><span class="s">"224.2.2.4"</span> <span class="na">multicast-port=</span><span class="s">"54326"</span><span class="nt">/&gt;</span>
       <span class="nt">&lt;/hz:join&gt;</span>
     <span class="nt">&lt;/hz:network&gt;</span>
   <span class="nt">&lt;/hz:config&gt;</span>
 <span class="nt">&lt;/hz:hazelcast&gt;</span>
 </code></pre></div>
 <p>In the same application context file, we can define cache management beans that will be used for Spring-related caching features:</p>
-<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">&quot;noOpCacheManager&quot;</span> <span class="na">class=</span><span class="s">&quot;org.springframework.cache.support.NoOpCacheManager&quot;</span><span class="nt">/&gt;</span>
-<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">&quot;cacheManagerWrapper&quot;</span> <span class="na">class=</span><span class="s">&quot;com.sample.CacheManagerWrapper&quot;</span><span class="nt">&gt;</span>
-  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;dcManager&quot;</span> <span class="na">ref=</span><span class="s">&quot;dcManager&quot;</span><span class="nt">/&gt;</span>
-  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;clusteringEnabled&quot;</span> <span class="na">value=</span><span class="s">&quot;${clustering.enabled}&quot;</span><span class="nt">/&gt;</span>
+<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">"noOpCacheManager"</span> <span class="na">class=</span><span class="s">"org.springframework.cache.support.NoOpCacheManager"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">"cacheManagerWrapper"</span> <span class="na">class=</span><span class="s">"com.sample.CacheManagerWrapper"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"dcManager"</span> <span class="na">ref=</span><span class="s">"dcManager"</span><span class="nt">/&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"clusteringEnabled"</span> <span class="na">value=</span><span class="s">"${clustering.enabled}"</span><span class="nt">/&gt;</span>
 <span class="nt">&lt;/bean&gt;</span>
-<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">&quot;cacheFactory&quot;</span> <span class="na">class=</span><span class="s">&quot;com.sample.CacheManagerFactoryBean&quot;</span><span class="nt">&gt;</span>
-  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;noOpCacheManager&quot;</span> <span class="na">ref=</span><span class="s">&quot;noOpCacheManager&quot;</span><span class="nt">/&gt;</span>
-  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;cacheManagerWrapper&quot;</span> <span class="na">ref=</span><span class="s">&quot;cacheManagerWrapper&quot;</span><span class="nt">/&gt;</span>
-  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">&quot;cachingEnabled&quot;</span> <span class="na">value=</span><span class="s">&quot;${caching.enabled}&quot;</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">"cacheFactory"</span> <span class="na">class=</span><span class="s">"com.sample.CacheManagerFactoryBean"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"noOpCacheManager"</span> <span class="na">ref=</span><span class="s">"noOpCacheManager"</span><span class="nt">/&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"cacheManagerWrapper"</span> <span class="na">ref=</span><span class="s">"cacheManagerWrapper"</span><span class="nt">/&gt;</span>
+  <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"cachingEnabled"</span> <span class="na">value=</span><span class="s">"${caching.enabled}"</span><span class="nt">/&gt;</span>
 <span class="nt">&lt;/bean&gt;</span>
-<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">&quot;cacheManager&quot;</span> <span class="na">factory-bean=</span><span class="s">&quot;cacheFactory&quot;</span> <span class="na">factory-method=</span><span class="s">&quot;getCacheManager&quot;</span><span class="nt">/&gt;</span>
-<span class="nt">&lt;cache:annotation-driven</span> <span class="na">cache-manager=</span><span class="s">&quot;cacheManager&quot;</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;bean</span> <span class="na">id=</span><span class="s">"cacheManager"</span> <span class="na">factory-bean=</span><span class="s">"cacheFactory"</span> <span class="na">factory-method=</span><span class="s">"getCacheManager"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;cache:annotation-driven</span> <span class="na">cache-manager=</span><span class="s">"cacheManager"</span><span class="nt">/&gt;</span>
 </code></pre></div>
 <p>This section requires some explanations. The first bean is provided by spring for the unique purpose of deactivating caching. It is one of the 3 cache implementation options we propose.<br>
 The second bean is responsible for wrapping what real implementation (hazelcast or local) will be used.<br>
@@ -150,22 +150,22 @@ Here is a sample:</p>
     <span class="kd">private</span> <span class="kt">boolean</span> <span class="n">clusteringEnabled</span><span class="o">;</span>
 
     <span class="nd">@Override</span>
-    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">afterPropertiesSet</span><span class="o">()</span> <span class="kd">throws</span> <span class="n">Exception</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="n">afterPropertiesSet</span><span class="o">()</span> <span class="kd">throws</span> <span class="n">Exception</span> <span class="o">{</span>
         <span class="n">Assert</span><span class="o">.</span><span class="na">notNull</span><span class="o">(</span><span class="n">dcManager</span><span class="o">);</span>
         <span class="k">for</span> <span class="o">(</span><span class="n">Entry</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">,</span> <span class="n">Object</span><span class="o">&gt;&gt;</span> <span class="n">map</span> <span class="o">:</span> <span class="n">dcManager</span><span class="o">.</span><span class="na">getAllMaps</span><span class="o">().</span><span class="na">entrySet</span><span class="o">())</span> <span class="o">{</span>
             <span class="k">if</span> <span class="o">(</span><span class="n">clusteringEnabled</span><span class="o">)</span>
-                <span class="n">caches</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="n">map</span><span class="o">.</span><span class="na">getKey</span><span class="o">(),</span> <span class="k">new</span> <span class="nf">HazelcastCache</span><span class="o">((</span><span class="n">IMap</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">,</span> <span class="n">Object</span><span class="o">&gt;)</span> <span class="n">map</span><span class="o">.</span><span class="na">getValue</span><span class="o">()));</span>
+                <span class="n">caches</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="n">map</span><span class="o">.</span><span class="na">getKey</span><span class="o">(),</span> <span class="k">new</span> <span class="n">HazelcastCache</span><span class="o">((</span><span class="n">IMap</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">,</span> <span class="n">Object</span><span class="o">&gt;)</span> <span class="n">map</span><span class="o">.</span><span class="na">getValue</span><span class="o">()));</span>
             <span class="k">else</span>
-                <span class="n">caches</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="n">map</span><span class="o">.</span><span class="na">getKey</span><span class="o">(),</span> <span class="k">new</span> <span class="nf">ConcurrentMapCache</span><span class="o">(</span><span class="n">map</span><span class="o">.</span><span class="na">getKey</span><span class="o">(),</span> <span class="n">map</span><span class="o">.</span><span class="na">getValue</span><span class="o">(),</span> <span class="kc">true</span><span class="o">));</span>
+                <span class="n">caches</span><span class="o">.</span><span class="na">put</span><span class="o">(</span><span class="n">map</span><span class="o">.</span><span class="na">getKey</span><span class="o">(),</span> <span class="k">new</span> <span class="n">ConcurrentMapCache</span><span class="o">(</span><span class="n">map</span><span class="o">.</span><span class="na">getKey</span><span class="o">(),</span> <span class="n">map</span><span class="o">.</span><span class="na">getValue</span><span class="o">(),</span> <span class="kc">true</span><span class="o">));</span>
         <span class="o">}</span>
     <span class="o">}</span>
 
     <span class="nd">@Override</span>
-    <span class="kd">public</span> <span class="n">Cache</span> <span class="nf">getCache</span><span class="o">(</span><span class="n">String</span> <span class="n">name</span><span class="o">)</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="n">Cache</span> <span class="n">getCache</span><span class="o">(</span><span class="n">String</span> <span class="n">name</span><span class="o">)</span> <span class="o">{</span>
         <span class="n">Cache</span> <span class="n">cache</span> <span class="o">=</span> <span class="n">caches</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="n">name</span><span class="o">);</span>
         <span class="k">if</span> <span class="o">(</span><span class="n">cache</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
             <span class="kd">final</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">,</span> <span class="n">Object</span><span class="o">&gt;</span> <span class="n">map</span> <span class="o">=</span> <span class="n">dcManager</span><span class="o">.</span><span class="na">getMap</span><span class="o">(</span><span class="n">name</span><span class="o">);</span>
-            <span class="n">cache</span> <span class="o">=</span> <span class="n">clusteringEnabled</span> <span class="o">?</span> <span class="k">new</span> <span class="nf">HazelcastCache</span><span class="o">((</span><span class="n">IMap</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">,</span> <span class="n">Object</span><span class="o">&gt;)</span> <span class="n">map</span><span class="o">)</span> <span class="o">:</span> <span class="k">new</span> <span class="nf">ConcurrentMapCache</span><span class="o">(</span><span class="n">name</span><span class="o">,</span> <span class="n">map</span><span class="o">,</span> <span class="kc">true</span><span class="o">);</span>
+            <span class="n">cache</span> <span class="o">=</span> <span class="n">clusteringEnabled</span> <span class="o">?</span> <span class="k">new</span> <span class="n">HazelcastCache</span><span class="o">((</span><span class="n">IMap</span><span class="o">&lt;</span><span class="n">Object</span><span class="o">,</span> <span class="n">Object</span><span class="o">&gt;)</span> <span class="n">map</span><span class="o">)</span> <span class="o">:</span> <span class="k">new</span> <span class="n">ConcurrentMapCache</span><span class="o">(</span><span class="n">name</span><span class="o">,</span> <span class="n">map</span><span class="o">,</span> <span class="kc">true</span><span class="o">);</span>
             <span class="kd">final</span> <span class="n">Cache</span> <span class="n">currentCache</span> <span class="o">=</span> <span class="n">caches</span><span class="o">.</span><span class="na">putIfAbsent</span><span class="o">(</span><span class="n">name</span><span class="o">,</span> <span class="n">cache</span><span class="o">);</span>
             <span class="k">if</span> <span class="o">(</span><span class="n">currentCache</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
                 <span class="n">cache</span> <span class="o">=</span> <span class="n">currentCache</span><span class="o">;</span>
@@ -175,15 +175,15 @@ Here is a sample:</p>
     <span class="o">}</span>
 
     <span class="nd">@Override</span>
-    <span class="kd">public</span> <span class="n">Collection</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span> <span class="nf">getCacheNames</span><span class="o">()</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="n">Collection</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span> <span class="n">getCacheNames</span><span class="o">()</span> <span class="o">{</span>
         <span class="k">return</span> <span class="n">Collections</span><span class="o">.</span><span class="na">unmodifiableCollection</span><span class="o">(</span><span class="n">caches</span><span class="o">.</span><span class="na">keySet</span><span class="o">());</span>
     <span class="o">}</span>
 
-    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setDistributedComputingProvider</span><span class="o">(</span><span class="n">DistributedComputingProvider</span> <span class="n">dcManager</span><span class="o">)</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="n">setDistributedComputingProvider</span><span class="o">(</span><span class="n">DistributedComputingProvider</span> <span class="n">dcManager</span><span class="o">)</span> <span class="o">{</span>
         <span class="k">this</span><span class="o">.</span><span class="na">dcManager</span> <span class="o">=</span> <span class="n">dcManager</span><span class="o">;</span>
     <span class="o">}</span>
 
-    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setClusteringEnabled</span><span class="o">(</span><span class="kt">boolean</span> <span class="n">enabled</span><span class="o">)</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="n">setClusteringEnabled</span><span class="o">(</span><span class="kt">boolean</span> <span class="n">enabled</span><span class="o">)</span> <span class="o">{</span>
         <span class="k">this</span><span class="o">.</span><span class="na">clusteringEnabled</span> <span class="o">=</span> <span class="n">enabled</span><span class="o">;</span>
     <span class="o">}</span>
 <span class="o">}</span>
@@ -191,7 +191,7 @@ Here is a sample:</p>
 <p>This code basically maintains a map of caches (refreshed when a node is started and there are already nodes alive), and returns the correct cache implementation depending on configuration (clustering enabled or not).<br>
 Notice the calls to <code>dcManager</code>: it will be responsible for serving all maps, distributed or not, and is accessed directly or via spring caches; it&#39;s a central point that guarantees consistency and that map instances are the same whether you access them directly or not. The bean is defined later in the post.<br>
 The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a real cache implementation, depending on <code>caching.enabled</code> configuration. Factory method can be something like:</p>
-<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">CacheManager</span> <span class="nf">getCacheManager</span><span class="o">()</span> <span class="o">{</span>
+<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="kd">public</span> <span class="n">CacheManager</span> <span class="nf">getCacheManager</span><span class="p">(</span><span class="o">)</span> <span class="o">{</span>
     <span class="k">if</span> <span class="o">(</span><span class="n">StringUtils</span><span class="o">.</span><span class="na">isEmpty</span><span class="o">(</span><span class="n">cachingEnabled</span><span class="o">)</span> <span class="o">||</span> <span class="o">!</span><span class="n">Boolean</span><span class="o">.</span><span class="na">valueOf</span><span class="o">(</span><span class="n">cachingEnabled</span><span class="o">))</span>
         <span class="k">return</span> <span class="n">noOpCacheManager</span><span class="o">;</span>
     <span class="k">else</span>
@@ -207,38 +207,38 @@ The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a r
 
 <span class="kd">public</span> <span class="kd">interface</span> <span class="nc">DistributedComputingProvider</span> <span class="o">{</span>
 
-  <span class="kd">public</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span><span class="n">V</span><span class="o">&gt;</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span><span class="n">V</span><span class="o">&gt;</span> <span class="nf">getMap</span><span class="o">(</span><span class="n">String</span> <span class="n">mapName</span><span class="o">);</span>
+  <span class="kd">public</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span><span class="n">V</span><span class="o">&gt;</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span><span class="n">V</span><span class="o">&gt;</span> <span class="n">getMap</span><span class="o">(</span><span class="n">String</span> <span class="n">mapName</span><span class="o">);</span>
 
-  <span class="kd">public</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span><span class="n">V</span><span class="o">&gt;</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span><span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span><span class="n">V</span><span class="o">&gt;&gt;</span> <span class="nf">getAllMaps</span><span class="o">();</span>
+  <span class="kd">public</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span><span class="n">V</span><span class="o">&gt;</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span><span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span><span class="n">V</span><span class="o">&gt;&gt;</span> <span class="n">getAllMaps</span><span class="o">();</span>
 <span class="o">}</span>
 </code></pre></div>
 <p>and a sample implementation (using Spring annotations this time):</p>
-<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="nd">@Component</span><span class="o">(</span><span class="s">&quot;dcManager&quot;</span><span class="o">)</span>
+<div class="highlight"><pre><code class="language-java" data-lang="java"><span class="nd">@Component</span><span class="o">(</span><span class="s">"dcManager"</span><span class="o">)</span>
 <span class="kd">public</span> <span class="kd">class</span> <span class="nc">DistributedComputingProviderImpl</span> <span class="kd">implements</span> <span class="n">DistributedComputingProvider</span> <span class="o">{</span>
 
     <span class="nd">@Autowired</span>
     <span class="kd">private</span> <span class="n">HazelcastInstance</span> <span class="n">hazelcastInstance</span><span class="o">;</span>
 
-    <span class="nd">@Value</span><span class="o">(</span><span class="s">&quot;${clustering.enabled}&quot;</span><span class="o">)</span>
+    <span class="nd">@Value</span><span class="o">(</span><span class="s">"${clustering.enabled}"</span><span class="o">)</span>
     <span class="kd">private</span> <span class="kt">boolean</span> <span class="n">clusteringEnabled</span><span class="o">;</span>
 
     <span class="kd">private</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;?,</span> <span class="o">?&gt;&gt;</span> <span class="n">maps</span> <span class="o">=</span> <span class="k">new</span> <span class="n">ConcurrentHashMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;?,</span> <span class="o">?&gt;&gt;();</span>
 
-    <span class="nd">@SuppressWarnings</span><span class="o">({</span> <span class="s">&quot;unchecked&quot;</span><span class="o">,</span> <span class="s">&quot;rawtypes&quot;</span> <span class="o">})</span>
+    <span class="nd">@SuppressWarnings</span><span class="o">({</span> <span class="s">"unchecked"</span><span class="o">,</span> <span class="s">"rawtypes"</span> <span class="o">})</span>
     <span class="nd">@Override</span>
-    <span class="kd">public</span> <span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="nf">getMap</span><span class="o">(</span><span class="n">String</span> <span class="n">mapName</span><span class="o">)</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="n">getMap</span><span class="o">(</span><span class="n">String</span> <span class="n">mapName</span><span class="o">)</span> <span class="o">{</span>
         <span class="k">if</span> <span class="o">(</span><span class="n">clusteringEnabled</span><span class="o">)</span>
             <span class="k">return</span> <span class="n">hazelcastInstance</span><span class="o">.</span><span class="na">getMap</span><span class="o">(</span><span class="n">mapName</span><span class="o">);</span>
         <span class="k">else</span> <span class="o">{</span>
-            <span class="k">return</span> <span class="nf">getOrPutIfAbsent</span><span class="o">((</span><span class="n">ConcurrentMap</span><span class="o">)</span> <span class="n">maps</span><span class="o">,</span> <span class="n">mapName</span><span class="o">,</span> <span class="k">new</span> <span class="n">ConstructorFunction</span><span class="o">&lt;</span><span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;&gt;()</span> <span class="o">{</span>
-                <span class="kd">public</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="nf">createNew</span><span class="o">()</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="n">getOrPutIfAbsent</span><span class="o">((</span><span class="n">ConcurrentMap</span><span class="o">)</span> <span class="n">maps</span><span class="o">,</span> <span class="n">mapName</span><span class="o">,</span> <span class="k">new</span> <span class="n">ConstructorFunction</span><span class="o">&lt;</span><span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;&gt;()</span> <span class="o">{</span>
+                <span class="kd">public</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="n">createNew</span><span class="o">()</span> <span class="o">{</span>
                     <span class="k">return</span> <span class="k">new</span> <span class="n">ConcurrentHashMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;();</span>
                 <span class="o">};</span>
             <span class="o">});</span>
         <span class="o">}</span>
     <span class="o">}</span>
 
-    <span class="nd">@SuppressWarnings</span><span class="o">({</span> <span class="s">&quot;unchecked&quot;</span><span class="o">,</span> <span class="s">&quot;rawtypes&quot;</span> <span class="o">})</span>
+    <span class="nd">@SuppressWarnings</span><span class="o">({</span> <span class="s">"unchecked"</span><span class="o">,</span> <span class="s">"rawtypes"</span> <span class="o">})</span>
     <span class="nd">@Override</span>
     <span class="kd">public</span> <span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">String</span><span class="o">,</span> <span class="n">ConcurrentMap</span><span class="o">&lt;?,</span> <span class="o">?&gt;&gt;</span> <span class="n">getAllMaps</span><span class="o">()</span> <span class="o">{</span>
         <span class="k">if</span> <span class="o">(</span><span class="n">clusteringEnabled</span><span class="o">)</span> <span class="o">{</span>
@@ -255,7 +255,7 @@ The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a r
         <span class="o">}</span>
     <span class="o">}</span>
 
-    <span class="kd">private</span> <span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="n">V</span> <span class="nf">getOrPutIfAbsent</span><span class="o">(</span><span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="n">map</span><span class="o">,</span> <span class="n">K</span> <span class="n">key</span><span class="o">,</span> <span class="n">ConstructorFunction</span><span class="o">&lt;</span><span class="n">V</span><span class="o">&gt;</span> <span class="n">func</span><span class="o">)</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="n">V</span> <span class="n">getOrPutIfAbsent</span><span class="o">(</span><span class="n">ConcurrentMap</span><span class="o">&lt;</span><span class="n">K</span><span class="o">,</span> <span class="n">V</span><span class="o">&gt;</span> <span class="n">map</span><span class="o">,</span> <span class="n">K</span> <span class="n">key</span><span class="o">,</span> <span class="n">ConstructorFunction</span><span class="o">&lt;</span><span class="n">V</span><span class="o">&gt;</span> <span class="n">func</span><span class="o">)</span> <span class="o">{</span>
         <span class="n">V</span> <span class="n">value</span> <span class="o">=</span> <span class="n">map</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="n">key</span><span class="o">);</span>
         <span class="k">if</span> <span class="o">(</span><span class="n">value</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
             <span class="n">value</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="na">createNew</span><span class="o">();</span>
@@ -266,7 +266,7 @@ The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a r
     <span class="o">}</span>
 
     <span class="kd">interface</span> <span class="nc">ConstructorFunction</span><span class="o">&lt;</span><span class="n">V</span><span class="o">&gt;</span> <span class="o">{</span>
-        <span class="n">V</span> <span class="nf">createNew</span><span class="o">();</span>
+        <span class="n">V</span> <span class="n">createNew</span><span class="o">();</span>
     <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div>

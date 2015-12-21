@@ -90,32 +90,32 @@ Here is an example:</p>
 <span class="nd">@Component</span>
 <span class="kd">public</span> <span class="kd">class</span> <span class="nc">ScriptManager</span> <span class="o">{</span>
 
-  <span class="nd">@Value</span><span class="o">(</span><span class="s">&quot;${scripting.security.allowClosures}&quot;</span><span class="o">)</span>
+  <span class="nd">@Value</span><span class="o">(</span><span class="s">"${scripting.security.allowClosures}"</span><span class="o">)</span>
   <span class="kd">private</span> <span class="kt">boolean</span>             <span class="n">allowClosures</span><span class="o">;</span>
-  <span class="nd">@Value</span><span class="o">(</span><span class="s">&quot;${scripting.security.allowMethodDefinition}&quot;</span><span class="o">)</span>
+  <span class="nd">@Value</span><span class="o">(</span><span class="s">"${scripting.security.allowMethodDefinition}"</span><span class="o">)</span>
   <span class="kd">private</span> <span class="kt">boolean</span>             <span class="n">allowMethodDefinition</span><span class="o">;</span>
-  <span class="nd">@Value</span><span class="o">(</span><span class="s">&quot;${scripting.security.importsBlackList}&quot;</span><span class="o">)</span>
+  <span class="nd">@Value</span><span class="o">(</span><span class="s">"${scripting.security.importsBlackList}"</span><span class="o">)</span>
   <span class="kd">private</span> <span class="n">String</span><span class="o">[]</span>            <span class="n">blackList</span><span class="o">;</span>
 
   <span class="o">[...]</span>
 
-  <span class="kd">public</span> <span class="n">Script</span> <span class="nf">compileScript</span><span class="o">(</span><span class="n">String</span> <span class="n">scriptName</span><span class="o">,</span> <span class="n">String</span> <span class="n">code</span><span class="o">)</span> <span class="kd">throws</span> <span class="n">Exception</span> <span class="o">{</span>
-    <span class="n">GroovyShell</span> <span class="n">shell</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">GroovyShell</span><span class="o">(</span><span class="n">getCompilerConfiguration</span><span class="o">());</span>
-    <span class="n">GroovyCodeSource</span> <span class="n">source</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">GroovyCodeSource</span><span class="o">(</span><span class="n">code</span><span class="o">,</span> <span class="n">scriptName</span><span class="o">,</span> <span class="s">&quot;&quot;</span><span class="o">);</span>
+  <span class="kd">public</span> <span class="n">Script</span> <span class="n">compileScript</span><span class="o">(</span><span class="n">String</span> <span class="n">scriptName</span><span class="o">,</span> <span class="n">String</span> <span class="n">code</span><span class="o">)</span> <span class="kd">throws</span> <span class="n">Exception</span> <span class="o">{</span>
+    <span class="n">GroovyShell</span> <span class="n">shell</span> <span class="o">=</span> <span class="k">new</span> <span class="n">GroovyShell</span><span class="o">(</span><span class="n">getCompilerConfiguration</span><span class="o">());</span>
+    <span class="n">GroovyCodeSource</span> <span class="n">source</span> <span class="o">=</span> <span class="k">new</span> <span class="n">GroovyCodeSource</span><span class="o">(</span><span class="n">code</span><span class="o">,</span> <span class="n">scriptName</span><span class="o">,</span> <span class="s">""</span><span class="o">);</span>
     <span class="k">return</span> <span class="n">shell</span><span class="o">.</span><span class="na">parse</span><span class="o">(</span><span class="n">source</span><span class="o">);</span>
   <span class="o">}</span>
 
-  <span class="kd">private</span> <span class="n">CompilerConfiguration</span> <span class="nf">getCompilerConfiguration</span><span class="o">()</span> <span class="o">{</span>
-     <span class="n">CompilerConfiguration</span> <span class="n">cc</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">CompilerConfiguration</span><span class="o">();</span>
+  <span class="kd">private</span> <span class="n">CompilerConfiguration</span> <span class="n">getCompilerConfiguration</span><span class="o">()</span> <span class="o">{</span>
+     <span class="n">CompilerConfiguration</span> <span class="n">cc</span> <span class="o">=</span> <span class="k">new</span> <span class="n">CompilerConfiguration</span><span class="o">();</span>
 
      <span class="c1">// Add imports</span>
-     <span class="n">ImportCustomizer</span> <span class="n">ic</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">ImportCustomizer</span><span class="o">();</span>
-     <span class="n">ic</span><span class="o">.</span><span class="na">addImports</span><span class="o">(</span><span class="s">&quot;com.mypackage.MyDomainGroovyScript&quot;</span><span class="o">);</span>
-     <span class="n">ic</span><span class="o">.</span><span class="na">addStarImports</span><span class="o">(</span><span class="s">&quot;com.mypackage.sub&quot;</span><span class="o">);</span>
-     <span class="n">ic</span><span class="o">.</span><span class="na">addStaticStars</span><span class="o">(</span><span class="s">&quot;com.mypackage.sub2&quot;</span><span class="o">);</span>
+     <span class="n">ImportCustomizer</span> <span class="n">ic</span> <span class="o">=</span> <span class="k">new</span> <span class="n">ImportCustomizer</span><span class="o">();</span>
+     <span class="n">ic</span><span class="o">.</span><span class="na">addImports</span><span class="o">(</span><span class="s">"com.mypackage.MyDomainGroovyScript"</span><span class="o">);</span>
+     <span class="n">ic</span><span class="o">.</span><span class="na">addStarImports</span><span class="o">(</span><span class="s">"com.mypackage.sub"</span><span class="o">);</span>
+     <span class="n">ic</span><span class="o">.</span><span class="na">addStaticStars</span><span class="o">(</span><span class="s">"com.mypackage.sub2"</span><span class="o">);</span>
 
      <span class="c1">// Define security</span>
-     <span class="n">SecureASTCustomizer</span> <span class="n">securityCust</span> <span class="o">=</span> <span class="k">new</span> <span class="nf">SecureASTCustomizer</span><span class="o">();</span>
+     <span class="n">SecureASTCustomizer</span> <span class="n">securityCust</span> <span class="o">=</span> <span class="k">new</span> <span class="n">SecureASTCustomizer</span><span class="o">();</span>
      <span class="k">if</span> <span class="o">(</span><span class="n">blackList</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
         <span class="n">securityCust</span><span class="o">.</span><span class="na">setImportsBlacklist</span><span class="o">(</span><span class="n">Arrays</span><span class="o">.</span><span class="na">asList</span><span class="o">(</span><span class="n">blackList</span><span class="o">));</span>
         <span class="n">securityCust</span><span class="o">.</span><span class="na">setStaticImportsBlacklist</span><span class="o">(</span><span class="n">Arrays</span><span class="o">.</span><span class="na">asList</span><span class="o">(</span><span class="n">blackList</span><span class="o">));</span>
@@ -132,21 +132,21 @@ Here is an example:</p>
 <span class="o">}</span>
 </code></pre></div>
 <p>You have first noticed that I&#39;m using Spring here to define a bean and to inject properties file values. Here is a sample:</p>
-<div class="highlight"><pre><code class="language-properties" data-lang="properties"><span class="na">scripting.security.importsBlackList</span><span class="o">=</span><span class="s">groovy.sql, java.sql</span>
-<span class="na">scripting.security.allowClosures</span><span class="o">=</span><span class="s">true</span>
-<span class="na">scripting.security.allowMethodDefinition</span><span class="o">=</span><span class="s">true</span>
+<div class="highlight"><pre><code class="language-properties" data-lang="properties"><span class="py">scripting.security.importsBlackList</span><span class="p">=</span><span class="s">groovy.sql, java.sql</span>
+<span class="py">scripting.security.allowClosures</span><span class="p">=</span><span class="s">true</span>
+<span class="py">scripting.security.allowMethodDefinition</span><span class="p">=</span><span class="s">true</span>
 </code></pre></div>
 <p>And a Spring configuration file (you can use java-based configuration)<sup id="fnref1"><a href="#fn1" rel="footnote">1</a></sup>:</p>
-<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
-<span class="nt">&lt;beans</span> <span class="na">xmlns=</span><span class="s">&quot;http://www.springframework.org/schema/beans&quot;</span>
-    <span class="na">xmlns:xsi=</span><span class="s">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span>
-    <span class="na">xmlns:context=</span><span class="s">&quot;http://www.springframework.org/schema/context&quot;</span>
-    <span class="na">xsi:schemaLocation=</span><span class="s">&quot;</span>
-<span class="s">        http://www.springframework.org/schema/context</span>
-<span class="s">        http://www.springframework.org/schema/context/spring-context-3.2.xsd</span>
-<span class="s">    &quot;</span><span class="nt">&gt;</span>
-    <span class="nt">&lt;context:component-scan</span> <span class="na">base-package=</span><span class="s">&quot;com.mypackage.scripting&quot;</span><span class="nt">/&gt;</span>
-    <span class="nt">&lt;context:property-placeholder</span> <span class="na">location=</span><span class="s">&quot;classpath:scripting.properties&quot;</span><span class="nt">/&gt;</span>
+<div class="highlight"><pre><code class="language-xml" data-lang="xml"><span class="cp">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="nt">&lt;beans</span> <span class="na">xmlns=</span><span class="s">"http://www.springframework.org/schema/beans"</span>
+    <span class="na">xmlns:xsi=</span><span class="s">"http://www.w3.org/2001/XMLSchema-instance"</span>
+    <span class="na">xmlns:context=</span><span class="s">"http://www.springframework.org/schema/context"</span>
+    <span class="na">xsi:schemaLocation=</span><span class="s">"</span>
+        <span class="err">http://www.springframework.org/schema/context</span>
+        <span class="err">http://www.springframework.org/schema/context/spring-context-3.2.xsd</span>
+    <span class="err">"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;context:component-scan</span> <span class="na">base-package=</span><span class="s">"com.mypackage.scripting"</span><span class="nt">/&gt;</span>
+    <span class="nt">&lt;context:property-placeholder</span> <span class="na">location=</span><span class="s">"classpath:scripting.properties"</span><span class="nt">/&gt;</span>
 <span class="nt">&lt;/beans&gt;</span>
 </code></pre></div>
 <p>With this sample, everything from <code>groovy.sql</code> and <code>java.sql</code> will be forbidden during compilation (throws <code>java.lang.SecurityException</code>)</p>

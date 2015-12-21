@@ -104,9 +104,9 @@ Just use key combination to associate it to something like <em>Super + o</em> so
 Here is a sample output for side down button:</p>
 <div class="highlight"><pre><code class="language-bash" data-lang="bash">xbindkeys -k
 Press combination of keys or/and click under the window.
-You can use one of the two lines after <span class="s2">&quot;NoCommand&quot;</span>
-in <span class="nv">$HOME</span>/.xbindkeysrc to <span class="nb">bind </span>a key.
-<span class="s2">&quot;(Scheme function)&quot;</span>
+You can use one of the two lines after <span class="s2">"NoCommand"</span>
+<span class="k">in</span> <span class="nv">$HOME</span>/.xbindkeysrc to <span class="nb">bind </span>a key.
+<span class="s2">"(Scheme function)"</span>
     m:0x50 + c:134
     Mod2+Mod4 + d
 </code></pre></div>
@@ -114,38 +114,38 @@ in <span class="nv">$HOME</span>/.xbindkeysrc to <span class="nb">bind </span>a 
 
 <p>Edit <em>~/.xindkeysrc</em>, and add your mappings. Here are mines:</p>
 <div class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="c">#wheel left</span>
-<span class="s2">&quot;/home/antoine/keycp.sh copy&quot;</span>
+<span class="s2">"/home/antoine/keycp.sh copy"</span>
         b:8
 <span class="c">#wheel right</span>
-<span class="s2">&quot;/home/antoine/keycp.sh paste&quot;</span>
+<span class="s2">"/home/antoine/keycp.sh paste"</span>
         b:9
 <span class="c">#side down</span>
-<span class="s2">&quot;gnome-terminal&quot;</span>
+<span class="s2">"gnome-terminal"</span>
         Mod2+Mod4 + d
 </code></pre></div>
 <p>And now the script that will trigger the actions (keycp.sh):</p>
 <div class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="c">#!/bin/bash</span>
 
 <span class="nv">wid</span><span class="o">=</span><span class="k">$(</span>xdotool getactivewindow<span class="k">)</span>
-<span class="nv">wClass</span><span class="o">=</span><span class="k">$(</span>xprop -id <span class="nv">$wid</span> WM_CLASS <span class="p">|</span> cut -d<span class="se">\&quot;</span> -f2<span class="k">)</span>
+<span class="nv">wClass</span><span class="o">=</span><span class="k">$(</span>xprop -id <span class="nv">$wid</span> WM_CLASS | cut -d<span class="se">\"</span> -f2<span class="k">)</span>
 <span class="nv">action</span><span class="o">=</span><span class="nv">$1</span>
 
-<span class="k">if</span> <span class="o">[</span> <span class="s2">&quot;$wClass&quot;</span> <span class="o">==</span> <span class="s2">&quot;gnome-terminal&quot;</span> <span class="o">]</span>
-<span class="k">then</span>
-  <span class="k">if</span> <span class="o">[</span> <span class="s2">&quot;$action&quot;</span> <span class="o">==</span> <span class="s2">&quot;copy&quot;</span> <span class="o">]</span>
-  <span class="k">then</span>
-    xte <span class="s1">&#39;keydown Control_L&#39;</span> <span class="s1">&#39;keydown Shift_L&#39;</span> <span class="s1">&#39;key c&#39;</span> <span class="s1">&#39;keyup Shift_L&#39;</span> <span class="s1">&#39;keyup Control_L&#39;</span>
-  <span class="k">else</span>
-    xte <span class="s1">&#39;keydown Control_L&#39;</span> <span class="s1">&#39;keydown Shift_L&#39;</span> <span class="s1">&#39;key v&#39;</span> <span class="s1">&#39;keyup Shift_L&#39;</span> <span class="s1">&#39;keyup Control_L&#39;</span>
-  <span class="k">fi</span>
-<span class="k">else</span>
-  <span class="k">if</span> <span class="o">[</span> <span class="s2">&quot;$action&quot;</span> <span class="o">==</span> <span class="s2">&quot;copy&quot;</span> <span class="o">]</span>
-  <span class="k">then</span>
-    xte <span class="s1">&#39;keydown Control_L&#39;</span> <span class="s1">&#39;key c&#39;</span> <span class="s1">&#39;keyup Control_L&#39;</span>
-  <span class="k">else</span>
-    xte <span class="s1">&#39;keydown Control_L&#39;</span> <span class="s1">&#39;key v&#39;</span> <span class="s1">&#39;keyup Control_L&#39;</span>
-  <span class="k">fi</span>
-<span class="k">fi</span>
+<span class="k">if</span> <span class="o">[</span> <span class="s2">"</span><span class="nv">$wClass</span><span class="s2">"</span> <span class="o">==</span> <span class="s2">"gnome-terminal"</span> <span class="o">]</span>
+<span class="k">then
+  if</span> <span class="o">[</span> <span class="s2">"</span><span class="nv">$action</span><span class="s2">"</span> <span class="o">==</span> <span class="s2">"copy"</span> <span class="o">]</span>
+  <span class="k">then
+    </span>xte <span class="s1">'keydown Control_L'</span> <span class="s1">'keydown Shift_L'</span> <span class="s1">'key c'</span> <span class="s1">'keyup Shift_L'</span> <span class="s1">'keyup Control_L'</span>
+  <span class="k">else
+    </span>xte <span class="s1">'keydown Control_L'</span> <span class="s1">'keydown Shift_L'</span> <span class="s1">'key v'</span> <span class="s1">'keyup Shift_L'</span> <span class="s1">'keyup Control_L'</span>
+  <span class="k">fi
+else
+  if</span> <span class="o">[</span> <span class="s2">"</span><span class="nv">$action</span><span class="s2">"</span> <span class="o">==</span> <span class="s2">"copy"</span> <span class="o">]</span>
+  <span class="k">then
+    </span>xte <span class="s1">'keydown Control_L'</span> <span class="s1">'key c'</span> <span class="s1">'keyup Control_L'</span>
+  <span class="k">else
+    </span>xte <span class="s1">'keydown Control_L'</span> <span class="s1">'key v'</span> <span class="s1">'keyup Control_L'</span>
+  <span class="k">fi
+fi</span>
 </code></pre></div>
 <p>You can test your configuration with </p>
 <div class="highlight"><pre><code class="language-bash" data-lang="bash">xbindkeys -n -v
