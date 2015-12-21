@@ -76,10 +76,10 @@ For that purpose I digged deeper in Slick querying capabilites, as I needed more
 
 <span class="k">case</span> <span class="k">class</span> <span class="nc">Attribute</span><span class="o">(</span><span class="n">userId</span><span class="k">:</span> <span class="kt">Option</span><span class="o">[</span><span class="kt">Int</span><span class="o">],</span> <span class="n">name</span><span class="k">:</span> <span class="kt">String</span><span class="o">,</span> <span class="n">currentValue</span><span class="k">:</span> <span class="kt">Option</span><span class="o">[</span><span class="kt">String</span><span class="o">])</span>
 
-<span class="k">class</span> <span class="nc">Attributes</span><span class="o">(</span><span class="n">tag</span><span class="k">:</span> <span class="kt">Tag</span><span class="o">)</span> <span class="k">extends</span> <span class="nc">Table</span><span class="o">[</span><span class="kt">Attribute</span><span class="o">](</span><span class="n">tag</span><span class="o">,</span> <span class="s">&quot;Attribute&quot;</span><span class="o">)</span> <span class="o">{</span>
-  <span class="k">def</span> <span class="n">userId</span> <span class="k">=</span> <span class="n">column</span><span class="o">[</span><span class="kt">Int</span><span class="o">](</span><span class="s">&quot;User_Id&quot;</span><span class="o">)</span>
-  <span class="k">def</span> <span class="n">name</span>   <span class="k">=</span> <span class="n">column</span><span class="o">[</span><span class="kt">String</span><span class="o">](</span><span class="s">&quot;Name&quot;</span><span class="o">)</span>
-  <span class="k">def</span> <span class="n">currentValue</span> <span class="k">=</span> <span class="n">column</span><span class="o">[</span><span class="kt">String</span><span class="o">](</span><span class="s">&quot;CurrentValue&quot;</span><span class="o">)</span>
+<span class="k">class</span> <span class="nc">Attributes</span><span class="o">(</span><span class="n">tag</span><span class="k">:</span> <span class="kt">Tag</span><span class="o">)</span> <span class="k">extends</span> <span class="nc">Table</span><span class="o">[</span><span class="kt">Attribute</span><span class="o">](</span><span class="n">tag</span><span class="o">,</span> <span class="s">"Attribute"</span><span class="o">)</span> <span class="o">{</span>
+  <span class="k">def</span> <span class="n">userId</span> <span class="k">=</span> <span class="n">column</span><span class="o">[</span><span class="kt">Int</span><span class="o">](</span><span class="s">"User_Id"</span><span class="o">)</span>
+  <span class="k">def</span> <span class="n">name</span>   <span class="k">=</span> <span class="n">column</span><span class="o">[</span><span class="kt">String</span><span class="o">](</span><span class="s">"Name"</span><span class="o">)</span>
+  <span class="k">def</span> <span class="n">currentValue</span> <span class="k">=</span> <span class="n">column</span><span class="o">[</span><span class="kt">String</span><span class="o">](</span><span class="s">"CurrentValue"</span><span class="o">)</span>
   <span class="k">def</span> <span class="o">*</span> <span class="k">=</span> <span class="o">(</span><span class="n">userId</span><span class="o">.?,</span> <span class="n">name</span><span class="o">,</span> <span class="n">currentValue</span><span class="o">.?)</span> <span class="o">&lt;&gt;</span> <span class="o">(</span><span class="nc">Attribute</span><span class="o">.</span><span class="n">tupled</span><span class="o">,</span> <span class="nc">Attribute</span><span class="o">.</span><span class="n">unapply</span><span class="o">)</span>
 <span class="o">}</span>
 </code></pre></div>
@@ -113,7 +113,8 @@ For that purpose I digged deeper in Slick querying capabilites, as I needed more
   <span class="o">}</span>
 </code></pre></div>
 <h4 id="deleting-and-creating-multiple-rows"><strong>Deleting and creating multiple rows</strong></h4>
-<div class="highlight"><pre><code class="language-scala" data-lang="scala">  <span class="k">private</span> <span class="k">def</span> <span class="n">userScopeAttrsFilter</span><span class="o">(</span><span class="n">a</span><span class="k">:</span> <span class="kt">Attributes</span><span class="o">,</span> <span class="n">id</span><span class="k">:</span> <span class="kt">Int</span><span class="o">)</span> <span class="k">=</span> <span class="o">{</span>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala">
+  <span class="k">private</span> <span class="k">def</span> <span class="n">userScopeAttrsFilter</span><span class="o">(</span><span class="n">a</span><span class="k">:</span> <span class="kt">Attributes</span><span class="o">,</span> <span class="n">id</span><span class="k">:</span> <span class="kt">Int</span><span class="o">)</span> <span class="k">=</span> <span class="o">{</span>
     <span class="n">a</span><span class="o">.</span><span class="n">userId</span> <span class="o">===</span> <span class="n">id</span>
   <span class="o">}</span>
 
@@ -157,8 +158,8 @@ You can print the resulting SQL update statement with:</p>
 
 <span class="k">class</span> <span class="nc">AttributeTest</span> <span class="o">{</span>
 
-  <span class="k">private</span> <span class="k">val</span> <span class="n">driver</span> <span class="k">=</span> <span class="s">&quot;com.mysql.jdbc.Driver&quot;</span>
-  <span class="k">implicit</span> <span class="k">val</span> <span class="n">database</span> <span class="k">=</span> <span class="nc">Database</span><span class="o">.</span><span class="n">forURL</span><span class="o">(</span><span class="s">&quot;jdbc:mysql://localhost:3306/MySqlDB?user=foo&amp;password=bar&quot;</span><span class="o">,</span> <span class="n">driver</span> <span class="k">=</span> <span class="n">driver</span><span class="o">)</span>
+  <span class="k">private</span> <span class="k">val</span> <span class="n">driver</span> <span class="k">=</span> <span class="s">"com.mysql.jdbc.Driver"</span>
+  <span class="k">implicit</span> <span class="k">val</span> <span class="n">database</span> <span class="k">=</span> <span class="nc">Database</span><span class="o">.</span><span class="n">forURL</span><span class="o">(</span><span class="s">"jdbc:mysql://localhost:3306/MySqlDB?user=foo&amp;password=bar"</span><span class="o">,</span> <span class="n">driver</span> <span class="k">=</span> <span class="n">driver</span><span class="o">)</span>
 
   <span class="k">import</span> <span class="nn">foo.persistent.Attribute</span>
   <span class="k">import</span> <span class="nn">foo.persistent.Attributes</span>
@@ -171,13 +172,13 @@ You can print the resulting SQL update statement with:</p>
   <span class="nd">@Test</span>
   <span class="k">def</span> <span class="n">testUserAttributesCRUD</span><span class="o">()</span> <span class="o">{</span>
     <span class="k">val</span> <span class="n">userId</span> <span class="k">=</span> <span class="k">new</span> <span class="nc">Random</span><span class="o">().</span><span class="n">nextInt</span><span class="o">(</span><span class="mi">1</span><span class="n">e6</span><span class="o">.</span><span class="n">toInt</span><span class="o">)</span>
-    <span class="k">val</span> <span class="n">attr</span> <span class="k">=</span> <span class="nc">Attribute</span><span class="o">(</span><span class="nc">Some</span><span class="o">(</span><span class="n">userId</span><span class="o">),</span> <span class="s">&quot;testAttr&quot;</span><span class="o">,</span> <span class="nc">Some</span><span class="o">(</span><span class="s">&quot;1&quot;</span><span class="o">))</span>
+    <span class="k">val</span> <span class="n">attr</span> <span class="k">=</span> <span class="nc">Attribute</span><span class="o">(</span><span class="nc">Some</span><span class="o">(</span><span class="n">userId</span><span class="o">),</span> <span class="s">"testAttr"</span><span class="o">,</span> <span class="nc">Some</span><span class="o">(</span><span class="s">"1"</span><span class="o">))</span>
 
     <span class="k">var</span> <span class="n">returned</span> <span class="k">=</span> <span class="nc">Await</span><span class="o">.</span><span class="n">result</span><span class="o">(</span><span class="n">addAttribute</span><span class="o">(</span><span class="n">attr</span><span class="o">),</span> <span class="n">await</span><span class="o">)</span>
-    <span class="n">assert</span><span class="o">(</span><span class="n">returned</span> <span class="o">==</span> <span class="mi">1</span><span class="o">,</span> <span class="s">&quot;Number of rows inserted should be 1&quot;</span><span class="o">)</span>
+    <span class="n">assert</span><span class="o">(</span><span class="n">returned</span> <span class="o">==</span> <span class="mi">1</span><span class="o">,</span> <span class="s">"Number of rows inserted should be 1"</span><span class="o">)</span>
 
-    <span class="k">var</span> <span class="n">fetched</span> <span class="k">=</span> <span class="nc">Await</span><span class="o">.</span><span class="n">result</span><span class="o">(</span><span class="n">getAttribute</span><span class="o">(</span><span class="n">userId</span><span class="o">,</span> <span class="s">&quot;testAttr&quot;</span><span class="o">),</span> <span class="n">await</span><span class="o">)</span>
-    <span class="n">assert</span><span class="o">(</span><span class="n">fetched</span><span class="o">.</span><span class="n">length</span> <span class="o">==</span> <span class="mi">1</span><span class="o">,</span> <span class="s">&quot;Fetched size should be 1&quot;</span><span class="o">)</span>
+    <span class="k">var</span> <span class="n">fetched</span> <span class="k">=</span> <span class="nc">Await</span><span class="o">.</span><span class="n">result</span><span class="o">(</span><span class="n">getAttribute</span><span class="o">(</span><span class="n">userId</span><span class="o">,</span> <span class="s">"testAttr"</span><span class="o">),</span> <span class="n">await</span><span class="o">)</span>
+    <span class="n">assert</span><span class="o">(</span><span class="n">fetched</span><span class="o">.</span><span class="n">length</span> <span class="o">==</span> <span class="mi">1</span><span class="o">,</span> <span class="s">"Fetched size should be 1"</span><span class="o">)</span>
   <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div>
@@ -199,7 +200,7 @@ You can print the resulting SQL update statement with:</p>
 
 <span class="k">class</span> <span class="nc">PersistentAttribute</span> <span class="k">extends</span> <span class="nc">Actor</span> <span class="k">with</span> <span class="nc">ActorLogging</span> <span class="o">{</span>
 
-  <span class="k">lazy</span> <span class="k">implicit</span> <span class="k">val</span> <span class="n">db</span> <span class="k">=</span> <span class="nc">Database</span><span class="o">.</span><span class="n">forName</span><span class="o">(</span><span class="s">&quot;java:comp/env/jdbc/foocon&quot;</span><span class="o">)</span>
+  <span class="k">lazy</span> <span class="k">implicit</span> <span class="k">val</span> <span class="n">db</span> <span class="k">=</span> <span class="nc">Database</span><span class="o">.</span><span class="n">forName</span><span class="o">(</span><span class="s">"java:comp/env/jdbc/foocon"</span><span class="o">)</span>
   <span class="k">lazy</span> <span class="k">implicit</span> <span class="k">val</span> <span class="n">attributes</span> <span class="k">=</span> <span class="nc">TableQuery</span><span class="o">[</span><span class="kt">Attributes</span><span class="o">]</span>
 
   <span class="k">import</span> <span class="nn">AttributeQueries._</span>
@@ -220,10 +221,10 @@ You can print the resulting SQL update statement with:</p>
 <h4 id="queries-with-in-set-parameter"><strong>Queries with IN set parameter</strong></h4>
 
 <p>It&#39;s an usual use case: you need something like</p>
-<div class="highlight"><pre><code class="language-sql" data-lang="sql"><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">MyTable</span> <span class="k">WHERE</span> <span class="n">Field</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">&#39;A&#39;</span><span class="p">,</span><span class="s1">&#39;B&#39;</span><span class="p">)</span>
+<div class="highlight"><pre><code class="language-sql" data-lang="sql"><span class="k">SELECT</span> <span class="o">*</span> <span class="k">FROM</span> <span class="n">MyTable</span> <span class="k">WHERE</span> <span class="n">Field</span> <span class="k">IN</span> <span class="p">(</span><span class="s1">'A'</span><span class="p">,</span><span class="s1">'B'</span><span class="p">)</span>
 </code></pre></div>
 <p>Slick DSL provides operator to do that. Here is an example:</p>
-<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="n">possibleNames</span> <span class="k">=</span> <span class="nc">List</span><span class="o">(</span><span class="s">&quot;A&quot;</span><span class="o">,</span><span class="s">&quot;B&quot;</span><span class="o">)</span>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="n">possibleNames</span> <span class="k">=</span> <span class="nc">List</span><span class="o">(</span><span class="s">"A"</span><span class="o">,</span><span class="s">"B"</span><span class="o">)</span>
 <span class="k">val</span> <span class="n">query</span> <span class="k">=</span> <span class="k">for</span> <span class="o">{</span>
               <span class="n">r</span> <span class="k">&lt;-</span> <span class="n">tq</span>
               <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">name</span> <span class="n">inSetBind</span> <span class="n">possibleNames</span>
@@ -237,10 +238,10 @@ A solution is to use an equation that uses sinus, cosinus, arc cosinus and radia
 <p>Here is a way to access those functions (here with underlying MySQL):</p>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">import</span> <span class="nn">slick.driver.MySQLDriver.api._</span>
 
-<span class="k">val</span> <span class="n">sin</span>     <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">&quot;sin&quot;</span><span class="o">)</span>
-<span class="k">val</span> <span class="n">acos</span>    <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">&quot;acos&quot;</span><span class="o">)</span>
-<span class="k">val</span> <span class="n">cos</span>     <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">&quot;cos&quot;</span><span class="o">)</span>
-<span class="k">val</span> <span class="n">radians</span> <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">&quot;radians&quot;</span><span class="o">)</span>
+<span class="k">val</span> <span class="n">sin</span>     <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">"sin"</span><span class="o">)</span>
+<span class="k">val</span> <span class="n">acos</span>    <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">"acos"</span><span class="o">)</span>
+<span class="k">val</span> <span class="n">cos</span>     <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">"cos"</span><span class="o">)</span>
+<span class="k">val</span> <span class="n">radians</span> <span class="k">=</span> <span class="nc">SimpleFunction</span><span class="o">.</span><span class="n">unary</span><span class="o">[</span><span class="kt">Double</span>, <span class="kt">Double</span><span class="o">](</span><span class="s">"radians"</span><span class="o">)</span>
 
 <span class="k">def</span> <span class="n">closest</span><span class="o">(</span><span class="n">lat</span><span class="k">:</span> <span class="kt">Double</span><span class="o">,</span> <span class="n">lon</span><span class="k">:</span> <span class="kt">Double</span><span class="o">)(</span><span class="k">implicit</span> <span class="n">db</span><span class="k">:</span> <span class="kt">Database</span><span class="o">,</span> <span class="n">tq</span><span class="k">:</span> <span class="kt">TableQuery</span><span class="o">[</span><span class="kt">Locations</span><span class="o">])</span> <span class="k">=</span> <span class="o">{</span>
   <span class="k">val</span> <span class="n">query</span> <span class="k">=</span> <span class="n">tq</span><span class="o">.</span><span class="n">sortBy</span> <span class="o">{</span> <span class="n">city</span> <span class="k">=&gt;</span> 

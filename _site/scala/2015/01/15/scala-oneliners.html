@@ -70,8 +70,8 @@
 <h3 id="string-exists">String exists</h3>
 
 <p>Definition of values</p>
-<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="n">l</span> <span class="k">=</span> <span class="s">&quot;toto&quot;</span><span class="o">::</span><span class="s">&quot;tutu&quot;</span><span class="o">::</span><span class="s">&quot;titi&quot;</span><span class="o">::</span><span class="nc">Nil</span>
-<span class="k">val</span> <span class="n">check</span> <span class="k">=</span> <span class="s">&quot;titi&quot;</span>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="n">l</span> <span class="k">=</span> <span class="s">"toto"</span><span class="o">::</span><span class="s">"tutu"</span><span class="o">::</span><span class="s">"titi"</span><span class="o">::</span><span class="nc">Nil</span>
+<span class="k">val</span> <span class="n">check</span> <span class="k">=</span> <span class="s">"titi"</span>
 </code></pre></div>
 <p>Evaluation</p>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="n">l</span><span class="o">.</span><span class="n">foldLeft</span><span class="o">(</span><span class="kc">false</span><span class="o">)</span> <span class="o">{</span> <span class="o">(</span><span class="n">c</span><span class="o">,</span><span class="n">i</span><span class="o">)</span> <span class="k">=&gt;</span> <span class="k">if</span> <span class="o">(</span><span class="n">c</span><span class="o">)</span> <span class="n">c</span> <span class="k">else</span> <span class="n">i</span> <span class="o">==</span> <span class="n">check</span> <span class="o">}</span>
@@ -88,7 +88,7 @@ each parameter must be used only once</p>
 <p>We want to get the list of student tuples (name,mark) which have passed the exam (mark &gt; 50)</p>
 
 <p>Definition of values</p>
-<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="n">values</span> <span class="k">=</span> <span class="o">(</span><span class="s">&quot;Tom&quot;</span><span class="o">,</span><span class="mi">2</span><span class="o">)</span> <span class="o">::</span> <span class="o">(</span><span class="s">&quot;Bob&quot;</span><span class="o">,</span><span class="mi">54</span><span class="o">)</span> <span class="o">::</span> <span class="o">(</span><span class="s">&quot;Jack&quot;</span><span class="o">,</span><span class="mi">37</span><span class="o">)</span> <span class="o">::</span> <span class="nc">Nil</span>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="n">values</span> <span class="k">=</span> <span class="o">(</span><span class="s">"Tom"</span><span class="o">,</span><span class="mi">2</span><span class="o">)</span> <span class="o">::</span> <span class="o">(</span><span class="s">"Bob"</span><span class="o">,</span><span class="mi">54</span><span class="o">)</span> <span class="o">::</span> <span class="o">(</span><span class="s">"Jack"</span><span class="o">,</span><span class="mi">37</span><span class="o">)</span> <span class="o">::</span> <span class="nc">Nil</span>
 </code></pre></div>
 <p>Evaluation</p>
 <div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="o">(</span><span class="n">passed</span><span class="o">,</span> <span class="n">failed</span><span class="o">)</span> <span class="k">=</span> <span class="n">values</span><span class="o">.</span><span class="n">partition</span> <span class="o">{</span> <span class="k">_</span><span class="o">.</span><span class="n">_2</span> <span class="o">&gt;</span> <span class="mi">50</span> <span class="o">}</span>

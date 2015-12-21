@@ -64,11 +64,14 @@
   <article class="post-content">
     <p>I&#39;ve been playing with Scala for a while now, and except some minor (but still annoying) problems, mostly with tooling and IDE support, so far I&#39;ve been impressed.</p>
 
-<p>Today I&#39;ve created a simple monitoring agent that will periodically consume some REST endpoints exposed by Apache Spark drivers (in-house monitoring/RDD querying API, more on this later)
+<h2 id="sequences">Sequences</h2>
+
+<p>Let&#39;s start with a simple monitoring agent that will periodically consume some REST endpoints exposed by Apache Spark drivers (custom monitoring and RDD querying API)
 The agent it self is quite simple: discover endpoints to monitor (Spark driver may be hosted by one cluster slave or another), then schedule a call to relevant endpoints.
 For the first part (discovery), I&#39;ve digged deeper in Scala concurrent API and tried Futures composition. So nice I wanted to write it down here.</p>
-<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="c1">//Vanilla Wweb client using spray-client</span>
-<span class="k">class</span> <span class="nc">SimpleWebClient</span><span class="o">(</span><span class="k">implicit</span> <span class="n">system</span><span class="k">:</span> <span class="kt">ActorSystem</span><span class="o">)</span> <span class="o">{</span>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala">
+<span class="c1">//Vanilla web client using spray-client
+</span><span class="k">class</span> <span class="nc">SimpleWebClient</span><span class="o">(</span><span class="k">implicit</span> <span class="n">system</span><span class="k">:</span> <span class="kt">ActorSystem</span><span class="o">)</span> <span class="o">{</span>
   <span class="k">import</span> <span class="nn">system.dispatcher</span>
 
   <span class="k">val</span> <span class="n">pipeline</span><span class="k">:</span> <span class="kt">HttpRequest</span> <span class="o">=&gt;</span> <span class="nc">Future</span><span class="o">[</span><span class="kt">HttpResponse</span><span class="o">]</span> <span class="k">=</span> <span class="n">sendReceive</span>
@@ -83,24 +86,69 @@ For the first part (discovery), I&#39;ve digged deeper in Scala concurrent API a
 
 <span class="k">def</span> <span class="n">discoverEndPoints</span><span class="o">(</span><span class="n">instances</span><span class="k">:</span> <span class="kt">Seq</span><span class="o">[</span><span class="kt">String</span><span class="o">],</span> <span class="n">webClient</span><span class="k">:</span> <span class="kt">SimpleWebClient</span><span class="o">)(</span><span class="k">implicit</span> <span class="n">ec</span><span class="k">:</span> <span class="kt">ExecutionContext</span><span class="o">)</span><span class="k">:</span> <span class="kt">List</span><span class="o">[</span><span class="kt">Option</span><span class="o">[</span><span class="kt">String</span><span class="o">]]</span> <span class="k">=</span> <span class="o">{</span>
 
-  <span class="k">val</span> <span class="n">futures</span> <span class="k">=</span> <span class="k">new</span> <span class="nc">ListBuffer</span><span class="o">[</span><span class="kt">Future</span><span class="o">[</span><span class="kt">Option</span><span class="o">[</span><span class="kt">String</span><span class="o">]]]()</span>
-  <span class="n">instances</span><span class="o">.</span><span class="n">foreach</span> <span class="o">{</span> <span class="n">instance</span> <span class="k">=&gt;</span>
-    <span class="o">(</span><span class="mi">4140</span> <span class="n">to</span> <span class="mi">4150</span><span class="o">).</span><span class="n">foreach</span> <span class="o">{</span> <span class="n">port</span> <span class="k">=&gt;</span>
-      <span class="k">val</span> <span class="n">testUrl</span> <span class="k">=</span> <span class="n">s</span><span class="s">&quot;http://$instance:$port/monitor/health&quot;</span>
-      <span class="k">val</span> <span class="n">future</span> <span class="k">=</span> <span class="n">webClient</span><span class="o">.</span><span class="n">get</span><span class="o">(</span><span class="n">testUrl</span><span class="o">).</span><span class="n">map</span> <span class="o">{</span> <span class="n">x</span> <span class="k">=&gt;</span> <span class="nc">Some</span><span class="o">(</span><span class="n">s</span><span class="s">&quot;http://$instance:$port&quot;</span><span class="o">)</span> <span class="o">}.</span><span class="n">recover</span> <span class="o">{</span> <span class="k">case</span> <span class="n">err</span> <span class="k">=&gt;</span> <span class="nc">None</span> <span class="o">}</span>
-      <span class="n">futures</span> <span class="o">+=</span> <span class="n">future</span>
+  <span class="k">val</span> <span class="n">futures</span> <span class="k">=</span> <span class="n">instances</span><span class="o">.</span><span class="n">map</span> <span class="o">{</span> <span class="n">instance</span> <span class="k">=&gt;</span>
+    <span class="n">portRange</span><span class="o">.</span><span class="n">map</span> <span class="o">{</span> <span class="n">port</span> <span class="k">=&gt;</span>
+      <span class="k">val</span> <span class="n">testUrl</span> <span class="k">=</span> <span class="n">s</span><span class="s">"http://$instance:$port/monitor/health"</span>
+      <span class="n">webClient</span><span class="o">.</span><span class="n">get</span><span class="o">(</span><span class="n">testUrl</span><span class="o">).</span><span class="n">map</span> <span class="o">{</span> <span class="n">x</span> <span class="k">=&gt;</span> <span class="nc">Some</span><span class="o">(</span><span class="n">s</span><span class="s">"http://$instance:$port"</span><span class="o">)</span> <span class="o">}.</span><span class="n">recover</span> <span class="o">{</span> <span class="k">case</span> <span class="n">err</span> <span class="k">=&gt;</span> <span class="nc">None</span> <span class="o">}</span>
     <span class="o">}</span>
-  <span class="o">}</span>
+  <span class="o">}.</span><span class="n">flatMap</span> <span class="o">{</span> <span class="n">x</span> <span class="k">=&gt;</span> <span class="n">x</span> <span class="o">}</span>
 
-  <span class="c1">//Future.sequence will nicely transform a List[Future[String]] to a Future[List[String]]</span>
-  <span class="c1">//Then Await.result will block until end of execution</span>
-  <span class="k">val</span> <span class="n">longTimeout</span> <span class="k">=</span> <span class="nc">Timeout</span><span class="o">(</span><span class="mi">20</span> <span class="n">seconds</span><span class="o">)</span>
+  <span class="c1">//Future.sequence will nicely transform a List[Future[String]] to a Future[List[String]]
+</span>  <span class="c1">//Then Await.result will block until end of execution
+</span>  <span class="k">val</span> <span class="n">longTimeout</span> <span class="k">=</span> <span class="nc">Timeout</span><span class="o">(</span><span class="mi">20</span> <span class="n">seconds</span><span class="o">)</span>
   <span class="nc">Await</span><span class="o">.</span><span class="n">result</span><span class="o">(</span><span class="nc">Future</span><span class="o">.</span><span class="n">sequence</span><span class="o">(</span><span class="n">futures</span><span class="o">.</span><span class="n">toList</span><span class="o">),</span> <span class="n">longTimeout</span><span class="o">.</span><span class="n">duration</span><span class="o">)</span>
 <span class="o">}</span>
 </code></pre></div>
-<p>This is very powerful and makes me think of Java invokeAll on steroids. Also have a look at Future.traverse().
-Then you just need to take result and filter defined options</p>
-<div class="highlight"><pre><code class="language-text" data-lang="text">discoverEndPoints(instances,client).filter { x =&gt; x.isDefined }.map { _.get }
+<p>Then take all defined options, representing actual discovered end points</p>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="n">discoverEndPoints</span><span class="o">(</span><span class="n">instances</span><span class="o">,</span><span class="n">client</span><span class="o">).</span><span class="n">flatMap</span> <span class="o">{</span> <span class="n">x</span> <span class="k">=&gt;</span> <span class="n">x</span> <span class="o">}</span>
+</code></pre></div>
+<h2 id="flat-map">Flat map</h2>
+
+<p>Sometimes asynchronous calls are not chained but nested. Something must be executed inside something already asynchronously executed, and you end up with nested Futures.</p>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">import</span> <span class="nn">scala.concurrent.Future</span>
+<span class="k">import</span> <span class="nn">scala.concurrent.ExecutionContext.Implicits.global</span>
+
+<span class="k">val</span> <span class="n">nested</span> <span class="k">=</span> <span class="nc">Future</span> <span class="o">{</span>
+  <span class="n">println</span><span class="o">(</span><span class="s">"Hey i'm doing something quite long!"</span><span class="o">)</span>
+  <span class="nc">Thread</span><span class="o">.</span><span class="n">sleep</span><span class="o">(</span><span class="mi">2000</span><span class="o">)</span>
+  <span class="nc">Future</span> <span class="o">{</span>
+    <span class="n">println</span><span class="o">(</span><span class="s">"Hey, me too!"</span><span class="o">)</span>
+    <span class="nc">Thread</span><span class="o">.</span><span class="n">sleep</span><span class="o">(</span><span class="mi">2000</span><span class="o">)</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="n">nested</span><span class="k">:</span> <span class="kt">scala.concurrent.Future</span><span class="o">[</span><span class="kt">scala.concurrent.Future</span><span class="o">[</span><span class="kt">Unit</span><span class="o">]]</span> <span class="k">=</span> <span class="n">scala</span><span class="o">.</span><span class="n">concurrent</span><span class="o">.</span><span class="n">impl</span><span class="o">.</span><span class="nc">Promise$DefaultPromise</span><span class="k">@</span><span class="mi">39120715</span>
+</code></pre></div>
+<p>Future comes with a flatMap operation that helps flatten things out</p>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">val</span> <span class="n">flatten</span> <span class="k">=</span> <span class="n">nested</span><span class="o">.</span><span class="n">flatMap</span> <span class="o">{</span> <span class="n">x</span> <span class="k">=&gt;</span> <span class="n">x</span> <span class="o">}</span>
+
+<span class="n">flatten</span><span class="k">:</span> <span class="kt">scala.concurrent.Future</span><span class="o">[</span><span class="kt">Unit</span><span class="o">]</span> <span class="k">=</span> <span class="n">scala</span><span class="o">.</span><span class="n">concurrent</span><span class="o">.</span><span class="n">impl</span><span class="o">.</span><span class="nc">Promise$DefaultPromise</span><span class="k">@</span><span class="mi">955038</span><span class="n">a</span>
+</code></pre></div>
+<h2 id="for-comprehension">For comprehension</h2>
+
+<p>A nicer and more readable way of flattening nested future executions can be achieved with a for comprehension.</p>
+<div class="highlight"><pre><code class="language-scala" data-lang="scala"><span class="k">def</span> <span class="n">doFirst</span><span class="o">()</span><span class="k">:</span> <span class="kt">Future</span><span class="o">[</span><span class="kt">String</span><span class="o">]</span> <span class="k">=</span> <span class="o">{</span>
+  <span class="nc">Future</span> <span class="o">{</span>
+    <span class="n">println</span><span class="o">(</span><span class="s">"doing !"</span><span class="o">)</span>
+    <span class="nc">Thread</span><span class="o">.</span><span class="n">sleep</span><span class="o">(</span><span class="mi">1000</span><span class="o">)</span>
+    <span class="s">"done"</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="k">def</span> <span class="n">doSecond</span><span class="o">(</span><span class="n">firstResult</span><span class="k">:</span> <span class="kt">String</span><span class="o">)</span><span class="k">:</span> <span class="kt">Future</span><span class="o">[</span><span class="kt">String</span><span class="o">]</span> <span class="k">=</span> <span class="o">{</span>
+  <span class="nc">Future</span> <span class="o">{</span>
+    <span class="n">println</span><span class="o">(</span><span class="n">s</span><span class="s">"doing after first $firstResult!"</span><span class="o">)</span>
+    <span class="nc">Thread</span><span class="o">.</span><span class="n">sleep</span><span class="o">(</span><span class="mi">1000</span><span class="o">)</span>
+    <span class="s">"done"</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="k">val</span> <span class="n">flatten</span> <span class="k">=</span> <span class="k">for</span> <span class="o">{</span>
+  <span class="n">first</span>  <span class="k">&lt;-</span> <span class="n">doFirst</span><span class="o">()</span>
+  <span class="n">second</span> <span class="k">&lt;-</span> <span class="n">doSecond</span><span class="o">(</span><span class="n">first</span><span class="o">)</span>
+<span class="o">}</span> <span class="k">yield</span> <span class="n">second</span>
+
+<span class="n">flatten</span><span class="k">:</span> <span class="kt">scala.concurrent.Future</span><span class="o">[</span><span class="kt">String</span><span class="o">]</span> <span class="k">=</span> <span class="n">scala</span><span class="o">.</span><span class="n">concurrent</span><span class="o">.</span><span class="n">impl</span><span class="o">.</span><span class="nc">Promise$DefaultPromise</span><span class="k">@</span><span class="mf">14d</span><span class="n">e639c</span>
 </code></pre></div>
   </article>
   

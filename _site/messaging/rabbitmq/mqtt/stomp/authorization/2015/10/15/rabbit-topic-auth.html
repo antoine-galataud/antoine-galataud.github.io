@@ -74,11 +74,11 @@
 <p>That&#39;s why I decided to write a custom RabbitMQ plugin. It is based on the channel interceptor mechanism: whenever a basic.publish, queue.bind, queue.unbind, exchange.bind or exchange.unbind is processed, channel process calls the interceptor that will ask for permissions to whatever authorization mechanism is in place on the RabbitMQ cluster.</p>
 
 <p>Here is a snipet of interception plugin code:</p>
-<div class="highlight"><pre><code class="language-erlang" data-lang="erlang"><span class="nf">intercept</span><span class="p">(</span><span class="nl">#&#39;basic.publish&#39;</span><span class="p">{</span><span class="n">routing_key</span> <span class="o">=</span> <span class="nv">RoutingKeyBin</span><span class="p">}</span> <span class="o">=</span> <span class="nv">Method</span><span class="p">,</span> 
+<div class="highlight"><pre><code class="language-erlang" data-lang="erlang"><span class="nf">intercept</span><span class="p">(</span><span class="nl">#'basic.publish'</span><span class="p">{</span><span class="n">routing_key</span> <span class="o">=</span> <span class="nv">RoutingKeyBin</span><span class="p">}</span> <span class="o">=</span> <span class="nv">Method</span><span class="p">,</span> 
           <span class="nv">Content</span><span class="p">,</span> 
           <span class="p">_</span><span class="nv">State</span> <span class="o">=</span> <span class="nl">#state</span><span class="p">{</span><span class="n">user</span> <span class="o">=</span> <span class="nv">User</span><span class="p">,</span> <span class="n">vhost</span> <span class="o">=</span> <span class="nv">VHost</span><span class="p">})</span> <span class="o">-&gt;</span>
-    <span class="nv">RoutingKey</span> <span class="o">=</span> <span class="n">rk</span><span class="p">(</span><span class="nv">VHost</span><span class="p">,</span> <span class="nv">RoutingKeyBin</span><span class="p">),</span>
-    <span class="n">check_write_permitted</span><span class="p">(</span><span class="nv">RoutingKey</span><span class="p">,</span> <span class="nv">User</span><span class="p">),</span>
+    <span class="nv">RoutingKey</span> <span class="o">=</span> <span class="nf">rk</span><span class="p">(</span><span class="nv">VHost</span><span class="p">,</span> <span class="nv">RoutingKeyBin</span><span class="p">),</span>
+    <span class="nf">check_write_permitted</span><span class="p">(</span><span class="nv">RoutingKey</span><span class="p">,</span> <span class="nv">User</span><span class="p">),</span>
     <span class="p">{</span><span class="nv">Method</span><span class="p">,</span> <span class="nv">Content</span><span class="p">};</span>
 </code></pre></div>
 <p>You can find the complete code and installation instructions <a href="https://github.com/airboxlab/rabbitmq-topic-authorization">here</a>.</p>
