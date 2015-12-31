@@ -6,9 +6,98 @@
 </description>
     <link>https://antoine-galataud.github.com//</link>
     <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Wed, 23 Dec 2015 21:41:59 +0100</pubDate>
-    <lastBuildDate>Wed, 23 Dec 2015 21:41:59 +0100</lastBuildDate>
+    <pubDate>Thu, 31 Dec 2015 12:55:39 +0100</pubDate>
+    <lastBuildDate>Thu, 31 Dec 2015 12:55:39 +0100</lastBuildDate>
     <generator>Jekyll v3.0.1</generator>
+    
+      <item>
+        <title>Accessing data sources from Databricks Spark instances</title>
+        <description>&lt;p&gt;If you use a Spark cluster to crunch data, there are chances you will get input from various data sources. They may be managed by storage providers like AWS S3, or they could lay in your own databases, like MySQL, or Elasticsearch.
+If these managed data sources are deployed on AWS EC2, they will probably have access restrictions based on IP filtering (security groups). If you have your own managed Spark cluster, you have different options: put it in the same VPC, setup a rule in the data source instance security group to allow access to spark cluster security group, ...&lt;/p&gt;
+
+&lt;p&gt;If you use Databricks, the problem becomes trickier: instances are started in their own dedicated VPC, with specific security groups. Preferred option is then to use &lt;a href=&quot;http://docs.aws.amazon.com/AmazonVPC/latest/UserGuide/vpc-peering.html&quot;&gt;VPC peering&lt;/a&gt; so both VPCs can talk to each other.
+To do so you can follow VPC peering guidelines in AWS documentation; just don&amp;#39;t forget to update your route tables by adding target VPCs CIDR block in source VPCs (can be unidirectional or bidirectional). This is extensively explained in this &lt;em&gt;Updating Route Tables for Your VPC Peering Connection&lt;/em&gt; section.&lt;/p&gt;
+
+&lt;p&gt;But that could work only if CIDR blocks of both VPCs are not overlapping. 
+For instance, let&amp;#39;s assume that the VPC containing your data source instances has the following routes&lt;sup id=&quot;fnref1&quot;&gt;&lt;a href=&quot;#fn1&quot; rel=&quot;footnote&quot;&gt;1&lt;/a&gt;&lt;/sup&gt; defined:&lt;/p&gt;
+
+&lt;table&gt;&lt;thead&gt;
+&lt;tr&gt;
+&lt;th style=&quot;text-align: center&quot;&gt;Destination&lt;/th&gt;
+&lt;th style=&quot;text-align: center&quot;&gt;Target&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td style=&quot;text-align: center&quot;&gt;10.0.0.0/8&lt;/td&gt;
+&lt;td style=&quot;text-align: center&quot;&gt;local&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style=&quot;text-align: center&quot;&gt;0.0.0.0/0&lt;/td&gt;
+&lt;td style=&quot;text-align: center&quot;&gt;internet gateway&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+
+&lt;p&gt;&lt;br&gt;
+Because Databricks instances are started in a VPC with 10.97.0.0/16 CIDR block, you can&amp;#39;t add a rule in route tables to make 10.97.0.0/16 addressed go to this VPC.&lt;/p&gt;
+
+&lt;p&gt;Hopefully, there is another option: whitelist Spark cluster IPs when cluster is started. 
+This requires to write a Python script that can then be run as a notebook in Databricks UI. 
+A guide is available in Databricks configuration (Workspace &amp;gt; Databricks Guide &amp;gt; AWS Configuration) but it covers only the other way: making external resources access Databricks instances.&lt;/p&gt;
+
+&lt;p&gt;I wrote a custom one to allow Spark instances access other instances. &lt;/p&gt;
+
+&lt;h4 id=&quot;requirements&quot;&gt;Requirements:&lt;/h4&gt;
+
+&lt;ul&gt;
+&lt;li&gt;define a new empty security group and assign it to the instances you want to make available from Spark&lt;/li&gt;
+&lt;li&gt;grab the security group name of your Spark cluster workers (something like &lt;em&gt;dbc-&lt;/em&gt;)&lt;/li&gt;
+&lt;li&gt;edit the script and add/replace the following information:
+
+&lt;ul&gt;
+&lt;li&gt;security group names of the 2 points above&lt;/li&gt;
+&lt;li&gt;AWS access key, secret key and region used to query EC2&lt;/li&gt;
+&lt;li&gt;ports and protocol used to define rules&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h4 id=&quot;what-the-script-does-step-by-step&quot;&gt;What the script does, step by step:&lt;/h4&gt;
+
+&lt;ul&gt;
+&lt;li&gt;fetches the list of IP addresses of Spark cluster, creates a CIDR block for each&lt;/li&gt;
+&lt;li&gt;fetches the custom security group you define for the purpose&lt;/li&gt;
+&lt;li&gt;create security group rules for each tuple (IP Address, port, protocol) &lt;/li&gt;
+&lt;li&gt;revoke all rules in the custom security group and add new ones created in previous step &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;You can find the full script on &lt;a href=&quot;https://github.com/antoine-galataud/databricks-utils&quot;&gt;Github&lt;/a&gt;&lt;/p&gt;
+
+&lt;div class=&quot;footnotes&quot;&gt;
+&lt;hr&gt;
+&lt;ol&gt;
+
+&lt;li id=&quot;fn1&quot;&gt;
+&lt;p&gt;Route tables can be found in AWS VPC -&amp;gt; Route Tables tab &amp;nbsp;&lt;a href=&quot;#fnref1&quot; rev=&quot;footnote&quot;&gt;&amp;#8617;&lt;/a&gt;&lt;/p&gt;
+&lt;/li&gt;
+
+&lt;/ol&gt;
+&lt;/div&gt;
+</description>
+        <pubDate>Thu, 31 Dec 2015 10:00:00 +0100</pubDate>
+        <link>https://antoine-galataud.github.com//spark/databricks/security/vpc/ec2/2015/12/31/databricks-ip-whitelisting.html</link>
+        <guid isPermaLink="true">https://antoine-galataud.github.com//spark/databricks/security/vpc/ec2/2015/12/31/databricks-ip-whitelisting.html</guid>
+        
+        
+        <category>spark</category>
+        
+        <category>databricks</category>
+        
+        <category>security</category>
+        
+        <category>vpc</category>
+        
+        <category>ec2</category>
+        
+      </item>
     
       <item>
         <title>RabbitMQ topic authorization</title>
@@ -1024,161 +1113,6 @@ In next parts, we&amp;#39;ll see how to define BIG caches (here we didn&amp;#39;
         <category>hazelcast</category>
         
         <category>distributed</category>
-        
-      </item>
-    
-      <item>
-        <title>My markdown resume</title>
-        <description>&lt;p&gt;Today I used markdown to create my resume. With its simple and fluid syntax, along with some CSS styling, the thing was quite fast and I like the result.&lt;/p&gt;
-
-&lt;p&gt;My markdown resume:&lt;/p&gt;
-
-&lt;pre&gt;
-Antoine Galataud
-================
-
-----
-
-&gt; **Senior software developer** with 9 years experience\
-&gt; Specialties: Java and its ecosystem, Scala, large scale distributed application design, performance
-
-----
-
-Experience
-----------
-
-Jan. 2015 - Today
-:   **Senior software engineer** at Airboxlab
-
-    * Hired to design and architect backend services that ingest and store sensor data and expose as REST API:
-        * Design and choose tools for sensor data ingestion pipeline (Spark Streaming)
-        * Study and implement a machine learning solution (Spark ML), in collaboration with a local research institute
-        * Improve micro-services infrastructure (Scala, Java, Docker, Consul)
-        * Create lightweight pub/sub messaging solution, used internally as well as with connected devices and apps (RabbitMQ, MQTT)
-        * Design an API to make connected devices from parterns able to interact with ours
-        * Design and help on implementation of infrastructure, continuous deployment, log management system, fail-over and auto-scaling solutions (AWS, Jenkins, ElasticSearch, Logstash)
-    \
-    * Daily missions
-        * Services design, implementation, maintainance
-        * Collaborate with hardware and apps developers, as well as with external partners
-        * Create tools, documentations and methods, ensure best development practices
-        * Continuous deployment in a Agile process
-
-Apr. 2013 - Jan. 2015
-:   **Senior software engineer** at FircoSoft
-
-    * Hired to bootstrap development of new products branch and a SDK shared by 4 products and 11 developers:
-        * Design modules and dependencies, select external APIs
-        * Define and create development environment, build artifacts, CI process
-        * Structure development around IoC, statelessness and scalability principles
-        * Introduce modern concurrency and distributed computing bases
-    \
-    * Daily missions
-        * Services and business requirements analysis and implementation
-        * Particular focus on performance, scalability, concurrency 
-        * Ensure best development practices are used
-        * Assist others with regular follow-up and trainings
-        * Strengthen automated testing and CI process with QA team
-
-Feb. 2012 - Apr. 2013
-:   **Technical consultant** at Misys (ex-Reuters risk software)
-
-    Troubleshooting and follow up of issues or user requests raised by customers based in EMEA West\
-    Author of monitoring and technical reporting tool, maintained and used by other consultants\
-    Back office technical specialist, regularly sent abroad to train others or unblock critical situations\
-    Customer advocate for customers with reference implementations in Europe.
-
-Feb. 2010 - Feb. 2012
-:   **Technical supporter (3rd level)** at Thomson Reuters
-
-    Troubleshooting and follow up of technical issues\
-    In charge of 2nd level supporters training
-
-Feb. 2006 - Feb. 2012
-:   **Software engineer** at Thomson Reuters
-    
-    Technical design and implementation of BO modules, mainly for back office validation, cash management, Swift messages generation, and deals life cycle management\
-    Introduced Spring and Hibernate in the project
-
-Technical Experience
---------------------
-
-Key skills
-:   **Design** (from the ground up) and maintainance of **large scale, distributed applications**\
-    Best practices in performance, concurrency and scalability aspects\
-    Tooling and usages for **simple application building, packaging and deployment**\
-    **Continuous integration**, deployment and testing processes
-
-Programming Languages
-:   Strong knowledge of **Java, Scala, SQL, HTML, CSS**\
-    Intermediate skills in JavaScript, Groovy, C++, Shell scripting\
-    Basic knowledge of C, Python
-
-Frameworks, Tools and APIs
-:   Strong knowledge in Spring, Spring Security, Spring MVC, Spark, Quartz
-:   Good knowledge of Akka, Spray
-
-Containers
-:   Tomcat, Weblogic
-
-NoSQL
-:   DynamoDB, ElasticSearch
-
-RDBMS
-:   Oracle, MS SqlServer, Sybase
-
-IDE, Build, CI
-:   Eclipse, Maven, Ant, Jenkins, SVN, Git
-
-OS
-:   Linux, Solaris, Windows
-
-Education
----------
-
-2003-2006
-:   **Engineer degree**; Institut National des Sciences Appliquées (Rouen - France)
-    *Computer sciences - Information systems architecture*
-
-2001-2003
-:   **2 years CS degree**; IUT II, University Joseph Fourier (Grenoble - France)
-
-Languages
----------
-
-* Spoken and written languages:
-    * French (native)
-    * English (fluent)
-
-Interests and activities
-----------------------------------------
-
-* Open source: follow few communities, give a hand when possible (minor contributions to Atmosphere)
-* Sports: swimming, biking, half-marathon runner
-* Music
-* Litterature, especially american contemporary writers
-
-----
-
-&gt; email:    antoine.galataud@gmail.com \
-&gt; phone:    +352 621 555 076 \
-&gt; Luxembourg
-
-----
-&lt;/pre&gt;
-
-&lt;p&gt;To generate HTML, I use pandoc. And to generate a PDF (from HTML), I use wkhtmltopdf. 
-Those 2 tools are available as standard packages in most of linux distributions.&lt;/p&gt;
-
-&lt;p&gt;My resume is available in &lt;a href=&quot;/resume/index.html&quot;&gt;html&lt;/a&gt; and &lt;a href=&quot;/resume/antoine-galataud.pdf&quot;&gt;pdf&lt;/a&gt;.
-You can find raw sources, HTML and PDF on my &lt;a href=&quot;https://github.com/antoine-galataud/resume&quot;&gt;github&lt;/a&gt;&lt;/p&gt;
-</description>
-        <pubDate>Sun, 16 Nov 2014 13:00:00 +0100</pubDate>
-        <link>https://antoine-galataud.github.com//markdown/2014/11/16/resume.html</link>
-        <guid isPermaLink="true">https://antoine-galataud.github.com//markdown/2014/11/16/resume.html</guid>
-        
-        
-        <category>markdown</category>
         
       </item>
     
