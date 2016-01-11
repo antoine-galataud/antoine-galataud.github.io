@@ -2,7 +2,7 @@
 title: Random thoughts
 email: antoine.galataud@gmail.com
 description: > # this means to ignore newlines until "baseurl:"
-  Another blog about software development, with focus on Java and other JVM languages, performance, NoSQL, IMDG, and some popular frameworks.
+  Another blog about software development, with focus on Java and other JVM languages, performance, distributed computing, NoSQL, and some popular frameworks.
 baseurl: "" # the subpath of your site, e.g. /blog/
 url: "https://antoine-galataud.github.com/" # the base hostname & protocol for your site
 twitter_username: abs_antig
