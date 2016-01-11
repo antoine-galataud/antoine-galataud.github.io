@@ -4,6 +4,7 @@ title:  "1 year with Spark"
 date:   2016-01-04 17:00:00
 categories: spark ec2
 comments: true
+visible: 0
 ---
 
 I've been using [Apache Spark](http://spark.apache.org) for 1 year, and I wanted to share some thoughts and tips about it.
