@@ -11,7 +11,7 @@ I've been using [Apache Spark](http://spark.apache.org) for 1 year, and I wanted
 
 ## Context
 
-We decided to go for Spark at [Airboxlab](https://foobot.io) firstly to ingest and analyze stream of sensors data. We design, build and sell air quality monitoring products, that are used to monitor and trigger actions based on air quality measurements. 
+We decided to go for Spark at [Airboxlab](https://foobot.io) firstly to inest and analyze stream of sensors data. We design, build and sell air quality monitoring products, that are used to monitor and trigger actions based on air quality measurements. 
 
 We had several options on the table (AWS Kinesis, Apache Storm, ...) but we decided to pick Spark for the following reasons:
 
@@ -61,11 +61,9 @@ But there are also advantages using an hosted solution: you don't need to know a
 It can also be interesting if you want to temporarily create a cluster: Spark version upgrade testing, scheduled jobs, external users access to your data and jobs, ...
 
 Last but not least: you don't need a cluster to start testing Spark! You will see it when you start reading [Spark programming guide](http://spark.apache.org/docs/latest/programming-guide.html), Spark can run on your own machine, just pick a reduced dataset and don't try to load terabytes of data.
-That's one of the main strengths of Spark here, you can develop and test your job entirely locally.
+That's one of the main strengths of Spark, you can develop and test your whole job locally.
 
-### Deploying Spark 
-
-### Spark EC2
+### Deploying Spark on AWS EC2
 
 Say you decide to give a try to Spark with your own standalone cluster, on AWS. Spark comes with a set of scripts that let you deploy a cluster from a command line. Documentation is available [here](http://spark.apache.org/docs/latest/ec2-scripts.html). You can deploy inside or outside of a VPC, define your spot instance price, or choose your instance types for both master and workers.
 
@@ -73,17 +71,36 @@ Speaking of master and workers, there is a first budget optimization you can do 
 
 Spark EC2 will also do several other things:
 
-- create 2 Hadoop clusters, one said ephemeral because it's started on SSD instance storage, another said persistent (not started by default). You can use it to store and fetch data on HDFS
+- create 2 Hadoop clusters, one said ephemeral because it's started on SSD instance storage, another said persistent (not started by default). It allow you to store and fetch data on HDFS
 - create a Tachyon cluster for caching in memory
 - add monitoring agents with Ganglia
 
+When your cluster is built, there are 2 web UIs available where you can monitor Spark and your instances:
+
+- http://<spark_master>:8080/ is the Spark Web interface. There you can check health of master, workers, executors and jobs.
+- http://<spark_master>:5080/ganglia/ is the Ganglia master UI (monitoring of hardware, processes, memory, ...).
+
 ### Cluster management
 
-- adding nodes
-- archiving and clean up: applications and logs
-- Monitoring
-    - Ganglia
-    - Drivers
+Your cluster is up and running, you may now wonder what you will have to do to keep it healthy. There are some things you need to automate to ensure nothing breaks without you being alerted, and also to simplify provisioning (adding and retiring nodes).  
+
+#### Adding nodes
+#### Archiving and clean up
+
+#### Monitoring
+
+Monitoring is essential and can't be skipped. In our case, with streaming jobs that must run 24/7 in multiple clusters of different data-centers, monitoring and alerting is a must. 
+ 
+Your first weapons are Spark and Ganglia UIs, which are very good at collecting monitoring information about instances. Spark UI will help you find failed jobs and stages, application exceptions (log files are accessible in *Executors* tab), receiver exceptions (*Streaming* tab).  
+
+You also need to be alerted when something goes wrong; that's something we do with logstash (1 by cluster node) by analyzing jobs and workers log files for specific exceptions.
+
+Spark master also comes with a [REST API]() that you can query periodically to check health of each job.    
+
+In the particular case of a streaming application, you can also monitor:
+
+- batch processing time: if it's frequently above your configured batch interval, your job is too slow at processing received and records and lags behind. You need to either increase batch interval, add cores/mem to your job, optimize it.
+- input stream pending records: if you use a broker like Kafka or RabbitMQ, check that your job is able to process incoming events. Spark has flow control mechanisms to move pressure back to the sender, still you may want your data to be processed in a timely manner.
 
 ## Spark application deployment
 
