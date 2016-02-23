@@ -6,9 +6,66 @@
 </description>
     <link>https://antoine-galataud.github.com//</link>
     <atom:link href="https://antoine-galataud.github.com//feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Wed, 13 Jan 2016 08:13:59 +0100</pubDate>
-    <lastBuildDate>Wed, 13 Jan 2016 08:13:59 +0100</lastBuildDate>
+    <pubDate>Thu, 18 Feb 2016 09:47:27 +0100</pubDate>
+    <lastBuildDate>Thu, 18 Feb 2016 09:47:27 +0100</lastBuildDate>
     <generator>Jekyll v3.0.1</generator>
+    
+      <item>
+        <title>DynamoDB, the bad</title>
+        <description>&lt;p&gt;At the time I&amp;#39;m writing this post, I&amp;#39;ve been using Amazon DynamoDB for more than 1 year, and I&amp;#39;d like to share some thougths and experience about it.&lt;/p&gt;
+
+&lt;p&gt;On the good side, AWS isn&amp;#39;t lying: DynamoDB is very, very available. In one year, my team has suffered only 1 service unavailability across 3 AWS regions. &lt;/p&gt;
+
+&lt;p&gt;It&amp;#39;s also extremely easy to configure via their UI or their SDKs, and using it in projects. For instance, the Java SDK introduces a domain specific language that is intuitive to understand. The python SDK is also very good.&lt;/p&gt;
+
+&lt;p&gt;However, there are a lot of bad points or missing features that make DynamoDB a goot fit only for starters, not for big projects and/or with high volumes.&lt;/p&gt;
+
+&lt;h3 id=&quot;verbose-sdk&quot;&gt;Verbose SDK&lt;/h3&gt;
+
+&lt;p&gt;Even if the SDK looks good at the beginning and is well documented, you quickly end up with the feeling something is wrong in your code when you have more than 20 lines of code just to execute simple query on a hash key and extract the result.&lt;/p&gt;
+
+&lt;p&gt;AWS recently introduced a new way to build queries with an expression language that has also his own quircks, for instance the important number of common words that are reserved and for which you need a special treatment.&lt;/p&gt;
+
+&lt;h3 id=&quot;no-way-to-organize-tables&quot;&gt;No way to organize tables&lt;/h3&gt;
+
+&lt;p&gt;There is no way to group tables in environments. For instance, if you have multiple projects, and for each a development, a staging and a production, you can&amp;#39;t organize your tables to reflect these structures. You end up with all your tables in the same view, and you have to use IAM to define what access rules and permissions for each of them.&lt;/p&gt;
+
+&lt;h3 id=&quot;smaller-ecosystem&quot;&gt;Smaller ecosystem&lt;/h3&gt;
+
+&lt;p&gt;Other NoSQL systems, like Apache Cassandra or Ryak, have much more support from the community. That&amp;#39;s the drawback of having a proprietary system, the vendor or you have to build all the tools around.
+For instance, there is no driver for Apache Spark.&lt;/p&gt;
+
+&lt;h3 id=&quot;no-automatic-throughput-scaling&quot;&gt;No automatic throughput scaling&lt;/h3&gt;
+
+&lt;p&gt;You have to define read and write throughput for each table. AWS allows crossing the limit for short burst sessions, after that requests get throttled, and if too many piles up they get rejected. That&amp;#39;s ok if you have predictable throughput, not at all if you have frequent load spikes during the day. 
+Scripts exist to check consumption and update throughput accordingly, and there are also methods in the SDK to modify it before operations known to be resource-consuming, but it often becomes tricky to get predictable results.&lt;/p&gt;
+
+&lt;h3 id=&quot;limits-in-throughput-config&quot;&gt;Limits in throughput config&lt;/h3&gt;
+
+&lt;p&gt;You can decrease throughput for a particular table only 4 times a day, and there is no visible way to ask AWS support for a limit increase, although some users report they have been allowed much more.&lt;/p&gt;
+
+&lt;h3 id=&quot;no-backup-service&quot;&gt;No backup service&lt;/h3&gt;
+
+&lt;p&gt;One of the main pain in the ass: no backup service, they only propose something around Data Pipeline and Elastic Map Reduce. You can use DynamoDB Stream for instant asynchronous replication of your operations, but that&amp;#39;s yet another table with same throughput to allocate. &lt;/p&gt;
+
+&lt;p&gt;Various scripts exist, but they are ok only for small tables (less than 100GB). Above that, they are inefficient and take too long to execute.&lt;/p&gt;
+
+&lt;p&gt;I wish there was something like in RDS, where scheduled backup is a service.&lt;/p&gt;
+
+&lt;h3 id=&quot;poor-cloudwatch-monitoring&quot;&gt;Poor cloudwatch monitoring&lt;/h3&gt;
+
+&lt;p&gt;There are some cloudwatch metrics available for free, but with a minimum of 1 minute range for statistics, it&amp;#39;s not easy to see what&amp;#39;s going on!&lt;/p&gt;
+</description>
+        <pubDate>Wed, 17 Feb 2016 18:00:00 +0100</pubDate>
+        <link>https://antoine-galataud.github.com//nosql/dynamodb/2016/02/17/use-of-dynamodb.html</link>
+        <guid isPermaLink="true">https://antoine-galataud.github.com//nosql/dynamodb/2016/02/17/use-of-dynamodb.html</guid>
+        
+        
+        <category>nosql</category>
+        
+        <category>dynamodb</category>
+        
+      </item>
     
       <item>
         <title>A user retention analysis example using Spark</title>
@@ -18,7 +75,7 @@ The 2 first parts can be done by analyzing company data set, the later should be
 
 &lt;p&gt;The &lt;em&gt;Graal&lt;/em&gt; in churn analysis isn&amp;#39;t analysis itself but prediction, that often involves machine learning. This isn&amp;#39;t covered in this article though.&lt;/p&gt;
 
-&lt;p&gt;The matter at hand here is to have concrete statistics about user retention. There are various metrics and aggregations to compute, but here I&amp;#39;ll only give one that is based on Apple iOS user retention dashboard you can find in Apple App Analytics. I find the month breakdown retention widget very interesting (and business users generally like it too).&lt;/p&gt;
+&lt;p&gt;The matter at hand here is to have concrete statistics about user retention. There are various metrics and aggregations to compute, but here I&amp;#39;ll only give one that is based on cohort view you can find in Google Analytics. I find the month breakdown retention widget very interesting (and business users generally like it too).&lt;/p&gt;
 
 &lt;p&gt;The following Scala code is doing a similar job, although the output is a bit different.
 I assume here you have already done a preliminary data collection work by extracting user activity and saved it somewhere with the following data available: user account registration time, last time user has used the service, and user name.&lt;/p&gt;
@@ -156,7 +213,7 @@ A guide is available in Databricks configuration (Workspace &amp;gt; Databricks 
 
 &lt;p&gt;I wrote a custom one to allow Spark instances access other instances. &lt;/p&gt;
 
-&lt;h4 id=&quot;requirements&quot;&gt;Requirements:&lt;/h4&gt;
+&lt;h4 id=&quot;requirements:&quot;&gt;Requirements:&lt;/h4&gt;
 
 &lt;ul&gt;
 &lt;li&gt;define a new empty security group and assign it to the instances you want to make available from Spark&lt;/li&gt;
@@ -170,7 +227,7 @@ A guide is available in Databricks configuration (Workspace &amp;gt; Databricks 
 &lt;/ul&gt;&lt;/li&gt;
 &lt;/ul&gt;
 
-&lt;h4 id=&quot;what-the-script-does-step-by-step&quot;&gt;What the script does, step by step:&lt;/h4&gt;
+&lt;h4 id=&quot;what-the-script-does,-step-by-step:&quot;&gt;What the script does, step by step:&lt;/h4&gt;
 
 &lt;ul&gt;
 &lt;li&gt;fetches the list of IP addresses of Spark cluster, creates a CIDR block for each&lt;/li&gt;
@@ -854,134 +911,6 @@ Last step: make this permanent. Just call &lt;/p&gt;
         <category>hardware</category>
         
         <category>X11</category>
-        
-      </item>
-    
-      <item>
-        <title>Writing a Domain Specific Language in Groovy</title>
-        <description>&lt;h2 id=&quot;context&quot;&gt;Context&lt;/h2&gt;
-
-&lt;p&gt;Back to Groovy with a sample &lt;em&gt;Domain Specific Language&lt;/em&gt; (DSL) to demonstrate how Groovy is a good fit for building these kinds of mini-langagues, specifically designed to solve a particular problem.&lt;/p&gt;
-
-&lt;p&gt;DSLs are particularly good to solve business requirements in a scope: they are a vector of communication and can be seen as a concrete artefact teams are building together to materialize a specification. For example, when a business analyst and a developper have to work on a problem, having each one writing his own functional/technical spec raises problems we all know: de-sync, never up-to-date... Having a language that gather both functional and technical aspects is a goal of DSLs.&lt;/p&gt;
-
-&lt;p&gt;It can also be a choice to open application configuration or behaviour to users (think about software configuration from vendors): instead of taking the traditional properties files/DB properties/... configuration option, why not let a bigger and more flexible entry point open? Writing mini languages for such purpose can give application implementors a self-documenting, easy to understand and powerful way to configure and manage an application.&lt;/p&gt;
-
-&lt;p&gt;On a more general perspective, exposing a DSL instead of a classic API can help developers understand interfaces and drive them with best usage and practices.&lt;/p&gt;
-
-&lt;h2 id=&quot;sample&quot;&gt;Sample&lt;/h2&gt;
-
-&lt;p&gt;Let&amp;#39;s take a basic use case: a car insurance policy vendor needs to rate customers to determine level of risk, and thus the price of the policy.&lt;/p&gt;
-
-&lt;p&gt;What we want to achieve: define risk assessment questions that take a risk score as parameter, in a natural language style so one can easily write a set of rules.
-A basic script using the resulting DSL may be:&lt;/p&gt;
-&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-groovy&quot; data-lang=&quot;groovy&quot;&gt;&lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;r&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;new&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;RiskResult&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt;
-
-&lt;span class=&quot;n&quot;&gt;RiskDSL&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;assess&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;customer&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; 
-
-   &lt;span class=&quot;n&quot;&gt;useScale&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;..&lt;/span&gt;&lt;span class=&quot;mi&quot;&gt;100&lt;/span&gt;
-
-   &lt;span class=&quot;n&quot;&gt;car&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;usesPetrolOrDiesel&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;plus&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;10&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;isGreen&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;minus&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;5&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;isMoreThan10years&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;minus&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;10&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;isSuperCar&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;plus&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;50&lt;/span&gt;  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-   &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-   &lt;span class=&quot;n&quot;&gt;driver&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;neverHadClaims&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;minus&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;25&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;      
-   &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-   &lt;span class=&quot;n&quot;&gt;insurance&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;ensureDamagesToTheVehicle&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;plus&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;20&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-   &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-   &lt;span class=&quot;n&quot;&gt;compute&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt;
-&lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;How to achieve this? First, we define our bean. Customer will be passed as argument to the script (&lt;code&gt;customer&lt;/code&gt; variable). Here is an over-simplified version&lt;/p&gt;
-&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-groovy&quot; data-lang=&quot;groovy&quot;&gt;&lt;span class=&quot;kd&quot;&gt;class&lt;/span&gt; &lt;span class=&quot;nc&quot;&gt;Customer&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-
-  &lt;span class=&quot;n&quot;&gt;String&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;name&lt;/span&gt;
-  &lt;span class=&quot;kt&quot;&gt;boolean&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;usesPetrolCar&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;usesDieselCar&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;usesGreenCar&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;usesOldCar&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;usesSuperCar&lt;/span&gt;
-
-  &lt;span class=&quot;o&quot;&gt;[...]&lt;/span&gt;
-&lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;Now the main piece, the DSL itself&lt;/p&gt;
-&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-groovy&quot; data-lang=&quot;groovy&quot;&gt;&lt;span class=&quot;kd&quot;&gt;class&lt;/span&gt; &lt;span class=&quot;nc&quot;&gt;RiskDSL&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-
-  &lt;span class=&quot;n&quot;&gt;Customer&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;customer&lt;/span&gt;
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;scale&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;[]&lt;/span&gt;
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;score&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;mi&quot;&gt;0&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;kd&quot;&gt;static&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;assess&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;customer&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;closure&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-    &lt;span class=&quot;n&quot;&gt;RiskDSL&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;rdsl&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;new&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;RiskDSL&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt;
-    &lt;span class=&quot;n&quot;&gt;rdsl&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;customer&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;cpty&lt;/span&gt;
-    &lt;span class=&quot;n&quot;&gt;closure&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;delegate&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;rdsl&lt;/span&gt;
-    &lt;span class=&quot;n&quot;&gt;closure&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt;
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;useScale&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;scale&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-    &lt;span class=&quot;k&quot;&gt;this&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;scale&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;scale&lt;/span&gt;
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;plus&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;toAdd&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-    &lt;span class=&quot;n&quot;&gt;result&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;+&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;toAdd&lt;/span&gt;
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;minus&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;toSub&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-    &lt;span class=&quot;n&quot;&gt;result&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;toSub&lt;/span&gt;
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;car&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;clo&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; 
-    &lt;span class=&quot;n&quot;&gt;clo&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt;
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;usesPetrolOrDiesel&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;clo&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-    &lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;customer&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;usesPetrol&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;||&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;customer&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;usesDiesel&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;clo&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt; 
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;isGreen&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;clo&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt; 
-    &lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;customer&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;usesGreenCar&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;clo&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt;
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;isMoreThan10years&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;clo&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-    &lt;span class=&quot;k&quot;&gt;if&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;customer&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;usesOldCar&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt;
-      &lt;span class=&quot;n&quot;&gt;clo&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt;
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-
-  &lt;span class=&quot;c1&quot;&gt;//[...]&lt;/span&gt;
-  &lt;span class=&quot;c1&quot;&gt;//All evaluations skipped, follow examples above&lt;/span&gt;
-
-  &lt;span class=&quot;kt&quot;&gt;def&lt;/span&gt; &lt;span class=&quot;nf&quot;&gt;compute&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;res&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;{&lt;/span&gt;
-    &lt;span class=&quot;n&quot;&gt;score&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;score&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;&amp;gt;&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;scale&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;last&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;?&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;scale&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;last&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;score&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;&amp;lt;&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;scale&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;first&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;?&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;scale&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;na&quot;&gt;first&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;()&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;score&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;)&lt;/span&gt;
-  &lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;  
-&lt;span class=&quot;o&quot;&gt;}&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;The first static method creates a local RiskDSL object, to which we delegate evaluation of the closure; this trick simplifies DSL usage, because we only need one method call in which we define parameters and the evaluation closure.
-Then it&amp;#39;s all about closure calls. The nice hierchical assessment (&lt;code&gt;car { ... { }}&lt;/code&gt;) is obtained thanks to groovy closure powerfulness.
-The last method could be avoided, here we use it only to make result match scale.&lt;/p&gt;
-
-&lt;h2 id=&quot;conclusion&quot;&gt;Conclusion&lt;/h2&gt;
-
-&lt;p&gt;It takes only few minutes to design a basic DSL. Now you can focus on business needs.&lt;/p&gt;
-
-&lt;h2 id=&quot;references&quot;&gt;References&lt;/h2&gt;
-
-&lt;p&gt;An &lt;a href=&quot;http://fr.slideshare.net/glaforge/going-to-mars-with-groovy-domainspecific-languages&quot;&gt;amazing presentation&lt;/a&gt; of DSL-writing in Groovy by Guillaume Laforge&lt;/p&gt;
-</description>
-        <pubDate>Fri, 02 Jan 2015 20:00:00 +0100</pubDate>
-        <link>https://antoine-galataud.github.com//groovy/dsl/2015/01/02/groovy-dsl.html</link>
-        <guid isPermaLink="true">https://antoine-galataud.github.com//groovy/dsl/2015/01/02/groovy-dsl.html</guid>
-        
-        
-        <category>groovy</category>
-        
-        <category>dsl</category>
         
       </item>
     

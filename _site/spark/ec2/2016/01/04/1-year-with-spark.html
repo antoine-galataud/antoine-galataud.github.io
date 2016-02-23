@@ -64,9 +64,13 @@
   <article class="post-content">
     <p>I&#39;ve been using <a href="http://spark.apache.org">Apache Spark</a> for 1 year, and I wanted to share some thoughts and tips about it.</p>
 
+<p>Spark is beautiful. It has a strong and simple API, a vibrant community, a wide ecosystem and lot of satellite projects. However, it doesn&#39;t come for free: you need to understand its API, internal structures, and deployment methodologies. Setting up a cluster, maintaining, designing applications and jobs, ... All of this can be overwhelming and looks like a daunting task!</p>
+
+<p>The goal of this article is to provide overview, instructions and tips on how to build, deploy and maintain a distributed data analytics application based on Spark, with a particular focus on Spark Streaming.  </p>
+
 <h2 id="context">Context</h2>
 
-<p>We decided to go for Spark at <a href="https://foobot.io">Airboxlab</a> firstly to inest and analyze stream of sensors data. We design, build and sell air quality monitoring products, that are used to monitor and trigger actions based on air quality measurements. </p>
+<p>We decided to go for Spark at <a href="https://foobot.io">Airboxlab</a> firstly to ingest and analyze streams of sensors data. We design, build and sell air quality monitoring products, that are used to monitor and trigger actions based on air quality measurements. </p>
 
 <p>We had several options on the table (AWS Kinesis, Apache Storm, ...) but we decided to pick Spark for the following reasons:</p>
 
@@ -78,11 +82,11 @@
 
 <p>As of now, some other options may be available to you, like AWS Kinesis Firehose.</p>
 
-<p>We started with Spark 1.2.0 in test, and went in production with 1.3.0 one month later.</p>
+<p>We started with Spark 1.2.0 in test, and went in production with 1.3.0 few months later.</p>
 
 <p>Our first Spark job was a streaming job, one to clean and store sensor data sent by devices. It made us discover Spark architecture, application deployment process, and fault tolerance semantics.</p>
 
-<h2 id="spark-cluster-deployment">Spark cluster deployment</h2>
+<h2 id="spark-cluster-topology">Spark cluster topology</h2>
 
 <p>I won&#39;t go into details here as it has been extensively described in main <a href="?">Spark documentation</a></p>
 
@@ -109,8 +113,6 @@
 
 <p>Here comes the first question you may be asking yourself: will I invest in my own Spark clusters (probably several if you have test environments), or can I use an hosted and managed cluster?</p>
 
-<p>At Airboxlab, we have our own clusters in different regions that are used to run streaming applications, but we also use Databricks when we perform one-shot batch analysis or need to schedule a job.</p>
-
 <h3 id="own-cluster-vs-managed-cluster">Own cluster VS Managed cluster</h3>
 
 <p>Having your own cluster will let choose your configuration, that may not be easy with a provider. For instance, Databricks doesn&#39;t let you choose your AWS instance type (it&#39;s a r3.2xlarge and that&#39;s it!).</p>
@@ -133,16 +135,16 @@ That&#39;s one of the main strengths of Spark, you can develop and test your who
 <p>Spark EC2 will also do several other things:</p>
 
 <ul>
-<li>create 2 Hadoop clusters, one said ephemeral because it&#39;s started on SSD instance storage, another said persistent (not started by default). It allow you to store and fetch data on HDFS</li>
-<li>create a Tachyon cluster for caching in memory</li>
-<li>add monitoring agents with Ganglia</li>
+<li>create 2 <strong>Hadoop</strong> clusters, one said ephemeral because it&#39;s started on SSD instance storage, another said persistent (not started by default). It allows you to store and fetch data on HDFS, and it&#39;s also used by Spark internals and application checkpointing.</li>
+<li>create a <strong>Tachyon</strong> cluster for in memory caching</li>
+<li>add monitoring agents with <strong>Ganglia</strong></li>
 </ul>
 
 <p>When your cluster is built, there are 2 web UIs available where you can monitor Spark and your instances:</p>
 
 <ul>
-<li>http://<spark_master>:8080/ is the Spark Web interface. There you can check health of master, workers, executors and jobs.</li>
-<li>http://<spark_master>:5080/ganglia/ is the Ganglia master UI (monitoring of hardware, processes, memory, ...).</li>
+<li><code>http://&lt;spark_master&gt;:8080/</code> is the Spark Web interface. There you can check health of master, workers, executors and jobs.</li>
+<li><code>http://&lt;spark_master&gt;:5080/ganglia/</code> is the Ganglia master UI (monitoring of hardware, processes, memory, ...).</li>
 </ul>
 
 <h3 id="cluster-management">Cluster management</h3>
@@ -151,23 +153,56 @@ That&#39;s one of the main strengths of Spark, you can develop and test your who
 
 <h4 id="adding-nodes">Adding nodes</h4>
 
-<h4 id="archiving-and-clean-up">Archiving and clean up</h4>
+<p>Spark EC2 scripts doesn&#39;t help on this (hey, they already did a lot!). The way we do it at Airboxlab is based on AWS AMIs: we build an AMI from one of the worker nodes freshly created and configured. </p>
+
+<p>The first thing is to let your master node know about this new node: you have to edit spark configuration (<em>slaves</em> files under spark and spark-ec2) and hadoop configuration (<em>slaves</em> under ephemeral-hdfs) to add the host name of your newly created instance. Don&#39;t forget to <em>r-sync</em> all these files (<em>spark-ec2/copy-dir</em> command).</p>
+
+<p>When you launch a new instance from this AMI, there are processed that must started so your node is operational:</p>
+
+<ul>
+<li>start Hadoop data node: <code>sudo /root/ephemeral-hdfs/bin/start-dfs.sh</code></li>
+<li>start Ganglia agent: <code>sudo /usr/sbin/gmond</code></li>
+<li>start Spark worker: <code>nohup sudo /root/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://<MASTER_HOSTNAME>:7077 &amp;</code></li>
+</ul>
+
+<p>Note: if you use Tachyon, above steps apply too.</p>
+
+<h4 id="scheduling-clean-up">Scheduling clean up</h4>
+
+<p>Jobs are started on worker nodes and will produce logs in <code>$SPARK_HOME/work/</code>. Each application jar version will also be stored on each worker running it. If you run a lot of them, disk space will decrease.
+Below are cleanup tasks that can be scheduled with <code>cron</code> on each worker node and that removes logs and jars after 30 days. <strong>Warning</strong>: this assumes you redeploy at least every 30 days!</p>
+<div class="highlight"><pre><code class="language-bash" data-lang="bash">find /root/spark/work/ -type f -name <span class="s2">"std*"</span> -mtime +30 -delete
+find /root/spark/work/ -type f -name <span class="s2">"*.jar"</span> -mtime +30 -delete
+</code></pre></div>
+<p>Also, Spark AWS deployment comes with a Hadoop cluster that also needs maintenance. Hadoop logs cleanup task can be scheduled the same way:</p>
+<div class="highlight"><pre><code class="language-bash" data-lang="bash">find /mnt/ephemeral-hdfs/logs -name <span class="s2">"hadoop*.log.201*"</span> -type f -mtime +10 -delete
+</code></pre></div>
+<h4 id="system-failures-handling">System failures handling</h4>
+
+<p>You may have started with 1 or 2 worker nodes, but you may end up with dozens of them. Eventually, one or more servers will fail. They will. You have to anticipate it: a streaming job may not stop too long!
+Few tips to anticipate a failure, in case you chose standalone deployment mode (different approaches apply for Mesos or YARN):</p>
+
+<ul>
+<li>On AWS, <strong>create AMIs</strong> from both master and worker node types. We already talked about the latter, but it can help to have an image for the former. This way you can start a new master instance and restart your workers one by one to point to the master </li>
+<li>Spark deployment guide already covers this: have a <strong>standby master</strong></li>
+<li>You could also study the creation of a <strong>standby cluster</strong>: one that is an exact replica of the running one, but that you let shut down (so you save the price of running instances, but not EBS volumes unfortunately). It can be created on a different AWS availability zone or region than the other one, in case the first may become unavailable for a moment. It can also be used for <em>blue/green</em> types of deployment.</li>
+</ul>
 
 <h4 id="monitoring">Monitoring</h4>
 
-<p>Monitoring is essential and can&#39;t be skipped. In our case, with streaming jobs that must run 24/7 in multiple clusters of different data-centers, monitoring and alerting is a must. </p>
+<p>Monitoring is essential and can&#39;t be skipped. In our case, with streaming jobs that must run 24/7 in multiple clusters of different data-centers, monitoring and alerting are vital. </p>
 
 <p>Your first weapons are Spark and Ganglia UIs, which are very good at collecting monitoring information about instances. Spark UI will help you find failed jobs and stages, application exceptions (log files are accessible in <em>Executors</em> tab), receiver exceptions (<em>Streaming</em> tab).  </p>
 
 <p>You also need to be alerted when something goes wrong; that&#39;s something we do with logstash (1 by cluster node) by analyzing jobs and workers log files for specific exceptions.</p>
 
-<p>Spark master also comes with a <a href="">REST API</a> that you can query periodically to check health of each job.    </p>
+<p>Spark master also comes with a <a href="http://spark.apache.org/docs/latest/monitoring.html#rest-api">REST API</a> that you can query periodically to check health of each job.    </p>
 
 <p>In the particular case of a streaming application, you can also monitor:</p>
 
 <ul>
-<li>batch processing time: if it&#39;s frequently above your configured batch interval, your job is too slow at processing received and records and lags behind. You need to either increase batch interval, add cores/mem to your job, optimize it.</li>
-<li>input stream pending records: if you use a broker like Kafka or RabbitMQ, check that your job is able to process incoming events. Spark has flow control mechanisms to move pressure back to the sender, still you may want your data to be processed in a timely manner.</li>
+<li><strong>batch processing time</strong>: if it&#39;s frequently above your configured batch interval, your job is too slow at processing received and records and lags behind. Another hint for that is an increasing number of waiting batches. You need to either increase batch interval, add cores/mem to your job, optimize it.</li>
+<li><strong>input stream pending records</strong>: if you use a broker like Kafka or RabbitMQ, check that your job is able to process incoming events. Spark has flow control mechanisms to move pressure back to the sender, still you may want your data to be processed in a timely manner.</li>
 </ul>
 
 <h2 id="spark-application-deployment">Spark application deployment</h2>
@@ -180,15 +215,26 @@ That&#39;s one of the main strengths of Spark, you can develop and test your who
 <li>cores are expensive! share resources </li>
 <li>stateful operators aren&#39;t persistent stores</li>
 <li>Output operations: use pooling </li>
-<li>receiver fault tolerance: exactly once</li>
 <li>batch interval</li>
+<li>testing
+
+<ul>
+<li>can be fully tested locally</li>
+<li>split business logic and input/output code</li>
+</ul></li>
+<li>Querying streaming RDDs
+
+<ul>
+<li>keep a trace</li>
+<li>expose as rest API</li>
+</ul></li>
 </ul>
 
 <h3 id="life-cycle">Life cycle</h3>
 
 <ul>
 <li>submission</li>
-<li>Checkpointing</li>
+<li>checkpointing</li>
 <li>Graceful shutdown </li>
 </ul>
 
@@ -196,10 +242,8 @@ That&#39;s one of the main strengths of Spark, you can develop and test your who
 
 <ul>
 <li>block interval</li>
-<li>checkpointing method</li>
+<li>checkpointing method: not on S3</li>
 </ul>
-
-<h2 id="spark-cluster-management">Spark cluster management</h2>
 
   </article>
   
@@ -301,5 +345,16 @@ That&#39;s one of the main strengths of Spark, you can develop and test your who
     
 
   </body>
+
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-72360716-1', 'auto');
+  ga('send', 'pageview');
+
+</script>
 
 </html>
