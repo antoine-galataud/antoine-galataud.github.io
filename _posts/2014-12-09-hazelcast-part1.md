@@ -41,7 +41,7 @@ Then, there will be 2 ways to access cache: directly from the exposed maps, or t
 Here is a basic sample of integrating Hazelcast with Spring and chosing cache provider from configuration.<br>
 First we setup a basic hazelcast instance, thanks to Hazelcast's spring support:
 
-```xml
+~~~xml
 <hz:hazelcast id="hazelcastInstance">
   <hz:config>
     <hz:instance-name>INSTANCE</hz:instance-name>
@@ -53,11 +53,11 @@ First we setup a basic hazelcast instance, thanks to Hazelcast's spring support:
     </hz:network>
   </hz:config>
 </hz:hazelcast>
-```
+~~~
 
 In the same application context file, we can define cache management beans that will be used for Spring-related caching features:
 
-```xml
+~~~xml
 <bean id="noOpCacheManager" class="org.springframework.cache.support.NoOpCacheManager"/>
 <bean id="cacheManagerWrapper" class="com.sample.CacheManagerWrapper">
   <property name="dcManager" ref="dcManager"/>
@@ -70,13 +70,13 @@ In the same application context file, we can define cache management beans that 
 </bean>
 <bean id="cacheManager" factory-bean="cacheFactory" factory-method="getCacheManager"/>
 <cache:annotation-driven cache-manager="cacheManager"/>
-```
+~~~
 
 This section requires some explanations. The first bean is provided by spring for the unique purpose of deactivating caching. It is one of the 3 cache implementation options we propose.<br>
 The second bean is responsible for wrapping what real implementation (hazelcast or local) will be used.<br>
 Here is a sample:
 
-```java
+~~~java
 package com.sample;
 
 import java.util.Collection;
@@ -138,26 +138,26 @@ public class CacheManagerWrapper implements CacheManager, InitializingBean {
 		this.clusteringEnabled = enabled;
 	}
 }
-```
+~~~
 
 This code basically maintains a map of caches (refreshed when a node is started and there are already nodes alive), and returns the correct cache implementation depending on configuration (clustering enabled or not).<br>
 Notice the calls to <code>dcManager</code>: it will be responsible for serving all maps, distributed or not, and is accessed directly or via spring caches; it's a central point that guarantees consistency and that map instances are the same whether you access them directly or not. The bean is defined later in the post.<br>
 The second bean, <code>CacheManagerFactoryBean</code> just returns a NoOp or a real cache implementation, depending on <code>caching.enabled</code> configuration. Factory method can be something like:
 
-```java
+~~~java
 public CacheManager getCacheManager() {
 	if (StringUtils.isEmpty(cachingEnabled) || !Boolean.valueOf(cachingEnabled))
 		return noOpCacheManager;
 	else
 		return cacheManagerWrapper;
 }
-```
+~~~
 
 Finally we enable caching with the <code class="xml">&lt;cache:annotation-driven/&gt;</code> instruction and tell Spring where to find the correct implementation. <br>
 
 Now, let's see a sample of <code>DistributedComputingProvider</code>. We already used <code>getAllMaps()</code> and <code>getMap(name)</code> in <code>CacheManagerWrapper</code>, so you know this bean will be responsible for serving distributed/local objects both through direct calls and through Spring cache abstraction. Here is a sample interface:
 
-```java
+~~~java
 package com.sample;
 
 import java.util.concurrent.ConcurrentMap;
@@ -168,11 +168,11 @@ public interface DistributedComputingProvider {
 		
   public<K,V> ConcurrentMap<String,ConcurrentMap<K,V>> getAllMaps();
 }
-```
+~~~
 
 and a sample implementation (using Spring annotations this time):
 
-```java
+~~~java
 @Component("dcManager")
 public class DistributedComputingProviderImpl implements DistributedComputingProvider {
 
@@ -229,7 +229,7 @@ public class DistributedComputingProviderImpl implements DistributedComputingPro
 		V createNew();
 	}
 }
-```
+~~~
 
 This bean returns the correct map implementation depending on caching configuration (distributed or not). Thanks to Hazelcast, we're able to hide implementation behind Java standard API.
 

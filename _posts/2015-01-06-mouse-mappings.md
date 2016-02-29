@@ -21,9 +21,9 @@ Note: it doesn't help for pasting selected text (different buffer in X11, can be
 
 Here are the dependencies to install
 
-```bash
+~~~bash
 sudo apt-get install compizconfig-settings-manager xbindkeys xdotool xautomation
-```
+~~~
 
 First of all, we need to remove binding between "side up" and launcher, because it creates conflict with xbindkeys: it will complain that another program is listening to mouse clicks and will not be able to bind "side up" nor "side down" buttons.
 
@@ -44,14 +44,14 @@ Here are my current mappings:
 
 First, create a default configuration file for xbindkeys using:
 
-```bash
+~~~bash
 xbindkeys -d > ~/.xindkeysrc
-```
+~~~
 
 To find what keys or combination of keys are associated with each button, you can use *xbindkeys -k*, which gives this information. Repeat for each button to map.
 Here is a sample output for side down button:
 
-```bash
+~~~bash
 xbindkeys -k
 Press combination of keys or/and click under the window.
 You can use one of the two lines after "NoCommand"
@@ -59,13 +59,13 @@ in $HOME/.xbindkeysrc to bind a key.
 "(Scheme function)"
     m:0x50 + c:134
     Mod2+Mod4 + d
-```
+~~~
 
 Now we can associate a command to each key. 
 
 Edit *~/.xindkeysrc*, and add your mappings. Here are mines:
 
-```bash
+~~~bash
 #wheel left
 "/home/antoine/keycp.sh copy"
         b:8
@@ -75,11 +75,11 @@ Edit *~/.xindkeysrc*, and add your mappings. Here are mines:
 #side down
 "gnome-terminal"
         Mod2+Mod4 + d
-```
+~~~
 
 And now the script that will trigger the actions (keycp.sh):
 
-```bash
+~~~bash
 #!/bin/bash
 
 wid=$(xdotool getactivewindow)
@@ -102,20 +102,20 @@ else
     xte 'keydown Control_L' 'key v' 'keyup Control_L'
   fi
 fi
-```
+~~~
 
 You can test your configuration with 
 
-```bash
+~~~bash
 xbindkeys -n -v
-```
+~~~
 
 Remember to use killall on this process each time you change your configuration. 
 Last step: make this permanent. Just call 
 
-```bash
+~~~bash
 xbindkeys_autostart
-```
+~~~
 
 
 
