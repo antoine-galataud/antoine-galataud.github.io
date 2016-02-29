@@ -13,7 +13,7 @@ I post here a very simple example: I need to fetch data from a table and post-pr
 Here, I have a table of cities, its schema is: (id, city_name, latitude, longitude, location_name).
 My requirement is to provide this list grouped by city, a city may have several locations.
 
-```scala
+~~~scala
 package foo
 
 import slick.driver.MySQLDriver.api._
@@ -31,11 +31,11 @@ object Queries {
         .mapValues { _.map { v => (v._1, v._3, v._4, v._5) } }
     }
 }
-```
+~~~
 
 This allCities uses Slick plain sql feature. It's only a definition of the query, that we can execute in an Akka actor in response to a user request:
 
-```scala
+~~~scala
 package foo
 
 class PersistentCities extends Actor with ActorLogging {
@@ -46,7 +46,7 @@ class PersistentCities extends Actor with ActorLogging {
     case "cities" => sender ! db.run(allCities)
   }
 }
-```
+~~~
 
 Here I use a jdbc connection pool accessed via JDNI, but there are ways to get a Connection/DataSource.
 
@@ -55,9 +55,9 @@ Also, db.run() does not return a result but a Future, giving me the possibility 
 
 Another nice feature I used is composition of queries. For instance, let's say you want to execute something after a first statement, you can do it like this:
 
-```scala
+~~~scala
 db.run(query1 andThen query2)
-```
+~~~
 
 
 

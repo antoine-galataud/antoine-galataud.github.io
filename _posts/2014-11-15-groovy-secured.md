@@ -29,7 +29,7 @@ To manage imports required at compilation and runtime, and also to allow/disallo
 It allows to define imports (regular, static, static star or star imports), define white and black lists of imports, and set features to enable/disable.
 Here is an example:
 
-```java
+~~~java
 package com.mypackage.scripting;
 
 @Component
@@ -75,19 +75,19 @@ public class ScriptManager {
      return cc;
   }
 }
-```
+~~~
 
 You have first noticed that I'm using Spring here to define a bean and to inject properties file values. Here is a sample:
 
-```properties
+~~~properties
 scripting.security.importsBlackList=groovy.sql, java.sql
 scripting.security.allowClosures=true
 scripting.security.allowMethodDefinition=true
-```
+~~~
 
 And a Spring configuration file (you can use java-based configuration)[^1]:
 
-```xml
+~~~xml
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -99,7 +99,7 @@ And a Spring configuration file (you can use java-based configuration)[^1]:
     <context:component-scan base-package="com.mypackage.scripting"/>
     <context:property-placeholder location="classpath:scripting.properties"/>
 </beans>
-```
+~~~
 
 With this sample, everything from <code>groovy.sql</code> and <code>java.sql</code> will be forbidden during compilation (throws <code>java.lang.SecurityException</code>)
 

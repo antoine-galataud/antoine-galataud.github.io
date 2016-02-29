@@ -13,7 +13,7 @@ For that purpose I digged deeper in Slick querying capabilites, as I needed more
 
 Using following Slick table definition; mapping to a SQL schema is quite straightforward.
 
-```scala
+~~~scala
 package foo.persistent
 
 import slick.driver.MySQLDriver.api._
@@ -28,13 +28,13 @@ class Attributes(tag: Tag) extends Table[Attribute](tag, "Attribute") {
   def currentValue = column[String]("CurrentValue")
   def * = (userId.?, name, currentValue.?) <> (Attribute.tupled, Attribute.unapply)
 }
-```
+~~~
 
 Here you get a mapping between the case class _Attribute_ and its persistent pair.
 
 #### **Reads with filters**
 
-```scala
+~~~scala
 package foo.persistent
 
 import slick.driver.MySQLDriver.api._
@@ -49,13 +49,13 @@ object AttributeQueries {
     db.run(tq.filter(simpleFilter(_, id, attrName)).result.headOption)
   }
 }
-```
+~~~
 
 This snipet illustrates a common usage: reading one row for a given filter. Note the implicit parameters declaration, that will help to use queries in both container and unit tests code.
 
 #### **Deleting and creating one row**
 
-```scala
+~~~scala
   private def equalsFilter(a: Attributes, toCheck: Attribute) = {
     a.userId === toCheck.userId && a.name === toCheck.name
   }
@@ -63,11 +63,11 @@ This snipet illustrates a common usage: reading one row for a given filter. Note
   def addAttribute(a: Attribute)(implicit db: Database, tq: TableQuery[Attributes]) = {
     db.run(tq.filter(equalsFilter(_, a)).delete andThen (tq += a).transactionally)
   }
-```
+~~~
 
 #### **Deleting and creating multiple rows**
 
-```scala
+~~~scala
 
   private def userScopeAttrsFilter(a: Attributes, id: Int) = {
     a.userId === id
@@ -80,13 +80,13 @@ This snipet illustrates a common usage: reading one row for a given filter. Note
   def setUserAttributes(id: Int, toInsert: List[Attribute])(implicit db: Database, tq: TableQuery[Attributes]) = {
     setAttributes(userScopeAttrsFilter(_, id), toInsert)
   }
-```
+~~~
 
 Attributes are first filtered, then deleted, and then list passed as argument is inserted. Transactionally.
 
 #### **Updating**
 
-```scala
+~~~scala
   def setUserAttributeCurrentValue(userId: Int, attrName: String, curVal: String)(implicit db: Database, tq: TableQuery[Attributes]) = {
     
     val q = for { a <- tq if a.userId === userId && a.name === attrName } 
@@ -94,21 +94,21 @@ Attributes are first filtered, then deleted, and then list passed as argument is
       
     db.run(q.update(curVal))
   }
-```
+~~~
 
 Note the use of for comprehension here, the yield part is here to retain the columns to update.
 You can print the resulting SQL update statement with:
 
-```scala
+~~~scala
   val dbioAction = q.update(curVal)
   println(dbioAction.updateStatement)
-```
+~~~
 
 #### **Unit testing**
 
 The testing phase
 
-```scala
+~~~scala
 package foo.persistent.test
 
 import org.junit.Test
@@ -145,13 +145,13 @@ class AttributeTest {
     assert(fetched.length == 1, "Fetched size should be 1")
   }
 }
-```
+~~~
 
 #### **In action**
 
 We could create an Akka Actor that will receive request messages and respond with slick future results, as following
 
-```scala
+~~~scala
 package foo.persistent
 
 import akka.actor.Actor
@@ -182,7 +182,7 @@ class PersistentAttribute extends Actor with ActorLogging {
     case AddAttribute(a) => sender ! addAttribute(a)
   }
 }
-```
+~~~
 
 ## More complex queries
 
@@ -190,19 +190,19 @@ class PersistentAttribute extends Actor with ActorLogging {
 
 It's an usual use case: you need something like
 
-```sql
+~~~sql
 SELECT * FROM MyTable WHERE Field IN ('A','B')
-```
+~~~
 
 Slick DSL provides operator to do that. Here is an example:
 
-```scala
+~~~scala
 val possibleNames = List("A","B")
 val query = for {
               r <- tq
               if r.name inSetBind possibleNames
             } yield r
-```
+~~~
 
 #### **Queries with custom SQL functions**
 
@@ -211,7 +211,7 @@ A solution is to use an equation that uses sinus, cosinus, arc cosinus and radia
 
 Here is a way to access those functions (here with underlying MySQL):
 
-```scala
+~~~scala
 import slick.driver.MySQLDriver.api._
 
 val sin     = SimpleFunction.unary[Double, Double]("sin")
@@ -225,4 +225,4 @@ def closest(lat: Double, lon: Double)(implicit db: Database, tq: TableQuery[Loca
   }
   db.run(query.take(1).result)
 }
-```
+~~~

@@ -14,7 +14,7 @@ Let's start with a simple monitoring agent that will periodically consume some R
 The agent it self is quite simple: discover endpoints to monitor (Spark driver may be hosted by one cluster slave or another), then schedule a call to relevant endpoints.
 For the first part (discovery), I've digged deeper in Scala concurrent API and tried Futures composition. So nice I wanted to write it down here.
 
-```scala
+~~~scala
 
 //Vanilla web client using spray-client
 class SimpleWebClient(implicit system: ActorSystem) {
@@ -44,19 +44,19 @@ def discoverEndPoints(instances: Seq[String], webClient: SimpleWebClient)(implic
   val longTimeout = Timeout(20 seconds)
   Await.result(Future.sequence(futures.toList), longTimeout.duration)
 }
-```
+~~~
 
 Then take all defined options, representing actual discovered end points
 
-```scala
+~~~scala
 discoverEndPoints(instances,client).flatMap { x => x }
-```
+~~~
 
 ## Flat map
 
 Sometimes asynchronous calls are not chained but nested. Something must be executed inside something already asynchronously executed, and you end up with nested Futures.
 
-```scala
+~~~scala
 import scala.concurrent.Future
 import scala.concurrent.ExecutionContext.Implicits.global
 
@@ -70,21 +70,21 @@ val nested = Future {
 }
 
 nested: scala.concurrent.Future[scala.concurrent.Future[Unit]] = scala.concurrent.impl.Promise$DefaultPromise@39120715
-```
+~~~
 
 Future comes with a flatMap operation that helps flatten things out
 
-```scala
+~~~scala
 val flatten = nested.flatMap { x => x }
 
 flatten: scala.concurrent.Future[Unit] = scala.concurrent.impl.Promise$DefaultPromise@955038a
-```
+~~~
 
 ## For comprehension
 
 A nicer and more readable way of flattening nested future executions can be achieved with a for comprehension.
 
-```scala
+~~~scala
 def doFirst(): Future[String] = {
   Future {
     println("doing !")
@@ -107,5 +107,5 @@ val flatten = for {
 } yield second
 
 flatten: scala.concurrent.Future[String] = scala.concurrent.impl.Promise$DefaultPromise@14de639c
-```
+~~~
 

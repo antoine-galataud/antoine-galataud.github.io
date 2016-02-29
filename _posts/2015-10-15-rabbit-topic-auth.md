@@ -10,9 +10,9 @@ In the context of my current job at [Airboxlab](http://airboxlab.com), we're mak
 
 One of the main external usage is connecting devices with the MQTT protocol. For that we use rabbitmq-mqtt plugin which can be simply enabled using:
 
-```bash
+~~~bash
 rabbitmq-plugins enable rabbitmq-mqtt
-```
+~~~
 
 MQTT 3.1 protocol supports authentication by giving username and password as CONNECT headers. But there is no out-of-the-box solution for proper authorization: is MQTT client authorized to subcribe or publish to a particular topic?
 
@@ -22,14 +22,14 @@ That's why I decided to write a custom RabbitMQ plugin. It is based on the chann
 
 Here is a snipet of interception plugin code:
 
-```erlang
+~~~erlang
 intercept(#'basic.publish'{routing_key = RoutingKeyBin} = Method, 
           Content, 
           _State = #state{user = User, vhost = VHost}) ->
     RoutingKey = rk(VHost, RoutingKeyBin),
     check_write_permitted(RoutingKey, User),
     {Method, Content};
-```
+~~~
 
 You can find the complete code and installation instructions [here](https://github.com/airboxlab/rabbitmq-topic-authorization).
 

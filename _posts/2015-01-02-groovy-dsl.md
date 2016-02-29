@@ -23,7 +23,7 @@ Let's take a basic use case: a car insurance policy vendor needs to rate custome
 What we want to achieve: define risk assessment questions that take a risk score as parameter, in a natural language style so one can easily write a set of rules.
 A basic script using the resulting DSL may be:
 
-```groovy
+~~~groovy
 def r = new RiskResult()
 
 RiskDSL.assess(customer) { 
@@ -48,11 +48,11 @@ RiskDSL.assess(customer) {
    compute()
 }
 
-```
+~~~
 
 How to achieve this? First, we define our bean. Customer will be passed as argument to the script (<code>customer</code> variable). Here is an over-simplified version
 
-```groovy
+~~~groovy
 class Customer {
 
   String name
@@ -60,11 +60,11 @@ class Customer {
   
   [...]
 }
-```
+~~~
 
 Now the main piece, the DSL itself
 
-```groovy
+~~~groovy
 class RiskDSL {
   
   Customer customer
@@ -116,7 +116,7 @@ class RiskDSL {
     score = score > scale.last() ? scale.last() : (score < scale.first() ? scale.first() : score)
   }  
 }
-```
+~~~
 
 The first static method creates a local RiskDSL object, to which we delegate evaluation of the closure; this trick simplifies DSL usage, because we only need one method call in which we define parameters and the evaluation closure.
 Then it's all about closure calls. The nice hierchical assessment (<code>car { ... { }}</code>) is obtained thanks to groovy closure powerfulness.
