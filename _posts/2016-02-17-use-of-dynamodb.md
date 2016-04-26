@@ -46,6 +46,10 @@ Various scripts exist, but they are ok only for small tables (less than 100GB). 
 
 I wish there was something like in RDS, where scheduled backup is a service.
 
+### No local network access for VPCs
+
+If you host applications in a virtual private cloud, there is no way to access DynamoDB without going through the internet (gateway or NAT instance). That causes concerns about availability (if you have NAT instances, and they go down, then so are your services), and of course performance.
+
 ### Poor cloudwatch monitoring
 
 There are some cloudwatch metrics available for free, but with a minimum of 1 minute range for statistics, it's not easy to see what's going on!
