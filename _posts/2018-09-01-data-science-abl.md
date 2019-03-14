@@ -1,7 +1,7 @@
 ---
 layout: post
 title:  "Data Science at Airboxlab"
-date:   2018-05-01 00:00:00
+date:   2018-10-01 00:00:00
 categories: data ml
 comments: true
 ---
