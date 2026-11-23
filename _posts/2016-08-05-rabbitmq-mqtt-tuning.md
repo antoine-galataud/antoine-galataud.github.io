@@ -4,6 +4,7 @@ title:  "Tuning RabbitMQ MQTT for large number of connections"
 date:   2016-08-05 09:00:00
 categories: messaging rabbitmq mqtt performance
 comments: true
+published: false
 ---
 
 Whith number of connected devices starting to rise, comes the time of asking yourself: will my MQTT message broker be able to handle so many connections? How much will it cost?

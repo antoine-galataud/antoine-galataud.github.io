@@ -1,0 +1,10 @@
+{
+  "all_30_explorer_samples": true,
+  "all_180_reveal_scenarios": true,
+  "hide_show_preserves_truth": true,
+  "mouse_drag": true,
+  "keyboard_slider": true,
+  "mobile_no_page_overflow": true,
+  "no_javascript_errors": true,
+  "no_network_requests": true
+}

@@ -4,6 +4,7 @@ title:  "Tips for fast XML processing"
 date:   2014-11-04 16:30:00
 categories: xml performance webapp
 comments: true
+published: false
 ---
 
 ## Context

@@ -1,0 +1,408 @@
+{
+  "stages": {
+    "select": {
+      "baseline_csv_sha256": "2a9d1b418538b565158ac8d5460bf5441752b93e2b7c47f4fd5f2fe8ad7e83c4",
+      "baseline_columns": {
+        "datetime": "Date/Time",
+        "zone_temp": "MAIN ZONE:Zone Mean Air Temperature [C](TimeStep)",
+        "outdoor_temp": "Environment:Site Outdoor Air Drybulb Temperature [C](TimeStep)",
+        "heating_setpoint": "HEATING SETPOINT:Schedule Value [](TimeStep)",
+        "hvac_avail": "HVAC AVAILABILITY SCHEDULE:Schedule Value [](TimeStep)",
+        "fcu_heating": "Heating:Electricity [J](TimeStep)"
+      },
+      "eplus_timestep_min": 15,
+      "n_eligible": 75,
+      "eligibility_counts": {
+        "zone_too_warm": 175,
+        "weekend": 104,
+        "eligible": 75,
+        "insufficient_data": 8,
+        "ambient_too_warm": 4
+      },
+      "n_samples": 30,
+      "sample_dates": [
+        "2024-01-12",
+        "2024-01-17",
+        "2024-01-22",
+        "2024-01-31",
+        "2024-02-06",
+        "2024-02-13",
+        "2024-02-19",
+        "2024-02-23",
+        "2024-02-27",
+        "2024-03-04",
+        "2024-03-12",
+        "2024-03-18",
+        "2024-03-25",
+        "2024-04-01",
+        "2024-04-18",
+        "2024-04-29",
+        "2024-05-06",
+        "2024-06-03",
+        "2024-09-30",
+        "2024-10-07",
+        "2024-10-14",
+        "2024-10-21",
+        "2024-11-12",
+        "2024-11-22",
+        "2024-11-26",
+        "2024-12-02",
+        "2024-12-11",
+        "2024-12-18",
+        "2024-12-23",
+        "2024-12-27"
+      ],
+      "samples_sha256": "45a82bdacd495cc36ce988b78323e0ab0d06e325fd1fb79c749e8bd077326347"
+    },
+    "simulate": {
+      "openstudio_cli": "openstudio",
+      "openstudio_version": "3.11.0+241b8abb4d",
+      "energyplus_version": "25.2.0+cf7368216c",
+      "openstudio_bindings_version": "3.11.0+241b8abb4d",
+      "osm_sha256": "a837f46923cb04df45fd93aa08ca3c2f58d46539c9673105ad64bef6c03c4610",
+      "epw_sha256": "3f9bbd8489d12d1aec472a18e1f890065b890eea2caf39ed19a1d3342bcb882f",
+      "scenarios": [
+        {
+          "offset_min": -60,
+          "directory": "/home/antoine/data/git/ts_fm_counterfactual_analysis/out/scenarios/offset_m60",
+          "cache_key": "e55b4b7282cd3879afba7ebc2538f443d58410d84a4325621ca5bc55e78934c0",
+          "cached": false,
+          "n_severe": 0,
+          "severe": [],
+          "energyplus_version": "25.2.0-cf7368216c"
+        },
+        {
+          "offset_min": -30,
+          "directory": "/home/antoine/data/git/ts_fm_counterfactual_analysis/out/scenarios/offset_m30",
+          "cache_key": "6c97fb778c3b02044c5f1d392b609e9341d48996cf463cf5ae001746e8cb9595",
+          "cached": false,
+          "n_severe": 0,
+          "severe": [],
+          "energyplus_version": "25.2.0-cf7368216c"
+        },
+        {
+          "offset_min": 0,
+          "directory": "/home/antoine/data/git/ts_fm_counterfactual_analysis/out/scenarios/offset_0",
+          "cache_key": "e9ebb6997c9d194f76d26059cc5454fa2756183d652534d0ae1baf0dfc2f80c3",
+          "cached": false,
+          "n_severe": 0,
+          "severe": [],
+          "energyplus_version": "25.2.0-cf7368216c"
+        },
+        {
+          "offset_min": 30,
+          "directory": "/home/antoine/data/git/ts_fm_counterfactual_analysis/out/scenarios/offset_p30",
+          "cache_key": "7ed058e29cad901be686e29ae205dc4a6d68d2cb6867d2b81c99790ffb14177d",
+          "cached": false,
+          "n_severe": 0,
+          "severe": [],
+          "energyplus_version": "25.2.0-cf7368216c"
+        },
+        {
+          "offset_min": 60,
+          "directory": "/home/antoine/data/git/ts_fm_counterfactual_analysis/out/scenarios/offset_p60",
+          "cache_key": "08edc972bbbf387d8da7ae1cb75b5b90e8618fb6dbf3a503a8a196864cf6513c",
+          "cached": false,
+          "n_severe": 0,
+          "severe": [],
+          "energyplus_version": "25.2.0-cf7368216c"
+        }
+      ],
+      "schedule_effect_ok": true,
+      "pre_origin_reference": "rerun",
+      "pre_origin_max_abs_diff_c": {
+        "-60": 4.072298054325074e-11,
+        "-30": 5.3153925705373695e-11,
+        "0": 0.0,
+        "30": 5.919531531617395e-11,
+        "60": 5.0814463747883565e-11
+      },
+      "contaminated_samples": [],
+      "excluded_samples": [],
+      "baseline_reproduction": {
+        "n_steps": 35135,
+        "max_abs_diff_c": 0.5172908725892036,
+        "mean_abs_diff_c": 0.0074772946182969,
+        "frac_steps_above_tol": 0.03549167496798065,
+        "hvac_cmd_mismatch_steps": 0,
+        "tolerance_c": 0.05,
+        "ok": false
+      }
+    },
+    "forecast": {
+      "samples_sha256": "45a82bdacd495cc36ce988b78323e0ab0d06e325fd1fb79c749e8bd077326347",
+      "forecaster": {
+        "name": "timestral",
+        "weights": "mistralai/Timestral-209M",
+        "revision": null,
+        "device": "cuda",
+        "timestral_version": "1.0.0",
+        "quantile_levels": [
+          0.01,
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3,
+          0.35,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6,
+          0.65,
+          0.7,
+          0.75,
+          0.8,
+          0.85,
+          0.9,
+          0.95,
+          0.99
+        ],
+        "context_length_cap": 32768,
+        "patch_size": 32,
+        "supports_known_covariates": true,
+        "forecast_kwargs": {},
+        "total_quantile_crossings": 0
+      },
+      "covariates_future": [
+        "hvac_cmd",
+        "heating_setpoint",
+        "outdoor_temp"
+      ],
+      "covariates_past_only": [],
+      "covariates_overridden": false,
+      "weather_forecast_mode": "perfect",
+      "outdoor_noise_sigma_c": 0.0,
+      "zone_temp_noise_sigma_c": 0.0,
+      "label": "timestral | weather=perfect | covariates=hvac_cmd+heating_setpoint+outdoor_temp",
+      "tests": {
+        "T1": {
+          "n_requests": 30,
+          "horizon_steps": 41,
+          "context_len": 960,
+          "quantile_levels": [
+            0.01,
+            0.05,
+            0.1,
+            0.15,
+            0.2,
+            0.25,
+            0.3,
+            0.35,
+            0.4,
+            0.45,
+            0.5,
+            0.55,
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95,
+            0.99
+          ],
+          "quantile_crossings": 0,
+          "sha256": "db31a98d27b2df57bb340a0adca63d736ccc6a2b8de018ec2fa6d88e1a1f31de",
+          "settings": {
+            "forecaster": {
+              "name": "timestral",
+              "weights": "mistralai/Timestral-209M",
+              "revision": null,
+              "device": "cuda",
+              "timestral_version": "1.0.0",
+              "quantile_levels": [
+                0.01,
+                0.05,
+                0.1,
+                0.15,
+                0.2,
+                0.25,
+                0.3,
+                0.35,
+                0.4,
+                0.45,
+                0.5,
+                0.55,
+                0.6,
+                0.65,
+                0.7,
+                0.75,
+                0.8,
+                0.85,
+                0.9,
+                0.95,
+                0.99
+              ],
+              "context_length_cap": 32768,
+              "patch_size": 32,
+              "supports_known_covariates": true,
+              "forecast_kwargs": {},
+              "total_quantile_crossings": 0
+            },
+            "covariates_future": [
+              "hvac_cmd",
+              "heating_setpoint",
+              "outdoor_temp"
+            ],
+            "covariates_past_only": [],
+            "covariates_overridden": false,
+            "weather_forecast_mode": "perfect",
+            "outdoor_noise_sigma_c": 0.0,
+            "zone_temp_noise_sigma_c": 0.0,
+            "label": "timestral | weather=perfect | covariates=hvac_cmd+heating_setpoint+outdoor_temp"
+          }
+        },
+        "T2": {
+          "n_requests": 150,
+          "horizon_steps": 49,
+          "context_len": 960,
+          "quantile_levels": [
+            0.01,
+            0.05,
+            0.1,
+            0.15,
+            0.2,
+            0.25,
+            0.3,
+            0.35,
+            0.4,
+            0.45,
+            0.5,
+            0.55,
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95,
+            0.99
+          ],
+          "quantile_crossings": 0,
+          "sha256": "baf54314a2079570d0fa553b2005b0b1051d413765d3818281fb143481b0ba87",
+          "settings": {
+            "forecaster": {
+              "name": "timestral",
+              "weights": "mistralai/Timestral-209M",
+              "revision": null,
+              "device": "cuda",
+              "timestral_version": "1.0.0",
+              "quantile_levels": [
+                0.01,
+                0.05,
+                0.1,
+                0.15,
+                0.2,
+                0.25,
+                0.3,
+                0.35,
+                0.4,
+                0.45,
+                0.5,
+                0.55,
+                0.6,
+                0.65,
+                0.7,
+                0.75,
+                0.8,
+                0.85,
+                0.9,
+                0.95,
+                0.99
+              ],
+              "context_length_cap": 32768,
+              "patch_size": 32,
+              "supports_known_covariates": true,
+              "forecast_kwargs": {},
+              "total_quantile_crossings": 0
+            },
+            "covariates_future": [
+              "hvac_cmd",
+              "heating_setpoint",
+              "outdoor_temp"
+            ],
+            "covariates_past_only": [],
+            "covariates_overridden": false,
+            "weather_forecast_mode": "perfect",
+            "outdoor_noise_sigma_c": 0.0,
+            "zone_temp_noise_sigma_c": 0.0,
+            "label": "timestral | weather=perfect | covariates=hvac_cmd+heating_setpoint+outdoor_temp"
+          }
+        }
+      }
+    },
+    "evaluate": {
+      "tests": [
+        "T1",
+        "T2"
+      ],
+      "forecast_labels": {
+        "T1": "timestral | weather=perfect | covariates=hvac_cmd+heating_setpoint+outdoor_temp",
+        "T2": "timestral | weather=perfect | covariates=hvac_cmd+heating_setpoint+outdoor_temp"
+      },
+      "n_per_test_rows": 180,
+      "excluded_samples": [],
+      "summary": {
+        "counterfactual": {
+          "n": 150,
+          "n_valid": 147,
+          "n_censored": 3,
+          "mean_err": 79.14120008104877,
+          "mae": 94.54907906633035,
+          "interval_coverage": 0.5466666666666666
+        },
+        "observed": {
+          "n": 30,
+          "n_valid": 30,
+          "n_censored": 0,
+          "mean_err": 106.42832494761146,
+          "mae": 107.75414666986454,
+          "interval_coverage": 0.6666666666666666
+        }
+      },
+      "outputs": {
+        "per_category.csv": "73a55abbf8ff3bfa6f7a162c5faf80df37d6eaad70ab9c218e085b9a49d6409d",
+        "per_offset.csv": "07221ae861221d88f8b114bb01ae110ff2dc9d95cff2db362657b8a909b15c6b",
+        "per_temp_bin.csv": "7f3dde5210a6672c57ad6ecea31a697b2f1d115ba4bf03e8e9e9cd6664456159",
+        "per_test.csv": "7a3b1252e27b35b554829f9793d4a8235ba8b69ce59adae0245e78b70fe2080d",
+        "sensitivity.csv": "0aea6f649df84b387521255182be6003e9711621d76d837d8fe28bdfb07c292c",
+        "counterfactual_trajectories.csv": "5d8d77deabcf8a31eaa63683eed222d04d14661340fe29385b23bc366bdbfc58",
+        "observed_trajectories.csv": "1defc8fee5d1f2ac6eac81ff0a217a9dca2d5c3ab736a7c6b4170813ef5d8c10"
+      },
+      "quantile_interval_note": "the [t_met(hi), t_met(lo)] interval is a heuristic: per-step quantiles are marginal, not joint"
+    }
+  },
+  "warnings": [
+    {
+      "stage": "simulate",
+      "message": "offset-0 re-run does not reproduce the provided baseline within 0.05 C (max 0.517 C, 3.5% of steps above tolerance, 0 schedule mismatches); the baseline CSV and the model / simulation engine may not correspond"
+    },
+    {
+      "stage": "evaluate",
+      "message": "T2: 3 of 150 episodes censored (E+: 0, forecaster: 3)"
+    }
+  ],
+  "tool": "tstest",
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+  "packages": {
+    "tstest": "0.1.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "pydantic": "2.14.2",
+    "pyyaml": "6.0.3",
+    "typer": "0.27.3",
+    "openstudio": "3.11.0",
+    "torch": "2.15.0",
+    "timestral": "1.0.0"
+  },
+  "config_sha256": "85bc9a19ae3d8607e403b9acb085cc8392ade81bc8ce0a3bf85ce5635aaf2380",
+  "seeds": {
+    "episode.seed": 42
+  }
+}

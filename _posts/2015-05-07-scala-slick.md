@@ -4,6 +4,7 @@ title:  "Accessing database in Scala with Slick"
 date:   2015-05-07 17:00:00
 categories: scala database slick orm
 comments: true
+published: false
 ---
 
 Continuing to discover Scala and its ecosystem, I've started to use Slick (v3), an elegant database query and ORM tool.

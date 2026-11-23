@@ -1,0 +1,117 @@
+paths:
+  data_dir: /home/antoine/data/git/ts_fm_counterfactual_analysis/data
+  osm: model_c1_baseline.osm
+  epw: paris_weather_2024.epw
+  baseline_csv: eplusout.csv
+  out_dir: /home/antoine/data/git/ts_fm_counterfactual_analysis/out
+  openstudio_cli: openstudio
+simulation:
+  year: 2024
+  hvac_schedule_name: HVAC Availability Schedule
+  max_workers: 4
+  consistency_tol_c: 0.05
+  pre_origin_check_hours: 24.0
+  pre_origin_reference: rerun
+  exclude_contaminated: true
+  contamination_warn_fraction: 0.1
+  output_variables:
+  - key: '*'
+    name: Zone Mean Air Temperature
+  - key: '*'
+    name: Site Outdoor Air Drybulb Temperature
+  - key: Heating Setpoint
+    name: Schedule Value
+  - key: HVAC Availability Schedule
+    name: Schedule Value
+  output_meters:
+  - Heating:Electricity
+grid:
+  step_minutes: 15
+  context_days: 10
+  horizon_after_start_min: 600
+  interval_label: start
+  columns:
+    datetime:
+      pattern: ^\s*date/time\s*$
+      kind: state
+      required: true
+    zone_temp:
+      pattern: zone mean air temperature \[c\]\(timestep\)
+      kind: state
+      required: true
+    outdoor_temp:
+      pattern: site outdoor air drybulb temperature \[c\]\(timestep\)
+      kind: state
+      required: true
+    heating_setpoint:
+      pattern: ^heating setpoint:schedule value \[\]\(timestep\)$
+      kind: schedule
+      required: true
+    hvac_avail:
+      pattern: ^hvac availability schedule:schedule value \[\]\(timestep\)$
+      kind: schedule
+      required: true
+    fcu_heating:
+      pattern: ^heating:electricity \[j\]\(timestep\)$
+      kind: rate
+      required: false
+episode:
+  occupancy_start: 08:00:00
+  holidays: []
+  min_ambient_delta_c: 1.0
+  min_zone_gap_c: 1.0
+  min_separation_days: 4
+  off_history_hours: 2.0
+  require_baseline_met: true
+  tol_c: 0.25
+  hold_steps: 2
+  n_samples: 30
+  seed: 42
+tests:
+  observed:
+    offsets_min:
+    - 0
+    test_id: null
+    category: null
+  counterfactual:
+    offsets_min:
+    - -60
+    - -30
+    - 0
+    - 30
+    - 60
+    test_id: null
+    category: null
+covariates:
+  future:
+  - hvac_cmd
+  - heating_setpoint
+  - outdoor_temp
+  past_only: []
+  weather_forecast_mode: perfect
+  outdoor_noise_sigma_c: 0.0
+  zone_temp_noise_sigma_c: 0.0
+forecaster:
+  name: timestral
+  model_size: 209M
+  weights: null
+  revision: null
+  local_files_only: false
+  device: cuda
+  batch_size: 32
+  expected_n_quantiles: 21
+  lo_quantile: 0.1
+  hi_quantile: 0.9
+  forecast_kwargs: {}
+metrics:
+  temp_bins_c:
+  - -.inf
+  - -5.0
+  - 0.0
+  - 5.0
+  - 10.0
+  - 15.0
+  - .inf
+  bootstrap_resamples: 2000
+  within_tolerance_min: 15.0
+  write_parquet: false

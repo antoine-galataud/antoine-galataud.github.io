@@ -4,6 +4,7 @@ title:  "DynamoDB, the bad"
 date:   2016-02-17 17:00:00
 categories: nosql dynamodb
 comments: true
+published: false
 ---
 
 At the time I'm writing this post, I've been using Amazon DynamoDB for more than 1 year, and I'd like to share some thougths and experience about it.

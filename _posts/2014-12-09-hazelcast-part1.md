@@ -4,6 +4,7 @@ title:  "Distributed computing with Hazelcast: part I"
 date:   2014-12-14 10:00:00
 categories: imdg hazelcast distributed
 comments: true
+published: false
 ---
 
 ## Context

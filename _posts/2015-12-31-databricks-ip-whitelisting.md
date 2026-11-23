@@ -4,6 +4,7 @@ title:  "Accessing data sources from Databricks Spark instances"
 date:   2015-12-31 09:00:00
 categories: spark databricks security vpc ec2
 comments: true
+published: false
 ---
 
 If you use a Spark cluster to crunch data, there are chances you will get input from various data sources. They may be managed by storage providers like AWS S3, or they could lay in your own databases, like MySQL, or Elasticsearch.

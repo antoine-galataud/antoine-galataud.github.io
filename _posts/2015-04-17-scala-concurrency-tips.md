@@ -4,6 +4,7 @@ title:  "Scala concurrency: Future composition"
 date:   2015-04-17 17:00:00
 categories: scala concurrency future parallel
 comments: true
+published: false
 ---
 
 I've been playing with Scala for a while now, and except some minor (but still annoying) problems, mostly with tooling and IDE support, so far I've been impressed.

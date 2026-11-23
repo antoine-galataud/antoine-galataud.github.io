@@ -4,6 +4,7 @@ title:  "Scala one liners"
 date:   2015-01-15 21:00:00
 categories: scala
 comments: true
+published: false
 ---
 
 Just wanted to exercise as I started to learn Scala. Those one liners (problems and solutions) exist, they have been posted a hundred times already.

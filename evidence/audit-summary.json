@@ -1,0 +1,10 @@
+{
+  "metric_rows_verified": 180,
+  "max_metric_difference": 1.0516032489249483e-12,
+  "baseline_audit_dates_above_005_c": 13,
+  "max_abs_baseline_tmet_difference_min": 4.1807487,
+  "original_shift_mae_min": 24.356658388298005,
+  "reference_only_adjusted_shift_mae_min": 24.433820084743306,
+  "median_slope_ratio": 0.25042083730950737,
+  "dates_with_monotonic_violations": 16
+}

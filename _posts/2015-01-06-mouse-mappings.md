@@ -4,6 +4,7 @@ title:  "Binding mouse buttons on Linux"
 date:   2015-01-06 19:00:00
 categories: linux hardware X11
 comments: true
+published: false
 ---
 
 ## Context

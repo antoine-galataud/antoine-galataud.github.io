@@ -1,4 +1,6 @@
 /.sass-cache/
-/.project
-/**/*~
 /_site/
+.jekyll-cache/
+_site/
+.idea
+_drafts/
