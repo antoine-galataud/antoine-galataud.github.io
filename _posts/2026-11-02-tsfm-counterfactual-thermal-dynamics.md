@@ -14,26 +14,26 @@ description: "Can a pretrained forecaster predict what happens when we change an
 <script defer src="{{ site.baseurl }}/assets/timestral-counterfactual/data.js"></script>
 <script defer src="{{ site.baseurl }}/assets/timestral-counterfactual/widgets.js"></script>
 <style>
-table {
-    width:80%;
-    margin: auto;
-    border-collapse: collapse;
-    text-align: center;
-}
-thead {
-    font-weight: bold;
-    background-color: #f2f2f2;
-}
-th, td {
-    border:1px solid #ccc;
-    padding:0.5rem;
-}
-tbody tr:nth-child(even) {
-    background-color: #fafafa;
-}
-tbody tr:nth-child(odd) {
-    background-color: #ffffff;
-}
+/*table {*/
+/*    width:80%;*/
+/*    margin: auto;*/
+/*    border-collapse: collapse;*/
+/*    text-align: center;*/
+/*}*/
+/*thead {*/
+/*    font-weight: bold;*/
+/*    background-color: #f2f2f2;*/
+/*}*/
+/*th, td {*/
+/*    border:1px solid #ccc;*/
+/*    padding:0.5rem;*/
+/*}*/
+/*tbody tr:nth-child(even) {*/
+/*    background-color: #fafafa;*/
+/*}*/
+/*tbody tr:nth-child(odd) {*/
+/*    background-color: #ffffff;*/
+/*}*/
 </style>
 
 ## Time-series foundation models for building control?
@@ -143,7 +143,6 @@ The observed results are mixed:
 | Mean absolute setpoint-time error | 107.8 min |
 | Setpoint-time predictions within ±15 minutes | 15 / 30 |
 
-<br/>
 
 Half the mornings are within our 15-minute timing tolerance. On some dates, the forecast is remarkably close. On others, it takes several additional hours for the predicted temperature to cross the comfort threshold.
 
@@ -159,7 +158,7 @@ For optimal start, that matters: the controller needs to know when comfort will 
 Across the four nonzero offsets, the mean absolute shift error is **24.4 minutes**. In three additional cases, the forecast does not reach the threshold before the horizon ends.
 
 | Change in HVAC start | Mean absolute shift error |
-| --- | ---: |
+| ---: | ---: |
 | −60 min | 19.6 min |
 | −30 min | 10.4 min |
 | +30 min | 24.3 min |

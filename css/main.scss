@@ -104,8 +104,8 @@ code { font-size: .84em; padding: .15em .3em; color: #233f63; }
 pre { font-size: .875rem; line-height: 1.65; padding: 20px 22px; overflow-x: auto; overflow-wrap: normal; border: 1px solid var(--rule); }
 pre > code { font-size: inherit; background: transparent; padding: 0; color: inherit; }
 .highlight { border-radius: 4px; background: var(--surface); }
-.post-content table { display: block; width: 100%; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-family: var(--sans); font-size: .875rem; line-height: 1.6; color: var(--ink); text-align: left; }
-.post-content th, .post-content td { padding: 11px 14px; border: 1px solid var(--rule); }
+.post-content table { width: 100%; max-width: 100%; border-collapse: collapse; table-layout: auto; font-family: var(--sans); font-size: .875rem; line-height: 1.6; color: var(--ink); text-align: left; }
+.post-content th, .post-content td { padding: 11px 14px; border: 1px solid var(--rule); overflow-wrap: anywhere; }
 .post-content th { background: var(--surface); font-weight: 600; }
 .post-content tr:nth-child(even) { background: #f8fafc; }
 .MathJax, .MathJax_CHTML { color: var(--ink); }
