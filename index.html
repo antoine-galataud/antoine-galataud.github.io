@@ -1,23 +1,43 @@
 ---
 layout: default
 ---
-
-<div class="home">
-
-  <h1 class="page-heading">Posts</h1>
-
-  <ul class="post-list">
-    {% for post in site.posts %}
+<section class="home-intro" aria-labelledby="intro-title">
+  <div>
+    <p class="eyebrow">Engineering notebook</p>
+    <h1 id="intro-title">Software, learning &amp;<br>physical systems.</h1>
+  </div>
+  <p class="intro-description">Notes from building things and testing ideas. Exploring machine learning, energy, and the software that connects them.</p>
+</section>
+{% assign latest = site.posts.first %}
+{% if latest %}
+<section class="featured-post" aria-labelledby="latest-title">
+  <div class="featured-label"><span class="eyebrow">Latest article</span><time datetime="{{ latest.date | date_to_xmlschema }}">{{ latest.date | date: '%d %b %Y' }}</time></div>
+  <div>
+    <p class="post-topics">{% for category in latest.categories %}<span>{{ category | escape }}</span>{% endfor %}</p>
+    <h2 id="latest-title"><a href="{{ latest.url | relative_url }}">{{ latest.title | escape }}</a></h2>
+    {% if latest.description %}<p class="featured-description">{{ latest.description | escape }}</p>{% endif %}
+    <a class="text-link" href="{{ latest.url | relative_url }}">Read article<span class="sr-only">: {{ latest.title | escape }}</span></a>
+  </div>
+</section>
+{% endif %}
+<section class="archive" aria-labelledby="archive-title">
+  <div class="section-heading"><h2 id="archive-title">More writing</h2><span>Experiments, ideas &amp; lessons learned</span></div>
+  {% assign archive_posts = site.posts | slice: 1, 9999 %}
+  {% assign years = archive_posts | group_by_exp: 'post', "post.date | date: '%Y'" %}
+  {% for year in years %}
+  <section class="archive-year" aria-labelledby="year-{{ year.name }}">
+    <h3 id="year-{{ year.name }}">{{ year.name }}</h3>
+    <ul class="article-list">
+      {% for post in year.items %}
       <li>
-        <span class="post-meta">{{ post.date | date: "%b %-d, %Y" }}</span>
-
-        <h2>
-          <a class="post-link" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
-        </h2>
+        <div class="article-summary">
+          <h4><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h4>
+          <p class="post-topics">{% for category in post.categories limit: 4 %}<span>{{ category | escape }}</span>{% endfor %}</p>
+        </div>
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%d %b' }}</time>
       </li>
-    {% endfor %}
-  </ul>
-
-  <p class="rss-subscribe">subscribe <a href="{{ "/feed.xml" | prepend: site.baseurl }}">via RSS</a></p>
-
-</div>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</section>

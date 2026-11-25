@@ -4,7 +4,7 @@ email: antoine.galataud@gmail.com
 description: > # this means to ignore newlines until "baseurl:"
   Blog of Antoine Galataud, a software engineer and data scientist. I write here about my achievements, failures & OSS contributions.
 baseurl: "" # the subpath of your site, e.g. /blog/
-url: "https://antoine-galataud.github.com/" # the base hostname & protocol for your site
+url: "https://antoine-galataud.github.io" # the base hostname & protocol for your site
 github_username:  antoine-galataud
 
 # Build settings
@@ -15,3 +15,16 @@ sass:
 markdown: kramdown
 kramdown:
   syntax_highlighter: rouge
+
+# Keep the built-in GitHub Pages Jekyll/Minima pipeline.
+lang: en
+header_pages:
+  - about.md
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - THEME.md
+  - vendor
+
+# Preserve existing Disqus thread URLs while correcting canonical site URLs.
+disqus_baseurl: "https://antoine-galataud.github.com/"
