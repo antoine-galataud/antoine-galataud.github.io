@@ -80,7 +80,7 @@ On the right, a KiCad assembly view of the integration design. The carrier board
 
 The indoor log records temperature, humidity and the room-temperature target. Boiler telemetry includes requested and measured flow temperature, return temperature, flame state, fan speed, pump power, water pressure and, while available, requested modulation. Separate logs record DHW draws, heating requests, cumulative heating/DHW energy estimates and detected heating starts.
 
-The thermostat has two modes. Basic mode is an on/off controller with a 0.2°C dead band; it provides the measured on/off baseline, as the Siemens REV24 was not used during the experiment. Smart mode chooses heating enable and flow temperature every 15 minutes.
+The thermostat has two modes. Basic mode is an on/off controller with a 0.2°C dead band; it provides the measured on/off baseline, as the Siemens REV24 was not used during the experiment. Smart mode chooses to enable or disable heating, and flow temperature, every 15 minutes.
 
 <div class="hs-screens">
   <figure>
@@ -105,7 +105,7 @@ Temperature logs collected during steady conditions contain little information a
 
 The preparation pipeline averages measurements into 15-minute intervals, then candidate seven-day windows are ranked by temperature responses during the two hours following setpoint changes, weighted by completeness. Windows with more than 5% missing temperature samples are rejected. The target-building routine allows interpolation across short holes, up to four 15-minute samples.
 
-The retained period is **28 October - 3 November 2026**: seven contiguous days, **672 temperature samples**, plus a preceding simulation day. It contains both morning recovery and night cooling. Outdoor temperature spans **5.6 - 15.4°C**.
+The retained period is 28 October - 3 November 2026: seven contiguous days, 672 temperature samples, plus a preceding simulation day. It contains both morning recovery and night cooling. Outdoor temperature spans 5.6 - 15.4°C.
 
 ### A control surrogate
 
@@ -116,9 +116,9 @@ It is a deliberately simple single-zone model, built without a detailed survey o
   </figcaption>
 </figure>
 
-In a lumped thermal model, temperature response depends on ratios rather than absolute size: the time constant $$\tau=C_{\mathrm{th}}/H_{\mathrm{loss}}$$ and the steady-state temperature rise under constant heating, $$\Delta T_{\mathrm{ss}}=\dot Q_{\mathrm{heat}}/H_{\mathrm{loss}}$$. Here, $$C_{\mathrm{th}}$$ is effective thermal capacity (J/K), $$H_{\mathrm{loss}}$$ is the heat-loss coefficient including envelope and infiltration (W/K), and $$\dot Q_{\mathrm{heat}}$$ is delivered heating power (W). In our automated twin-generation framework, envelope demand and heating supply scale with floor area, while infiltration and thermal mass scale with zone volume and area. Thus, a single-zone surrogate can capture the building's control dynamics when its **supply-to-demand ratio and thermal time constant** are representative. Its absolute energy use does not directly predict whole-house consumption, which also depends on total heated area and real equipment limits.
+In a lumped thermal model, temperature response depends on ratios rather than absolute size: the time constant $$\tau=C_{\mathrm{th}}/H_{\mathrm{loss}}$$ and the steady-state temperature rise under constant heating, $$\Delta T_{\mathrm{ss}}=\dot Q_{\mathrm{heat}}/H_{\mathrm{loss}}$$. Here, $$C_{\mathrm{th}}$$ is effective thermal capacity (J/K), $$H_{\mathrm{loss}}$$ is the heat-loss coefficient including envelope and infiltration (W/K), and $$\dot Q_{\mathrm{heat}}$$ is delivered heating power (W). In our automated twin-generation framework, envelope demand and heating supply scale with floor area, while infiltration and thermal mass scale with zone volume and area. Thus, a single-zone surrogate can capture the building's control dynamics when its supply-to-demand ratio and thermal time constant are representative. Its absolute energy use does not directly predict whole-house consumption, which also depends on total heated area and real equipment limits.
 
-The calibrated EnergyPlus model is then deliberately simpler than the reconstructed house: a **7.07 × 7.07 × 2.5 m single zone**, with equivalent thermal mass, glazing, infiltration and a hydronic radiator/boiler system.
+The calibrated EnergyPlus model is then deliberately simpler than the reconstructed house: a 7.07 × 7.07 × 2.5 m single zone, with equivalent thermal mass, glazing, infiltration and a hydronic radiator/boiler system.
 
 Room temperature is its calibration target. Measured room targets and flow-temperature schedules are supplied as inputs. Occupancy is approximated from comfort/setback targets, without a separate occupancy measurement.
 
