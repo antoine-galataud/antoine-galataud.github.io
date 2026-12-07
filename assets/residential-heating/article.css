@@ -30,7 +30,9 @@
 .heating-study .hs-references { font-size: .95rem; line-height: 1.65; }
 .heating-study .hs-table { overflow-x: auto; clear: both; margin-bottom: 1.5rem; }
 .heating-study .hs-table table { margin-bottom: 0; min-width: 610px; }
+.heating-study .hs-table table th { text-wrap: nowrap; }
 .heating-study .hs-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
 @media (max-width: 650px) {
   .heating-study .hs-aside { float: none; width: min(100%, 380px); margin: 1.5rem auto; }
   .heating-study .hs-screens { grid-template-columns: 1fr; max-width: 430px; margin: auto; }
