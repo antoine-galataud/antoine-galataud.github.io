@@ -1,0 +1,47 @@
+.heating-study .hs-note {
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  margin: 1.5rem 0 2rem;
+}
+.heating-study .hs-note p:last-child { margin-bottom: 0; }
+.heating-study .hs-aside { width: 43%; margin-top: .3rem; }
+.heating-study .hs-right { float: right; margin-left: 1.75rem; }
+.heating-study .hs-left { float: left; margin-right: 1.75rem; }
+.heating-study .hs-center-small { display: block; margin: 1.5rem auto; max-width: 380px; }
+.heating-study .hs-aside img { width: 100%; margin-top: 0; }
+.heating-study .hs-wide,
+.heating-study h2,
+.heating-study h3,
+.heating-study table { clear: both; }
+.heating-study .hs-wide { margin-top: 1.75rem; }
+.heating-study figure img { width: 100%; }
+.heating-study .hs-screens { display: grid; gap: 1rem; align-items: start; }
+.heating-study .hs-screens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.heating-study .hs-screens figure { margin: 0; min-width: 0; }
+.heating-study .hs-screens img { border: 1px solid var(--rule); margin-top: 0; }
+.heating-study .hs-screens figcaption { font-size: .8rem; }
+.heating-study .hs-screens a:focus-visible { display: block; }
+.heating-study details { clear: both; margin: 1.5rem 0; font-size: .95rem; }
+.heating-study summary { cursor: pointer; color: var(--accent); }
+.heating-study .hs-small { font-size: .95rem; line-height: 1.65; }
+.heating-study .hs-references { font-size: .95rem; line-height: 1.65; }
+.heating-study .hs-table { overflow-x: auto; clear: both; margin-bottom: 1.5rem; }
+.heating-study .hs-table table { margin-bottom: 0; min-width: 610px; }
+.heating-study .hs-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 650px) {
+  .heating-study .hs-aside { float: none; width: min(100%, 380px); margin: 1.5rem auto; }
+  .heating-study .hs-screens { grid-template-columns: 1fr; max-width: 430px; margin: auto; }
+  .heating-study .hs-screens figcaption { font-size: .875rem; }
+  .heating-study .hs-note { padding: .8rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heating-study .hs-animation { display: none; }
+}
+@media print {
+  .heating-study .hs-aside { float: none; width: 55%; margin: 1rem auto; }
+  .heating-study figure { break-inside: avoid; }
+  .heating-study .hs-animation { display: none; }
+}

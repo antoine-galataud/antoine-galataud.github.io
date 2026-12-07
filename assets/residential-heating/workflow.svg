@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="615" viewBox="0 0 1000 615" role="img" aria-labelledby="title desc">
+  <title id="title">Offline training and local control</title>
+  <desc id="desc">Measurements are selected, used to calibrate a simulator, and followed by PPO training and export. On the local device, observations feed the policy, then operational guards and the boiler. Missing inputs select the basic thermostat. Weather requests are outbound; room measurements remain local.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="#526b79"/></marker>
+    <marker id="fallback" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="#b46b28"/></marker>
+  </defs>
+  <rect width="1000" height="615" fill="#fff"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif" fill="#243440">
+    <text x="25" y="30" font-size="22" font-weight="600">Offline: identify dynamics, then learn a policy</text>
+    <g fill="#f1f5f7" stroke="#afc0ca" stroke-width="1.5">
+      <rect x="25" y="55" width="157" height="112" rx="6"/>
+      <rect x="222" y="55" width="157" height="112" rx="6"/>
+      <rect x="419" y="55" width="157" height="112" rx="6"/>
+      <rect x="616" y="55" width="157" height="112" rx="6"/>
+      <rect x="813" y="55" width="162" height="112" rx="6"/>
+    </g>
+    <g font-size="17" text-anchor="middle">
+      <text x="103" y="85" font-weight="600">Measurements</text>
+      <text x="103" y="114">Room, setpoints,</text><text x="103" y="138">boiler, weather</text>
+      <text x="300" y="85" font-weight="600">Select periods</text>
+      <text x="300" y="114">7 days retained</text><text x="300" y="138">672 samples</text>
+      <text x="497" y="85" font-weight="600">Calibrate twin</text>
+      <text x="497" y="114">1,735 trials</text><text x="497" y="138">EnergyPlus</text>
+      <text x="694" y="85" font-weight="600">Train PPO</text>
+      <text x="694" y="114">30 million steps</text><text x="694" y="138">40 simulators</text>
+      <text x="894" y="85" font-weight="600">Export</text>
+      <text x="894" y="114">network</text><text x="894" y="138">+ normalization</text>
+    </g>
+    <g stroke="#526b79" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M183 111H215"/><path d="M380 111H412"/><path d="M577 111H609"/><path d="M774 111H806"/>
+    </g>
+    <text x="25" y="211" font-size="20" font-weight="600">Runtime: local inference, no online learning</text>
+    <rect x="25" y="286" width="700" height="250" rx="8" fill="#f8fafb" stroke="#8fa7b4" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="42" y="313" font-size="16" fill="#526b79">Local device</text>
+    <rect x="45" y="232" width="194" height="42" rx="5" fill="#fff" stroke="#8fa7b4"/>
+    <text x="142" y="258" text-anchor="middle" font-size="16">Weather API (outbound)</text>
+    <path d="M142 275V339" fill="none" stroke="#526b79" stroke-width="2" marker-end="url(#arrow)"/>
+    <g fill="#e8f1f6" stroke="#83a6bb" stroke-width="1.5">
+      <rect x="45" y="347" width="190" height="82" rx="6"/>
+      <rect x="280" y="347" width="190" height="82" rx="6"/>
+      <rect x="515" y="347" width="190" height="82" rx="6"/>
+    </g>
+    <rect x="775" y="347" width="200" height="82" rx="6" fill="#f8ede5" stroke="#bd916f" stroke-width="1.5"/>
+    <g font-size="17" text-anchor="middle">
+      <text x="140" y="375" font-weight="600">Observations</text>
+      <text x="140" y="401">Room + schedule</text>
+      <text x="375" y="375" font-weight="600">Local policy</text>
+      <text x="375" y="401">15 min + memory</text>
+      <text x="610" y="374" font-weight="600">Operational guards</text>
+      <text x="610" y="399" font-size="15">Bounds, bus, DHW</text>
+      <text x="875" y="375" font-weight="600">Boiler / radiators</text>
+      <text x="875" y="401">Enable + flow target</text>
+    </g>
+    <g stroke="#526b79" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M236 388H272"/><path d="M471 388H507"/><path d="M706 388H767"/>
+      <path d="M875 430V573H140V438"/>
+    </g>
+    <text x="505" y="596" font-size="16" text-anchor="middle">Room temperature feedback; boiler retains its internal controls</text>
+    <rect x="280" y="467" width="190" height="45" rx="5" fill="#fff5e9" stroke="#bf925e"/>
+    <text x="375" y="495" font-size="17" text-anchor="middle">Basic thermostat</text>
+    <g fill="none" stroke="#b46b28" stroke-width="1.7" stroke-dasharray="5 3" marker-end="url(#fallback)">
+      <path d="M235 408H252V489H272"/>
+      <path d="M471 489H495V409H507"/>
+    </g>
+    <text x="280" y="454" font-size="14" fill="#94551f">Missing / stale policy inputs</text>
+    <path d="M894 168V235H375V339" fill="none" stroke="#526b79" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+    <text x="620" y="260" font-size="16" text-anchor="middle">Copy the policy artifact to the device</text>
+  </g>
+</svg>
