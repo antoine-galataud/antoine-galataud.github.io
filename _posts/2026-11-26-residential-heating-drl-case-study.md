@@ -449,9 +449,9 @@ The ratios above are descriptive and not yet comparable, because a period ratio 
 
 The on/off model $$\widehat E^{base}_{\mathrm{reg},d}$$ will be fitted once at least five baseline days are available.
 
-#### Benchmark 2: utility meter is a better indicator
+#### Benchmark 2: utility meter as a better indicator
 
-The register reports the heat the boiler estimates it has delivered. The utility meter measures the fuel burned, so it also includes losses: incomplete condensing at high return temperature, ignition and purge cycles, standby losses and short cycling. These are precisely what a controller changes through flow-temperature and cycling decisions. 
+I assume the energy registers report the heat the boiler estimates it has delivered. The utility meter measures the actual fuel burned, so it also includes losses: incomplete condensing at high return temperature, ignition and purge cycles, standby losses and short cycling. These are precisely what a controller changes through flow-temperature and cycling decisions. 
 
 Daily utility gas $$E_{\mathrm{gas},d}$$ (kWh) includes both heating and DHW. The register increments estimate the heating share $$f_{H,d}$$:
 
