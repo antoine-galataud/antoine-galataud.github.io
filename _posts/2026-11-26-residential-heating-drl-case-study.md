@@ -539,11 +539,8 @@ The heat-pump twin is recalibrated on the same measured week, with the same sear
 | RMSE | 0.299°C | 0.298°C |
 | CVRMSE / NMBE | 1.489% / -0.386% | 1.488% / -0.393% |
 | Exterior-wall resistance, m² K/W | 5.00 | 3.50 |
-| Floor resistance, m² K/W | 3.25 | 0.75 |
-| Roof resistance, m² K/W | 8.00 | 5.00 |
 | Window U-value, W/(m² K) | 2.60 | 2.30 |
 | Nominal infiltration, air changes/h | 1.40 | 1.00 |
-| Internal gains, W/m² | 25 | 35 |
 | Equivalent emitter capacity, kW | 3.90 | 3.60 |
 
 The fits are practically identical, but the parameters differ: lower envelope resistances are offset by lower infiltration and higher internal gains. As noted for the gas twin, one week of room temperature constrains the thermal response without identifying unique physical properties. The measured week was heated by the gas boiler, so the heat-pump twin is a plausible heat-pump-heated counterpart with the same observed response; it does not identify a real installation. The policy is trained on this calibrated model.
