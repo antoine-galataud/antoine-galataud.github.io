@@ -221,6 +221,8 @@ Training episodes randomize weather, occupancy and target schedules. The main tr
 | Completed steps | 30M |
 | Wall time | 2 h 19 min |
 
+The energy used for training and by the thermostat itself is estimated in [Appendix A](#appendix-compute-footprint).
+
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/training.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/training.svg' | relative_url }}" alt="Training return improves and the training underheat penalty decreases over thirty million simulated steps." loading="lazy" decoding="async"></a>
   <figcaption>One training run. Lines show 31-iteration rolling medians; bands show the central 80% of that rolling window. With a single seed, no confidence interval across seeds is available. Episode weather and schedules vary, so training return alone does not evaluate the policy.</figcaption>
@@ -310,7 +312,7 @@ The diagram below summarizes the deployment. Training runs in the cloud; inferen
 
 Episode resets occur at midnight or when the user changes the target. The recurrent state is kept between 15-minute steps and cleared at each reset. The policy does not learn from household interactions during deployment.
 
-As a safeguard, missing policy artifacts, unavailable weather or stale room measurements select the basic thermostat. A pause or holiday also uses the basic control path. Boiler communication must be ready before commands can be applied, and DHW draws defer space-heating writes. Commands are refreshed because the boiler can overwrite them.
+As a safeguard, missing policy artifacts, unavailable weather or stale room measurements select the basic thermostat. A pause or holiday also uses the basic control path. Boiler communication must be ready before commands can be applied, and DHW draws defer space-heating writes. Commands are refreshed because the boiler can overwrite them. Data handling is summarized in [Appendix B](#appendix-privacy).
 
 ### Experimental deployment schedule
 
@@ -328,7 +330,7 @@ The routine schedule differs between benchmark stages. The DRL stage uses a 07:0
 
 For field comfort, at each valid five-minute sample $$t$$ let $$S_t$$ be the latest observed room target (°C) and $$T_t$$ the measured room temperature (°C). The instantaneous deficit is $$D_t=\max(S_t-T_t,0)$$ K. We integrate $$D_t$$ over valid samples in K·h and separately report the fraction of valid time with $$T_t<S_t-0.1\ \mathrm{K}$$.
 
-Manual changes remain in the daily comfort calculation. They can introduce a new deficit without a scheduled change, so each day's metrics are accompanied by counts and first-observed times of off-schedule target transitions. A user pause sets the target to 7°C; pause intervals are kept and count as manual changes.
+Manual changes remain in the daily comfort calculation. They can introduce a new deficit without a scheduled change, so each day's metrics are accompanied by counts and first-observed times of off-schedule target transitions. A user pause sets the target to 7°C; pause intervals are kept and count as manual changes. Manual changes cannot be anticipated, so the policy can only react to them; [Appendix C](#appendix-user-requests) shows an example.
 
 ### Anticipating a scheduled change: a comparison
 
@@ -367,20 +369,9 @@ The behavior is consistent across the four mornings. On each morning the policy 
 
 The policy also raises the flow target gently. It starts at 47°C and steps to 58°C over 3-4 hours. Measured flow stays at or below 54°C and returns average about 40°C while firing, well inside the condensing range. This is consistent with the reward's gas-input term, which favors low flow temperatures.
 
-### Responding to user requests: an example
-
-<figure class="hs-wide">
-  <a href="{{ '/assets/residential-heating/user-changes.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/user-changes.svg' | relative_url }}" alt="On 25 November the controller anticipates a scheduled morning rise, then responds to a manual increase to 21 degrees and a later decrease to 20 degrees." loading="lazy" decoding="async"></a>
-  <figcaption>First logged target changes: scheduled rise at 07:00, manual increase at 11:44 and manual decrease at 21:09. Green shading indicates a heating request.</figcaption>
-</figure>
-
-Scheduled changes can be anticipated. Manual changes made on the thermostat interface cannot, so the policy can only react to them.
-
-On 25 November, the room is at about 20.0°C when an occupant raises the target to 21°C at 11:44. The policy-decided flow target then rises from 47°C to 65°C. At 21:09, the occupant lowers the target to 20°C; the room is already above it, so the controller does not request heat.
-
-The same policy therefore handles both scheduled and manual changes. The next section quantifies comfort over all days, including manual changes.
-
 ### Analyzing temperature distributions
+
+The daily comfort metrics below cover all benchmark days, including those with manual changes.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/daily-comfort.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/daily-comfort.svg' | relative_url }}" alt="Daily deficit distributions and time below comfort tolerance from 23 November to 6 December, with off-schedule change times and counts for every day." loading="lazy" decoding="async"></a>
@@ -398,9 +389,7 @@ The same policy therefore handles both scheduled and manual changes. The next se
 
 With four baseline days, the comparison is indicative only. Despite milder weather (7.3°C vs 4.3°C), the on/off baseline has an 18% larger mean deficit and spends 21.3% of the time below target - 0.1 K, against 13.8% under the DRL policy. The gap appears on every day: each baseline day spends 17.7-27.1% of the time below tolerance, while three DRL days (24, 28 and 30 November) stay at or below 2.1%. Part of it comes from the reactive morning: at each 06:00 rise, the room is 0.33-0.69 K below the new target and takes 24-45 min to recover, whereas DRL-policy rooms meet the 07:00 rise on time on every morning from 24 November (the 23 November morning still ran the test deployment).
 
-Under the DRL policy, only 24 November (0.06 K·h) has no off-schedule change. The other eight days include 18 off-schedule changes, 14 of them confirmed manual. They include six daytime increases to 21°C (four confirmed), which create deficits the schedule cannot announce: 27 November (4.92 K·h) follows an increase at 15:40. On 28 and 29 November, three user pauses (7°C, 13-60 min each) were followed by a return to 20°C. Pauses have zero deficit, and the subsequent recovery is reactive.
-
-Under the on/off baseline, all four days include off-schedule changes (8 in total), all linked to daytime increases to 21°C or above. On 3 December, occupants raised the target to 21°C at 09:15, briefly to 21.5°C between 15:39 and 15:47, and lowered it to 20°C at 21:04. On 4 and 5 December, the target was raised to 21°C at 12:00 and 08:46 and kept until the 22:00 setback. On 6 December, it was raised at 13:22 and lowered back at 17:10. In both stages, the integrated deficit therefore combines anticipation with responses to manual changes.
+Off-schedule changes occur on eight of the nine DRL days (18 changes, 14 confirmed manual) and on all four baseline days (8 changes). The most frequent are daytime increases to 21°C (6 under the DRL policy, all 8 under on/off control), which create deficits the schedule cannot announce; [Appendix D](#appendix-manual-changes) lists them day by day. In both stages, the integrated deficit therefore combines anticipation with responses to manual changes.
 
 ### Heating energy benchmark
 
@@ -474,7 +463,7 @@ $$
 
 Here, $$E_{H,d}$$ is estimated daily heating-gas energy (kWh); the register scale cancels in the ratio.
 
-The utility reports gas per *gas day*, from 06:00 to 06:00 local time. $$E_{\mathrm{gas},d}$$, $$f_{H,d}$$ and $$X_{S,d}$$ are therefore all computed over the same 06:00-06:00 window ([protocol details](#annex-gas-day-alignment)).
+The utility reports gas per *gas day*, from 06:00 to 06:00 local time. $$E_{\mathrm{gas},d}$$, $$f_{H,d}$$ and $$X_{S,d}$$ are therefore all computed over the same 06:00-06:00 window ([Appendix E](#appendix-gas-day-alignment)).
 
 <div class="hs-table" markdown="1" role="region" aria-label="Measured heating-gas normalization" tabindex="0">
 
@@ -661,9 +650,28 @@ The control problem has three parts: what the policy observes, what it acts on, 
 
 These extensions are compatible with the current pipeline. The surrogate model can be extended to include solar gains, battery state and EV charging, and the policy can be trained to anticipate these signals. The main challenge is the availability of accurate forecasts for these external signals.
 
-## Annexes
+## References
 
-### Experiment compute footprint
+<div class="hs-references" markdown="1">
+
+| Source | Use in this case study |
+| --- | --- |
+| [SDES - Consommation d'énergie par usage du résidentiel](https://www.statistiques.developpement-durable.gouv.fr/consommation-denergie-par-usage-du-residentiel), [SDES - Chiffres clés de l'énergie](https://www.statistiques.developpement-durable.gouv.fr/chiffres-cles-de-lenergie-edition-2024) | Share of heating in residential and national final energy consumption. |
+| [BDNB](https://bdnb.io/), [IGN LiDAR HD](https://geoservices.ign.fr/lidarhd), [BatExplore](https://batexplore.fr/) | Building attributes and geometric context. |
+| [EnergyPlus](https://energyplus.net/) and [OpenStudio](https://openstudio.net/) | Physical simulation and model generation. |
+| [Schulman et al., *Proximal Policy Optimization Algorithms*, 2017](https://arxiv.org/abs/1707.06347) | On-policy clipped policy optimization; implemented with [RLlib](https://docs.ray.io/en/latest/rllib/). |
+| [ERA5](https://www.ecmwf.int/en/forecasts/dataset/ecmwf-reanalysis-v5), [CAMS](https://atmosphere.copernicus.eu/), [Xweather](https://www.xweather.com/) | Annual 2025 evaluation weather and the shorter 2026 weather series. |
+| [SHT45 breakout specifications](https://www.adafruit.com/product/5665), [eBUS C6 documentation](https://adapter.ebusd.eu/v5-c6/index.en.html) | Sensor typical accuracy and isolated boiler communication. |
+| [IPMVP / Efficiency Valuation Organization](https://evo-world.org/en/products-services-mainmenu-en/protocols/ipmvp) | Adjusted-baseline measurement-and-verification framework. |
+| [AWS G6 specifications](https://aws.amazon.com/ec2/instance-types/g6/), [NVIDIA L4](https://www.nvidia.com/en-us/data-center/l4/) | Instance configuration and GPU power envelope. |
+| [ADEME - Mesure des performances de 100 PAC air/eau et eau/eau installées en maisons individuelles](https://librairie.ademe.fr/batiment/8617-10417-mesure-des-performances-de-100-pac-air-eau-et-eau-eau-installees-en-maisons-individuelles.html) | Heat pump performance and COP optimization. |
+
+
+</div>
+
+## Appendices
+
+### Appendix A: Experiment compute footprint {#appendix-compute-footprint}
 
 The policy training used an AWS instance of type g6.16xlarge: 64 vCPUs, 256 GiB RAM and one NVIDIA L4 with 24 GB GPU memory. The L4's 72 W power envelope is not the whole instance's power: parallel building simulations also use CPU and memory.
 
@@ -683,33 +691,32 @@ This estimate excludes:
 
 No boiler was harmed in this study.
 
-### Local operation and data privacy
+### Appendix B: Local operation and data privacy {#appendix-privacy}
 
 The policy and indoor logs stay on the local device; control does not require uploading household telemetry. The control path makes outbound requests to a weather API. Utility data were retrieved separately for this analysis and play no role in heating decisions.
 
 A street address was needed only for initial building lookup. Approximate location is sufficient for weather, although those requests disclose the chosen location to the provider.
 
-### References
+### Appendix C: Responding to user requests, an example {#appendix-user-requests}
 
-<div class="hs-references" markdown="1">
+<figure class="hs-wide">
+  <a href="{{ '/assets/residential-heating/user-changes.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/user-changes.svg' | relative_url }}" alt="On 25 November the controller anticipates a scheduled morning rise, then responds to a manual increase to 21 degrees and a later decrease to 20 degrees." loading="lazy" decoding="async"></a>
+  <figcaption>First logged target changes: scheduled rise at 07:00, manual increase at 11:44 and manual decrease at 21:09. Green shading indicates a heating request.</figcaption>
+</figure>
 
-| Source | Use in this case study |
-| --- | --- |
-| [SDES - Consommation d'énergie par usage du résidentiel](https://www.statistiques.developpement-durable.gouv.fr/consommation-denergie-par-usage-du-residentiel), [SDES - Chiffres clés de l'énergie](https://www.statistiques.developpement-durable.gouv.fr/chiffres-cles-de-lenergie-edition-2024) | Share of heating in residential and national final energy consumption. |
-| [BDNB](https://bdnb.io/), [IGN LiDAR HD](https://geoservices.ign.fr/lidarhd), [BatExplore](https://batexplore.fr/) | Building attributes and geometric context. |
-| [EnergyPlus](https://energyplus.net/) and [OpenStudio](https://openstudio.net/) | Physical simulation and model generation. |
-| [Schulman et al., *Proximal Policy Optimization Algorithms*, 2017](https://arxiv.org/abs/1707.06347) | On-policy clipped policy optimization; implemented with [RLlib](https://docs.ray.io/en/latest/rllib/). |
-| [ERA5](https://www.ecmwf.int/en/forecasts/dataset/ecmwf-reanalysis-v5), [CAMS](https://atmosphere.copernicus.eu/), [Xweather](https://www.xweather.com/) | Annual 2025 evaluation weather and the shorter 2026 weather series. |
-| [SHT45 breakout specifications](https://www.adafruit.com/product/5665), [eBUS C6 documentation](https://adapter.ebusd.eu/v5-c6/index.en.html) | Sensor typical accuracy and isolated boiler communication. |
-| [IPMVP / Efficiency Valuation Organization](https://evo-world.org/en/products-services-mainmenu-en/protocols/ipmvp) | Adjusted-baseline measurement-and-verification framework. |
-| [AWS G6 specifications](https://aws.amazon.com/ec2/instance-types/g6/), [NVIDIA L4](https://www.nvidia.com/en-us/data-center/l4/) | Instance configuration and GPU power envelope. |
-| [ADEME - Mesure des performances de 100 PAC air/eau et eau/eau installées en maisons individuelles](https://librairie.ademe.fr/batiment/8617-10417-mesure-des-performances-de-100-pac-air-eau-et-eau-eau-installees-en-maisons-individuelles.html) | Heat pump performance and COP optimization. |
+On 25 November, the room is at about 20.0°C when an occupant raises the target to 21°C at 11:44. The policy-decided flow target then rises from 47°C to 65°C. At 21:09, the occupant lowers the target to 20°C; the room is already above it, so the controller does not request heat.
 
+The same policy therefore handles both scheduled and manual changes.
 
-</div>
+### Appendix D: Manual target changes by day {#appendix-manual-changes}
 
-<details id="annex-gas-day-alignment" markdown="1">
-<summary>Annex: gas-day alignment of meter and register data</summary>
+This appendix details the off-schedule target changes summarized in [Analyzing temperature distributions](#analyzing-temperature-distributions).
+
+Under the DRL policy, only 24 November (0.06 K·h) has no off-schedule change. The other eight days include 18 off-schedule changes, 14 of them confirmed manual. They include six daytime increases to 21°C (four confirmed): 27 November (4.92 K·h) follows an increase at 15:40. On 28 and 29 November, three user pauses (7°C, 13-60 min each) were followed by a return to 20°C. Pauses have zero deficit, and the subsequent recovery is reactive.
+
+Under the on/off baseline, all four days include off-schedule changes (8 in total), all linked to daytime increases to 21°C or above. On 3 December, occupants raised the target to 21°C at 09:15, briefly to 21.5°C between 15:39 and 15:47, and lowered it to 20°C at 21:04. On 4 and 5 December, the target was raised to 21°C at 12:00 and 08:46 and kept until the 22:00 setback. On 6 December, it was raised at 13:22 and lowered back at 17:10.
+
+### Appendix E: gas-day alignment of meter and register data
 
 **Why 06:00 boundaries.** Splitting register increments at midnight misallocates night heating, such as the DRL policy's 03:00 preheats, relative to the utility's 06:00-06:00 gas day.
 
@@ -717,5 +724,4 @@ A street address was needed only for initial building lookup. Approximate locati
 
 **Stage boundary.** The 1 December gas day ends at 06:00 on 2 December. It is kept in the DRL stage because no heat was requested between the switch to on/off control (22:44) and 06:00.
 
-</details>
 </div>
