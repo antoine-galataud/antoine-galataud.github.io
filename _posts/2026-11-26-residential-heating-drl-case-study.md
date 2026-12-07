@@ -174,7 +174,7 @@ The policy chooses a discrete heating-enable action and a flow-temperature targe
 
 ### Reward function for multi-objective optimization
 
-At 15-minute step $$t$$, let $$S_t$$ be the scheduled room-temperature target (°C), $$T_t$$ the simulated room temperature (°C), and $$P_t$$ the mean simulated natural-gas input power during that step (W). The tolerated temperature deficit, measured in kelvins and normalized by 1 K to make it dimensionless, and a simulated firing-start indicator are:
+At 15-minute step $$t$$, let $$S_t$$ be the scheduled room-temperature target (°C), $$T_t$$ the simulated room temperature (°C), and $$P_t$$ the mean simulated natural-gas input power during that step (W). The tolerated temperature deficit, measured in kelvins, and a simulated firing-start indicator are:
 
 $$
 d_t=\max\left(S_t-T_t-0.1\ ,0\right),\qquad
@@ -211,10 +211,10 @@ Training episodes randomize weather, occupancy and target schedules. The main tr
 
 ### Evaluation on held-out simulation year
 
-A separate annual rollout compares the final **DRL policy** with two reactive on/off baselines, using Rouen's 2025 weather, reconstructed from ERA5/CAMS. The comfort target is a fixed 18°C night / 21°C daytime schedule, rising at 06:00 and falling at 22:00.
+A separate annual rollout compares the final *DRL policy* with two reactive on/off baselines, using Rouen's 2025 weather, reconstructed from ERA5/CAMS. The comfort target is a fixed 18°C night / 21°C daytime schedule, rising at 06:00 and falling at 22:00.
 
-- The **setback baseline** follows that schedule directly. It uses a constant 65°C flow temperature.
-- The **constant baseline** holds 21°C day and night with a constant 75°C flow temperature. It gives up the night setback and runs a hotter loop, so it shows what comfort costs without any anticipation.
+- The *setback baseline* follows that schedule directly. It uses a constant 65°C flow temperature.
+- The *constant baseline* holds 21°C day and night with a constant 75°C flow temperature. It gives up the night setback and runs a hotter loop, so it shows what comfort costs without any anticipation.
 
 All other parameters are the same across the three controllers. The evaluation year is not used for training, so it is a held-out test.
 
@@ -233,7 +233,7 @@ All other parameters are the same across the three controllers. The evaluation y
 
 The DRL policy substantially reduces cold periods and morning deficits compared with the setback baseline, and comes close to the constant baseline's comfort.
 
-It also uses the least gas: **9.3% less** than the setback baseline and **14.4% less** than the constant baseline. The saving against the setback baseline is notable because that baseline skips morning recovery entirely, which already lowers its consumption. The DRL policy anticipates the rise and still uses less gas, which is consistent with lower flow targets and therefore lower return temperatures and higher condensing-boiler efficiency. The simulation outputs do not separate delivered heat from boiler efficiency, so the two contributions are not quantified individually.
+It also uses the least gas: 9.3% less than the setback baseline and 14.4% less than the constant baseline. The saving against the setback baseline is notable because that baseline skips morning recovery entirely, which already lowers its consumption. The DRL policy anticipates the rise and still uses less gas, which is consistent with lower flow targets and therefore lower return temperatures and higher condensing-boiler efficiency. The simulation outputs do not separate delivered heat from boiler efficiency, so the two contributions are not quantified individually.
 
 The constant baseline uses 6.0% more gas than the setback baseline. This gap combines the missing night setback and the hotter 75°C loop, so it does not isolate either effect.
 
@@ -243,10 +243,12 @@ The DRL policy's decisions over the year show how it anticipates and responds to
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/policy-response.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/policy-response.svg' | relative_url }}" alt="DRL heating-enable frequency and enabled flow-temperature commands by hour and outdoor temperature." loading="lazy" decoding="async"></a>
-  <figcaption>Joint heating decisions over the annual DRL rollout, including disabled intervals. Bubble area encodes the fraction of decisions enabling heating; colour encodes the median flow command when enabled. Bins span one hour and 1°C. Grey dots mark bins with at least five observations; crosses indicate always OFF. Colour requires at least five enabled observations.</figcaption>
+  <figcaption>Joint heating decisions over the annual DRL rollout, including disabled intervals. Bubble area encodes the fraction of decisions enabling heating; colour encodes the median flow command when enabled. Bins span one hour and 1°C. Grey dots mark bins with at least five observations; crosses indicate always OFF.</figcaption>
 </figure>
 
-Each selected window spans the evening before and the morning of a target change. The DRL policy anticipates the morning target, while the baseline waits for the target to change before starting recovery.
+This first figure shows several interesting behaviors learned by the policy. First, flow temperature and enable decisions seem highly correlated with outdoor temperature, which seem reasonable. Second, the decided flow temperature is kept low most of the time, which is consistent with a more efficient condensing-boiler operation. Third, the policy enables heating even when the room is already above the current target in early morning, which is consistent with anticipation of a future rise.
+
+Then we check control episodes individually. Each selected window spans the evening before and the morning of a target change. The DRL policy anticipates the morning target, while the baseline waits for the target to change before starting recovery.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/anticipation-days-1.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/anticipation-days-1.svg' | relative_url }}" alt="DRL room temperature, target, outdoor temperature, flow command and heating enable around the mornings of 14 January, 20 February and 21 March 2025." loading="lazy" decoding="async"></a>
@@ -258,7 +260,7 @@ Each selected window spans the evening before and the morning of a target change
   <figcaption>Additional examples illustrate overnight preparation and the morning response across seasons.</figcaption>
 </figure>
 
-During anticipation, the room can already exceed the night target while still needing heat for a higher future target. The temperature-error distributions below complement the selected traces without clipping warm deviations to zero.
+These examples illustrate the policy's anticipation capability. During anticipation, the room can already exceed the night target while still needing heat for a higher future target. The temperature-error distributions below complement the selected traces without clipping warm deviations to zero.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/morning-error.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/morning-error.svg' | relative_url }}" alt="Median and boxplot distributions of signed room-minus-target temperature error at 06:00, comparing the baseline and DRL policy by outdoor temperature." loading="lazy" decoding="async"></a>
