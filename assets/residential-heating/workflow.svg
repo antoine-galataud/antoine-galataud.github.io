@@ -21,9 +21,9 @@
       <text x="300" y="85" font-weight="600">Select periods</text>
       <text x="300" y="114">7 days retained</text><text x="300" y="138">672 samples</text>
       <text x="497" y="85" font-weight="600">Calibrate twin</text>
-      <text x="497" y="114">1,735 trials</text><text x="497" y="138">EnergyPlus</text>
-      <text x="694" y="85" font-weight="600">Train PPO</text>
-      <text x="694" y="114">30 million steps</text><text x="694" y="138">40 simulators</text>
+      <text x="497" y="114">OpenStudio</text><text x="497" y="138">EnergyPlus</text>
+      <text x="694" y="85" font-weight="600">Policy training</text>
+      <text x="694" y="114">Ray RLlib</text><text x="694" y="138">PyTorch</text>
       <text x="894" y="85" font-weight="600">Export</text>
       <text x="894" y="114">network</text><text x="894" y="138">+ normalization</text>
     </g>

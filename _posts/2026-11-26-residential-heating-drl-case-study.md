@@ -116,7 +116,24 @@ It is a deliberately simple single-zone model, built without a detailed survey o
   </figcaption>
 </figure>
 
-In a lumped thermal model, temperature response depends on ratios rather than absolute size: the time constant $$\tau=C_{\mathrm{th}}/H_{\mathrm{loss}}$$ and the steady-state temperature rise under constant heating, $$\Delta T_{\mathrm{ss}}=\dot Q_{\mathrm{heat}}/H_{\mathrm{loss}}$$. Here, $$C_{\mathrm{th}}$$ is effective thermal capacity (J/K), $$H_{\mathrm{loss}}$$ is the heat-loss coefficient including envelope and infiltration (W/K), and $$\dot Q_{\mathrm{heat}}$$ is delivered heating power (W). In our automated twin-generation framework, envelope demand and heating supply scale with floor area, while infiltration and thermal mass scale with zone volume and area. Thus, a single-zone surrogate can capture the building's control dynamics when its supply-to-demand ratio and thermal time constant are representative. Its absolute energy use does not directly predict whole-house consumption, which also depends on total heated area and real equipment limits.
+A small zone can stand in for the whole house because, in a lumped thermal model, temperature behavior depends on **ratios**, not absolute size. The zone obeys a simple energy balance:
+
+$$
+C_{\mathrm{th}}\,\frac{dT}{dt} = \dot Q_{\mathrm{heat}} - H_{\mathrm{loss}}\,(T - T_{\mathrm{out}})
+$$
+
+where:
+
+- $$C_{\mathrm{th}}$$ is the effective thermal capacity (J/K), which measures how much heat the zone stores,
+- $$H_{\mathrm{loss}}$$ is the heat-loss coefficient through the envelope and infiltration (W/K),
+- $$\dot Q_{\mathrm{heat}}$$ is the delivered heating power (W).
+
+Two quantities fully describe the response:
+
+- Time constant $$\tau = C_{\mathrm{th}}/H_{\mathrm{loss}}$$: how fast the zone heats up or cools down.
+- Steady-state rise $$\Delta T_{\mathrm{ss}} = \dot Q_{\mathrm{heat}}/H_{\mathrm{loss}}$$: how far above outdoor temperature constant heating can hold it.
+
+Our twin-generation framework scales losses, heating supply and thermal mass with zone size, so these ratios stay the same at any size. A single-zone surrogate therefore reproduces the house's control dynamics. Its absolute energy use does not, because that also depends on the total heated area and real equipment limits.
 
 The calibrated EnergyPlus model is then deliberately simpler than the reconstructed house: a 7.07 × 7.07 × 2.5 m single zone, with equivalent thermal mass, glazing, infiltration and a hydronic radiator/boiler system.
 
@@ -511,9 +528,11 @@ $$
 
 Here, $$T_w$$ is the leaving-water temperature (°C), bounded to 25-55°C in the curves, and $$T_o$$ the outdoor air temperature (°C), bounded to -15-20°C. $$\dot Q_{\mathrm{HP}}\leq\dot Q_{\max}$$ is the heat delivered by the heat pump (W) and $$P_{\mathrm{HP}}$$ its electric input (W). The rating point is $$\dot Q_{\mathrm{ref}}=2.26$$ kW and $$\mathrm{COP}_{\mathrm{ref}}=4$$ at 7°C air and 35°C water. Efficiency is independent of part load above the minimum part-load ratio of 0.25. The backup converts electricity to heat one-to-one: its electric input $$P_{\mathrm{bk}}$$ equals its delivered heat $$\dot Q_{\mathrm{bk}}\leq1.70$$ kW.
 
-The curves expose the lever a controller can use. At 7°C outdoors, raising the water target from 35 to 55°C lowers COP from 4.0 to 2.7 and capacity from 2.26 to 2.04 kW. At -5°C and 55°C, the heat pump delivers at most 1.49 kW at COP 2.3; the backup covers the rest.
+Heat-pump curves expose the lever a policy can learn to use: at 7°C outdoors, raising the water target from 35 to 55°C lowers COP from 4.0 to 2.7 and capacity from 2.26 to 2.04 kW. At -5°C and 55°C, the heat pump delivers at most 1.49 kW at COP 2.3; the backup covers the rest.
 
-Equipment sizing comes from nameplate-type data and stays fixed: an 8 kW heat pump and a 6 kW backup for the whole house, scaled by the surrogate's share of the house (0.283). This heat pump is deliberately undersized for the zone, which favors backup use. Two rule-based baselines bracket common practice: a fixed 55°C water target, a conservative setting for radiators designed for a boiler, and an outdoor-air reset curve. The case tests whether the policy learns to balance comfort and efficiency by raising heat-pump COP.
+Equipment sizing comes from nameplate-type data and stays fixed: an 8 kW heat pump and a 6 kW backup for the whole house, scaled by the surrogate's share of the house (0.283).
+
+Two rule-based baselines are developed and used, reflecting common practices in dimensioning and control: one with a fixed 55°C water target, the other with an outdoor-air reset curve. The case tests whether the policy learns to balance comfort and efficiency by raising heat-pump COP, and compares it with the baselines.
 
 The changes from the gas configuration are few:
 
