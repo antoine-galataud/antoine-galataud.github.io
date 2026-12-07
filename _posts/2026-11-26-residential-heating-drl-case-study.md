@@ -6,7 +6,7 @@ categories: "ai hvac control"
 comments: true
 use_math: true
 author: Antoine Galataud
-description: "From simulation to my boiler: building a learning heating controller."
+description: "A detailed workflow for residential heating system optimization that extends beyond simulation"
 ---
 
 <link rel="stylesheet" href="{{ '/assets/residential-heating/article.css' | relative_url }}">
