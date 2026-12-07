@@ -544,11 +544,9 @@ The changes from the gas configuration are few:
 | Energy term in the reward | Gas input | Heating electricity, $$P_{\mathrm{HP},t}+P_{\mathrm{bk},t}$$ |
 | Observations, other reward terms, network, PPO settings | Reference | Unchanged |
 
-The start indicator $$c_t$$ applies the same 1 W threshold to heating electricity. The two calibration parameter templates differ only in plant type and metered fuel.
-
 ### Recalibration against indoor temperature
 
-The heat-pump twin is recalibrated on the same measured week, with the same search ranges and the same replayed room targets and flow-temperature schedule, which now drives the heat-pump water target. The search evaluates 1973 parameter combinations.
+The heat-pump twin is recalibrated on the same measured week, with the same search ranges and the same replayed room targets and flow-temperature schedule, which now drives the heat-pump water target. The search automatically evaluates thousands of parameter combinations.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/hp-twin-fit.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/hp-twin-fit.svg' | relative_url }}" alt="Measured room temperature over seven days with the heat-pump and gas-boiler twins, which nearly overlap." loading="lazy" decoding="async"></a>
@@ -564,11 +562,11 @@ The heat-pump twin is recalibrated on the same measured week, with the same sear
 | Nominal infiltration, air changes/h | 1.40 | 1.00 |
 | Equivalent emitter capacity, kW | 3.90 | 3.60 |
 
-The fits are practically identical, but the parameters differ: lower envelope resistances are offset by lower infiltration and higher internal gains. As noted for the gas twin, one week of room temperature constrains the thermal response without identifying unique physical properties. The measured week was heated by the gas boiler, so the heat-pump twin is a plausible heat-pump-heated counterpart with the same observed response; it does not identify a real installation. The policy is trained on this calibrated model.
+The fits are practically identical, but the parameters differ: lower envelope resistances are offset by lower infiltration and higher internal gains. As noted for the gas twin, one week of room temperature constrains the thermal response without identifying unique physical properties. The measured week was heated by the gas boiler, so the heat-pump twin is a plausible counterpart with the same observed response; it does not identify a real installation. The policy is trained on this calibrated model.
 
 ### Annual heat-pump evaluation
 
-Training reuses the gas setup: 40 runners, 30M steps, 2 h 48 min of wall time. The annual rollout uses the same 2025 weather and 18/21°C schedule as the gas evaluation. The DRL policy is compared with two baselines on the same schedule:
+Training reuses the gas setup (40 runners, 30M steps). The annual rollout uses the same 2025 weather and 18/21°C schedule as the gas evaluation. The DRL policy is compared with two baselines on the same schedule:
 
 - **Fixed:** a constant 55°C water target.
 - **Outdoor reset:** an EnergyPlus outdoor-air reset setpoint manager, interpolating the water target linearly from 55°C at 0°C outdoors to 35°C at 16°C, held constant beyond. Lower curves degraded comfort markedly and were discarded.
