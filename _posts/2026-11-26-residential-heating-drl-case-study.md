@@ -120,7 +120,7 @@ In a lumped thermal model, temperature response depends on ratios rather than ab
 
 The calibrated EnergyPlus model is then deliberately simpler than the reconstructed house: a 7.07 × 7.07 × 2.5 m single zone, with equivalent thermal mass, glazing, infiltration and a hydronic radiator/boiler system.
 
-Room temperature is its calibration target. Measured room targets and flow-temperature schedules are supplied as inputs. Occupancy is approximated from comfort/setback targets, without a separate occupancy measurement.
+Room temperature is the main calibration target. Measured room targets and flow-temperature schedules are supplied as inputs. Occupancy is approximated from comfort/setback targets, without a separate occupancy measurement.
 
 For each of the $$N$$ paired samples, the simulated zone temperature $$\widehat T_i(\theta)$$ (°C) under parameter vector $$\theta$$ should match the measured room temperature $$T_i$$ (°C). An optimizer searches $$\theta$$, running one simulation per evaluated parameter combination, to minimize this temperature error.
 
@@ -150,7 +150,7 @@ $$
 \mathrm{NMBE}=100\frac{N^{-1}\sum_{i=1}^{N}e_i}{\overline T_{\mathrm{meas}}}.
 $$
 
-The fitted parameters are listed below. The model is a **surrogate** for the thermal dynamics of the room where the thermostat is placed. The fitted parameters reproduce the observed temperature response, but not necessarily the actual physical properties. For instance, high resistance, high infiltration and larger effective storage could compensate for one another.
+The fitted parameters are listed below. The model is a surrogate for the thermal dynamics of the room where the thermostat is placed. The fitted parameters reproduce the observed temperature response, but not necessarily the actual physical properties. For instance, high resistance, high infiltration and larger effective storage could compensate for one another.
 
 | Equivalent fitted parameter | Best value |
 | --- | ---: |
