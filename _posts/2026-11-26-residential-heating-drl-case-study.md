@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Optimizing heating consumption in a residential setup: a case study"
-date: 2026-11-26 12:00:00 +0100
+date: 2026-12-07 12:00:00 +0100
 categories: "ai hvac control"
 comments: true
 use_math: true
@@ -52,7 +52,7 @@ These attributes come from administrative and energy-certificate records, withou
 
 ## A thermostat that can also embed custom controls
 
-Those measurements come from a custom thermostat, which replaces the existing one and adds instrumentation and boiler control. It is built around a Raspberry Pi Compute Module 5. An isolated eBUS adapter reads boiler measurements and writes the heating-enable state and flow-temperature target. The interface remains available on the local network and on a touchscreen.
+We introduce here a custom thermostat, which replaces the existing one and adds instrumentation and boiler control. It is built around a Raspberry Pi Compute Module 5. An isolated eBUS adapter reads boiler measurements and writes the heating-enable state and flow-temperature target. The interface remains available on the local network and on a touchscreen.
 
 | Component | Role and relevant specification |
 | --- | --- |
@@ -74,7 +74,7 @@ The sensor sits in a separate, ventilated pod, rather than in the warm electroni
   <figcaption>KiCad assembly view of the integration design.</figcaption>
 </figure>
 
-On the right, a KiCad assembly view of the integration design. The carrier board holds the Compute Module 5, the eBUS adapter and the display connector. The sensor pod is not shown.
+On the right, the carrier board design that holds the Compute Module 5, the eBUS adapter and the display connector. The sensor pod is not shown.
 
 ### Measurements and controls
 
@@ -513,7 +513,7 @@ Here, $$T_w$$ is the leaving-water temperature (°C), bounded to 25-55°C in the
 
 The curves expose the lever a controller can use. At 7°C outdoors, raising the water target from 35 to 55°C lowers COP from 4.0 to 2.7 and capacity from 2.26 to 2.04 kW. At -5°C and 55°C, the heat pump delivers at most 1.49 kW at COP 2.3; the backup covers the rest.
 
-Equipment sizing comes from nameplate-type data and stays fixed: an 8 kW heat pump and a 6 kW backup for the whole house, scaled by the surrogate's share of the house (0.283). This heat pump is deliberately undersized for the zone, and the baseline holds a fixed 55°C water target, a conservative setting for radiators designed for a boiler. Both choices favor backup use. The case tests whether the policy learns to balance comfort and efficiency by raising heat-pump COP.
+Equipment sizing comes from nameplate-type data and stays fixed: an 8 kW heat pump and a 6 kW backup for the whole house, scaled by the surrogate's share of the house (0.283). This heat pump is deliberately undersized for the zone, which favors backup use. Two rule-based baselines bracket common practice: a fixed 55°C water target, a conservative setting for radiators designed for a boiler, and an outdoor-air reset curve. The case tests whether the policy learns to balance comfort and efficiency by raising heat-pump COP.
 
 The changes from the gas configuration are few:
 
@@ -549,43 +549,48 @@ The fits are practically identical, but the parameters differ: lower envelope re
 
 ### Annual heat-pump evaluation
 
-Training reuses the gas setup: 40 runners, 30M steps, 2 h 48 min of wall time. The annual rollout uses the same 2025 weather and 18/21°C schedule as the gas evaluation, against the fixed 55°C baseline.
+Training reuses the gas setup: 40 runners, 30M steps, 2 h 48 min of wall time. The annual rollout uses the same 2025 weather and 18/21°C schedule as the gas evaluation. The DRL policy is compared with two baselines on the same schedule:
+
+- **Fixed:** a constant 55°C water target.
+- **Outdoor reset:** an EnergyPlus outdoor-air reset setpoint manager, interpolating the water target linearly from 55°C at 0°C outdoors to 35°C at 16°C, held constant beyond. Lower curves degraded comfort markedly and were discarded.
 
 <div class="hs-table" markdown="1" role="region" aria-label="Annual simulated heat-pump performance" tabindex="0">
 
-| Annual single-zone simulation | Baseline | DRL policy | Change |
-| --- | ---: | ---: | ---: |
-| Water target | 55°C | Policy-decided | - |
-| Median water target while the heat pump runs | 55°C | 36°C | - |
-| Heating electricity, kWh | 2157 | 1369 | -36.5% |
-| Heat-pump electricity, kWh | 1610 | 1256 | -22.0% |
-| Backup electricity, kWh | 547 | 114 | -79.2% |
-| Backup share of heating electricity | 25.4% | 8.3% | - |
-| Delivered heat, kWh | 4855 | 4818 | -0.8% |
-| Annual heat-pump COP | 2.68 | 3.75 | +40.0% |
-| Annual system COP, backup included | 2.25 | 3.52 | +56.4% |
-| Backup operating time, h | 937 | 118 | - |
-| Deficit beyond 0.1 K, K·h | 763.2 | 32.3 | - |
-| Mean deficit at 06:00, K | 1.378 | 0.214 | - |
+| Annual single-zone simulation | Fixed | Outdoor reset | DRL policy | DRL vs fixed | DRL vs reset |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Water target | 55°C | 55-35°C | Policy-decided | - | - |
+| Median water target while the heat pump runs | 55°C | 41°C | 36°C | - | - |
+| Heating electricity, kWh | 2157 | 1758 | 1369 | -36.5% | -22.1% |
+| Heat-pump electricity, kWh | 1610 | 1409 | 1256 | -22.0% | -10.9% |
+| Backup electricity, kWh | 547 | 349 | 114 | -79.2% | -67.5% |
+| Backup share of heating electricity | 25.4% | 19.8% | 8.3% | - | - |
+| Delivered heat, kWh | 4855 | 4805 | 4818 | -0.8% | +0.3% |
+| Annual heat-pump COP | 2.68 | 3.16 | 3.75 | +40.0% | +18.5% |
+| Annual system COP, backup included | 2.25 | 2.73 | 3.52 | +56.4% | +28.7% |
+| Backup operating time, h | 937 | 656 | 118 | - | - |
+| Deficit beyond 0.1 K, K·h | 763.2 | 854.5 | 32.3 | - | - |
+| Mean deficit at 06:00, K | 1.378 | 1.378 | 0.214 | - | - |
 
 </div>
 
-The DRL policy uses **36.5% less heating electricity** and nearly eliminates cold periods. Backup electricity falls by 79%, from a quarter to 8% of heating electricity. Heat-pump electricity also falls, by 22%, although the heat pump delivers 9% more heat: the policy runs at lower water temperature, and full-load operation drops from 41% to 5% of December-February running time.
+The outdoor-reset curve already captures part of the efficiency gain. It lowers the water target in mild weather, raising heat-pump COP from 2.68 to 3.16 and cutting heating electricity by 18.5% relative to the fixed target. Comfort degrades slightly: lower water temperatures slow the morning recovery, and the deficit grows from 763 to 855 K·h.
 
-The saving comes from efficiency: delivered heat is almost unchanged (-0.8%). We compare annual COPs, i.e. seasonal performance factors over the year:
+The DRL policy uses **36.5% less heating electricity than the fixed baseline and 22.1% less than the outdoor reset**, and nearly eliminates cold periods. Backup electricity falls to 8% of heating electricity, against 25% and 20% for the baselines. Heat-pump electricity also falls, although the heat pump delivers more heat: the policy runs at lower water temperature, and full-load operation drops to 5% of December-February running time, against 41% (fixed) and 38% (reset).
+
+The saving comes from efficiency: delivered heat is almost unchanged across the three controllers (within 1%). We compare annual COPs, i.e. seasonal performance factors over the year:
 
 $$
 \overline{\mathrm{COP}}_{\mathrm{HP}}=\frac{\sum_t \dot Q_{\mathrm{HP},t}}{\sum_t P_{\mathrm{HP},t}},\qquad
 \overline{\mathrm{COP}}_{\mathrm{sys}}=\frac{\sum_t \left(\dot Q_{\mathrm{HP},t}+\dot Q_{\mathrm{bk},t}\right)}{\sum_t \left(P_{\mathrm{HP},t}+P_{\mathrm{bk},t}\right)}
 $$
 
-Sums run over the 15-minute time steps $$t$$ of the year. The simulation reports electricity but not delivered heat, so we rebuild $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, the EnergyPlus formulation, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year. The annual heat-pump COP rises from 2.68 to 3.75 (+40%), and the system COP from 2.25 to 3.52. For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64, a 36% reduction that accounts for nearly all of the 36.5% saving.
+Sums run over the 15-minute time steps $$t$$ of the year. The simulation reports electricity but not delivered heat, so we rebuild $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, the EnergyPlus formulation, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baseline, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node. Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all three runs. For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings.
 
-Most of the baseline's backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, capacity-limited heat pump). The policy instead keeps a shallow setback: from November to March, the median nightly minimum is 20.3°C, and reheating runs slowly at low water temperature. Over the same months, the room averages 20.7°C at 06:00 under the policy, against 18.6°C under the baseline. Night electricity rises (383 vs 12 kWh), but daytime electricity falls further (986 vs 2145 kWh).
+Most of the fixed baseline's backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, capacity-limited heat pump). Under the outdoor reset, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both baselines start the occupied period from the setback: from November to March, the room averages 18.6°C (fixed) and 18.8°C (reset) at 06:00. The policy instead keeps a shallow setback: over the same months, the median nightly minimum is 20.3°C, the room averages 20.7°C at 06:00, and reheating runs slowly at low water temperature. Night electricity rises (383 kWh, against 12 and 3 kWh), but daytime electricity falls further (986 kWh, against 2145 and 1755 kWh).
 
 ### Anticipation and backup avoidance: examples
 
-As with the boiler, the policy anticipates the morning rise. It starts early and uses low water targets, avoiding a late, hot recovery; this is consistent with COP falling as water temperature rises.
+As with the boiler, the policy anticipates the morning rise. It starts early and uses low water targets, avoiding a late, hot recovery; this is consistent with COP falling as water temperature rises. The examples below use the fixed 55°C baseline.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/hp-backup-days.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/hp-backup-days.svg' | relative_url }}" alt="Room temperature and stacked heat-pump and backup electric power for the baseline and DRL policy on 14 and 9 January 2025." loading="lazy" decoding="async"></a>
@@ -597,7 +602,7 @@ On cold days, the policy sometimes selects water targets above 55°C, almost alw
 ### What transfers to heat pumps
 
 - **Equipment dynamics are learnable across plant types.** The same observations, reward structure and PPO settings produced plant-specific behavior (low water temperature, shallow setback, backup avoidance) without plant-specific rules.
-- **Manual changes are small.** Model template swap and action range adaptation are the main changes.
+- **Manual adaptation is small.** Model template swap and action range adaptation are the main changes.
 - **Sizing parameters are retrievable, then fixed.** Heat-pump and backup capacities, rating COP and the number and type of emitters come from nameplates or installer documents. Calibration then adjusts only envelope and emitter equivalents, so learning stays bound to a plausible model of the actual installation.
 - **Automation needs only two capabilities.** As in the boiler case: a room-temperature measurement, and a way to set the water target and enable heating. A connected thermostat or a small gateway on the supply equipment's control interface can provide both.
 
@@ -651,9 +656,9 @@ $$
 E_{\mathrm{DC}}=t_{\mathrm{run}}P_{\mathrm{IT}}\mathrm{PUE}
 $$
 
-Here, $$t_{\mathrm{run}}$$ is training duration (h), $$P_{\mathrm{IT}}$$ the allocated IT power (kW), PUE the dimensionless data-centre power-usage effectiveness, $$E_{\mathrm{DC}}$$ the attributed facility energy (kWh). For a 2.5 hour allowance, we assume 0.3-0.6 kW of allocated IT power and PUE 1.2, giving 0.9-1.8 kWh. This must be multiplied by the number of training runs, which was 2 in this case (boiler and heat pump). The total is therefore 1.8-3.6 kWh.
+Here, $$t_{\mathrm{run}}$$ is training duration (h), $$P_{\mathrm{IT}}$$ the allocated IT power (kW), PUE the dimensionless data-centre power-usage effectiveness, $$E_{\mathrm{DC}}$$ the attributed facility energy (kWh). For a ~2.5 hour allowance, we assume 0.3-0.6 kW of allocated IT power and PUE 1.2, giving 0.9-1.8 kWh. This must be multiplied by the number of training runs, which was 2 in this case (boiler and heat pump). The total is therefore 1.8-3.6 kWh.
 
-The custom thermostat's main consumer is the Compute Module 5. Based on idle readings, we assume an average draw of 2.5 W, about 22 kWh per year.
+The custom thermostat's main consumer is the Compute Module 5, then the touchscreen. Based on idle readings, we assume an average draw of 2.5W, about 22kWh per year.
 
 This estimate excludes:
 - energy used for envelope printing and custom carrier board provisioning, as well as other manufacturing and shipping emissions. These are non-recurring, one-time costs, but they are not negligible. The custom thermostat is a prototype, and a production version should have both lower runtime power draw and lower manufacturing emissions.
