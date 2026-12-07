@@ -6,20 +6,20 @@ categories: "ai hvac control"
 comments: true
 use_math: true
 author: Antoine Galataud
-description: "From a replacement thermostat to a calibrated simulator and a locally deployed reinforcement-learning policy: what improved, what did not, and what the gas data can actually establish."
+description: "From simulation to my boiler: building a learning heating controller."
 ---
 
 <link rel="stylesheet" href="{{ '/assets/residential-heating/article.css' | relative_url }}">
 
 <div class="heating-study" markdown="1">
 
-Residential heating is a major energy consumer in many countries. In France, space heating accounts for **about two-thirds of residential final energy consumption** ([SDES](https://www.statistiques.developpement-durable.gouv.fr/consommation-denergie-par-usage-du-residentiel)). With the residential sector representing roughly 30% of national final energy consumption ([SDES, *Chiffres clés de l'énergie*](https://www.statistiques.developpement-durable.gouv.fr/chiffres-cles-de-lenergie-edition-2024)), residential heating alone amounts to **about 20% of national final energy consumption**. 
+Space heating accounts for about two-thirds of residential energy consumption in France, roughly one-fifth of the country’s total final energy consumption ([SDES, *Chiffres clés de l'énergie*](https://www.statistiques.developpement-durable.gouv.fr/chiffres-cles-de-lenergie-edition-2024)). Improving how heating systems are controlled could therefore matter at scale. I wanted to explore what that means in practice, starting with my own home.
 
-The control strategy of a heating system affects both comfort and energy efficiency. Many residential systems still rely on on/off thermostatic control around a temperature threshold, sometimes combined with a time schedule.
+I replaced my thermostat with a custom controller trained in simulation. It now runs locally, deciding every 15 minutes whether to request heating and what water temperature to ask from the boiler. The aim is to anticipate when warmth will be needed and deliver it efficiently, while keeping everyday controls simple for the household.
 
-This case study replaces a residential thermostat, identifies a thermal model from measurements, trains a deep reinforcement-learning (DRL) policy in simulation, and runs that policy locally. In simulation, the policy outperforms both a setback schedule and a constant-temperature baseline. In the house, it controls a condensing gas boiler and is compared with on/off control.
+This article follows the complete experiment: instrumenting the installation, identifying a compact thermal model from measurements, training a control policy and deploying it in an occupied home.
 
-We then transpose the approach to a heat pump in simulation, and discuss scalability and integration with other energy signals.
+Finally, I explore the same workflow with a simulated heat pump, and discuss what it would take to extend the approach to other homes and heating systems.
 
 ## The house and the heating system
 
@@ -52,7 +52,7 @@ These attributes come from administrative and energy-certificate records, withou
 
 ## A thermostat that can also embed custom controls
 
-We introduce here a custom thermostat, which replaces the existing one and adds instrumentation and boiler control. It is built around a Raspberry Pi Compute Module 5. An isolated eBUS adapter reads boiler measurements and writes the heating-enable state and flow-temperature target. The interface remains available on the local network and on a touchscreen.
+I introduce here a custom thermostat, which replaces the existing one and adds instrumentation and boiler control. It is built around a Raspberry Pi Compute Module 5. An isolated eBUS adapter reads boiler measurements and writes the heating-enable state and flow-temperature target. The interface remains available on the local network and on a touchscreen.
 
 | Component | Role and relevant specification |
 | --- | --- |
@@ -133,7 +133,7 @@ Two quantities fully describe the response:
 - Time constant $$\tau = C_{\mathrm{th}}/H_{\mathrm{loss}}$$: how fast the zone heats up or cools down.
 - Steady-state rise $$\Delta T_{\mathrm{ss}} = \dot Q_{\mathrm{heat}}/H_{\mathrm{loss}}$$: how far above outdoor temperature constant heating can hold it.
 
-Our twin-generation framework scales losses, heating supply and thermal mass with zone size, so these ratios stay the same at any size. A single-zone surrogate therefore reproduces the house's control dynamics. Its absolute energy use does not, because that also depends on the total heated area and real equipment limits.
+Our twin-generation framework scales losses, heating supply and thermal mass with zone size, so these ratios stay the same at any size. A single-zone surrogate can approximate the dominant temperature response when these ratios and the relevant heating dynamics are represented adequately.
 
 The calibrated EnergyPlus model is then deliberately simpler than the reconstructed house: a 7.07 × 7.07 × 2.5 m single zone, with equivalent thermal mass, glazing, infiltration and a hydronic radiator/boiler system.
 
@@ -252,7 +252,7 @@ All other parameters are the same across the three controllers. The evaluation y
 
 The DRL policy substantially reduces cold periods and morning deficits compared with the setback baseline, and comes close to the constant baseline's comfort.
 
-It also uses the least gas: 9.3% less than the setback baseline and 14.4% less than the constant baseline. The saving against the setback baseline is notable because that baseline skips morning recovery entirely, which already lowers its consumption. The DRL policy anticipates the rise and still uses less gas, which is consistent with lower flow targets and therefore lower return temperatures and higher condensing-boiler efficiency. The simulation outputs do not separate delivered heat from boiler efficiency, so the two contributions are not quantified individually.
+It also uses the least gas: 9.3% less than the setback baseline and 14.4% less than the constant baseline. The saving against the setback baseline is notable because that baseline does not anticipate recovery at all, which already lowers its consumption. The DRL policy anticipates the rise and still uses less gas, which is consistent with lower flow targets and therefore lower return temperatures and higher condensing-boiler efficiency. The simulation outputs do not separate delivered heat from boiler efficiency, so the two contributions are not quantified individually.
 
 The constant baseline uses 6.0% more gas than the setback baseline. This gap combines the missing night setback and the hotter 75°C loop, so it does not isolate either effect.
 
@@ -267,7 +267,7 @@ The DRL policy's decisions over the year show how it anticipates and responds to
 
 This first figure shows several interesting behaviors learned by the policy. First, flow temperature and enable decisions seem highly correlated with outdoor temperature, which seem reasonable. Second, the decided flow temperature is kept low most of the time, which is consistent with a more efficient condensing-boiler operation. Third, the policy enables heating even when the room is already above the current target in early morning, which is consistent with anticipation of a future rise.
 
-Then we check control episodes individually. Each selected window spans the evening before and the morning of a target change. The DRL policy anticipates the morning target, while the baseline waits for the target to change before starting recovery.
+Then let's check control episodes individually. Each selected window spans the evening before and the morning of a target change. The DRL policy anticipates the morning target, while the baseline waits for the target to change before starting recovery.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/anticipation-days-1.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/anticipation-days-1.svg' | relative_url }}" alt="DRL room temperature, target, outdoor temperature, flow command and heating enable around the mornings of 14 January, 20 February and 21 March 2025." loading="lazy" decoding="async"></a>
@@ -583,14 +583,14 @@ The outdoor-reset curve already captures part of the efficiency gain. It lowers 
 
 The DRL policy uses **36.5% less heating electricity than the fixed baseline and 22.1% less than the outdoor reset**, and nearly eliminates cold periods. Backup electricity falls to 8% of heating electricity, against 25% and 20% for the baselines. Heat-pump electricity also falls, although the heat pump delivers more heat: the policy runs at lower water temperature, and full-load operation drops to 5% of December-February running time, against 41% (fixed) and 38% (reset).
 
-The saving comes from efficiency: delivered heat is almost unchanged across the three controllers (within 1%). We compare annual COPs, i.e. seasonal performance factors over the year:
+The saving comes from efficiency: delivered heat is almost unchanged across the three controllers (within 1%). I compare annual COPs, i.e. seasonal performance factors over the year:
 
 $$
 \overline{\mathrm{COP}}_{\mathrm{HP}}=\frac{\sum_t \dot Q_{\mathrm{HP},t}}{\sum_t P_{\mathrm{HP},t}},\qquad
 \overline{\mathrm{COP}}_{\mathrm{sys}}=\frac{\sum_t \left(\dot Q_{\mathrm{HP},t}+\dot Q_{\mathrm{bk},t}\right)}{\sum_t \left(P_{\mathrm{HP},t}+P_{\mathrm{bk},t}\right)}
 $$
 
-Sums run over the 15-minute time steps $$t$$ of the year. The simulation reports electricity but not delivered heat, so we rebuild $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, the EnergyPlus formulation, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baseline, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node. Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all three runs. For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings.
+Sums run over the 15-minute time steps $$t$$ of the year. The simulation reports electricity but not delivered heat, so let's rebuild $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, the EnergyPlus formulation, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baseline, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node. Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all three runs. For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings.
 
 Most of the fixed baseline's backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, capacity-limited heat pump). Under the outdoor reset, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both baselines start the occupied period from the setback: from November to March, the room averages 18.6°C (fixed) and 18.8°C (reset) at 06:00. The policy instead keeps a shallow setback: over the same months, the median nightly minimum is 20.3°C, the room averages 20.7°C at 06:00, and reheating runs slowly at low water temperature. Night electricity rises (383 kWh, against 12 and 3 kWh), but daytime electricity falls further (986 kWh, against 2145 and 1755 kWh).
 
@@ -620,7 +620,7 @@ On cold days, the policy sometimes selects water targets above 55°C, almost alw
 
 The occupants' main feedback concerns the morning: with the DRL policy, the room is at target when they get up. They also found the house comfortable throughout the day, with fewer "hot then cold" sensations.
 
-The logs are consistent with this. We consider daytime periods (08:00-22:00) with a steady target of at least 19°C, excluding the first two hours after any target change. Under the DRL policy, the median daily range of room temperature minus target is 0.72 K, against 0.96 K under the on/off baseline. The room exceeds the target by more than 0.3 K during 8% of these samples under the DRL policy and 26% under on/off control, while the time more than 0.3 K below target is the same (7%). With a 70°C flow, the radiators keep releasing heat after the burner stops, so the room overshoots before cooling down; lower flow targets deliver heat more gradually. The baseline currently covers four milder days, so these figures are indicative.
+The logs are consistent with this. Consider daytime periods (08:00-22:00) with a steady target of at least 19°C, excluding the first two hours after any target change. Under the DRL policy, the median daily range of room temperature minus target is 0.72 K, against 0.96 K under the on/off baseline. The room exceeds the target by more than 0.3 K during 8% of these samples under the DRL policy and 26% under on/off control, while the time more than 0.3 K below target is the same (7%). With a 70°C flow, the radiators keep releasing heat after the burner stops, so the room overshoots before cooling down; lower flow targets deliver heat more gradually. The baseline currently covers four milder days, so these figures are indicative.
 
 After discussing whether to revert to basic on/off control for the rest of the winter, all occupants agreed that the DRL policy was preferable.
 
@@ -681,9 +681,9 @@ $$
 E_{\mathrm{DC}}=t_{\mathrm{run}}P_{\mathrm{IT}}\mathrm{PUE}
 $$
 
-Here, $$t_{\mathrm{run}}$$ is training duration (h), $$P_{\mathrm{IT}}$$ the allocated IT power (kW), PUE the dimensionless data-centre power-usage effectiveness, $$E_{\mathrm{DC}}$$ the attributed facility energy (kWh). For a ~2.5 hour allowance, we assume 0.3-0.6 kW of allocated IT power and PUE 1.2, giving 0.9-1.8 kWh. This must be multiplied by the number of training runs, which was 2 in this case (boiler and heat pump). The total is therefore 1.8-3.6 kWh.
+Here, $$t_{\mathrm{run}}$$ is training duration (h), $$P_{\mathrm{IT}}$$ the allocated IT power (kW), PUE the dimensionless data-centre power-usage effectiveness, $$E_{\mathrm{DC}}$$ the attributed facility energy (kWh). For a ~2.5 hour allowance, I assume 0.3-0.6 kW of allocated IT power and PUE 1.2, giving 0.9-1.8 kWh. This must be multiplied by the number of training runs, which was 2 in this case (boiler and heat pump). The total is therefore 1.8-3.6 kWh.
 
-The custom thermostat's main consumer is the Compute Module 5, then the touchscreen. Based on idle readings, we assume an average draw of 2.5W, about 22kWh per year.
+The custom thermostat's main consumer is the Compute Module 5, then the touchscreen. Based on idle readings, I assume an average draw of 2.5W, about 22kWh per year.
 
 This estimate excludes:
 - energy used for envelope printing and custom carrier board provisioning, as well as other manufacturing and shipping emissions. These are non-recurring, one-time costs, but they are not negligible. The custom thermostat is a prototype, and a production version should have both lower runtime power draw and lower manufacturing emissions.
