@@ -59,7 +59,7 @@ Those measurements come from a custom thermostat, which replaces the existing on
 | Raspberry Pi Compute Module 5 | Local application and inference; four Cortex-A76 cores at 2.4 GHz. |
 | Sensirion SHT45, Adafruit breakout | I²C room temperature and relative humidity; manufacturer typical accuracy **±0.1°C from 5-60°C**, **±1% RH from 20-70% RH**. |
 | eBUS Adapter Shield C6 | ESP32-C6 interface with galvanic isolation; USB serial connection to the host. |
-| Raspberry Pi Touch Display 2 | Optional 5-inch, 720 × 1280-pixel touchscreen, rotated for landscape use. |
+| Raspberry Pi Touch Display 2 | 5-inch, 720 × 1280-pixel touchscreen. |
 | Custom carrier and printed enclosure | Integration design for a Compute Module 5, display, adapter and separate sensor pod. |
 
 <figure class="hs-aside hs-left">
