@@ -315,24 +315,24 @@ Manual changes remain in the daily comfort calculation. They can introduce a new
 
 ### Anticipating a scheduled change: a comparison
 
-Two mornings illustrate the difference between the controllers, one under initial on/off operation and one under the DRL policy. The on/off controller waits for the target to change before starting recovery; the DRL policy anticipates the scheduled rise.
+Two mornings with similar overnight weather illustrate the difference between the controllers: one under the 70°C on/off baseline and one under the DRL policy. The on/off controller waits for the target to change before starting recovery; the DRL policy anticipates the scheduled rise.
 
 <figure class="hs-wide">
-  <a href="{{ '/assets/residential-heating/morning-traces.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/morning-traces.svg' | relative_url }}" alt="The on/off example begins recovery after its morning target rise; the DRL policy heats before its announced rise." loading="lazy" decoding="async"></a>
-  <figcaption>Anticipation illustration: on 13 November, the target rises at 06:00 with a 1.61 K deficit. On 24 November, the 07:00 rise finds the room at 19.90°C for a 20°C target.</figcaption>
+  <a href="{{ '/assets/residential-heating/morning-traces.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/morning-traces.svg' | relative_url }}" alt="The on/off controller enables heating at its 06:00 target rise with a fixed 70°C flow target; the DRL policy enables heating from 02:30, before its 07:00 rise, and raises the flow target in steps." loading="lazy" decoding="async"></a>
+  <figcaption>Anticipation illustration. Mean outdoor temperature between 00:00 and 07:00 is 1.5°C on 7 December and 1.6°C on 24 November. On 7 December, the target rises at 06:00 with a 1.57 K deficit. On 24 November, the 07:00 rise finds the room at 19.90°C for a 20°C target. Shading shows the controller's heating-enable decision.</figcaption>
 </figure>
 
-On 13 November, the room is 18.39°C when the target becomes 20°C. The basic controller reacts after the change; the room takes about 3 h 40 min to reach within 0.1 K for two consecutive five-minute samples.
+On 7 December, the room is 18.43°C when the target becomes 20°C. The on/off controller enables heating at the change, at a fixed 70°C flow target. The room comes within 0.1 K for two consecutive five-minute samples after 1 h 15 min, then overshoots to 20.38°C at 07:50.
 
-On 24 November, the policy heats before the scheduled rise. The room is already within approximately 0.1 K at the first new-target sample. That day is much colder than the calibration week: outdoor temperature ranges from 1.2 to 6.0°C, with a daily mean of 3.9°C.
+On 24 November, the policy enables heating at 02:30 and raises the flow target in steps, from 47°C to 65°C at the scheduled rise. The room is already within approximately 0.1 K at the first new-target sample. That day is much colder than the calibration week: outdoor temperature ranges from 1.2 to 6.0°C, with a daily mean of 3.9°C.
 
 The policy therefore anticipates a scheduled change in conditions colder than the calibration week. The following mornings check that this behavior repeats.
 
 ### More examples of morning anticipation
 
 <figure class="hs-wide">
-  <a href="{{ '/assets/residential-heating/anticipation-mornings.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/anticipation-mornings.svg' | relative_url }}" alt="Three consecutive DRL-policy mornings: each preheat starts about four hours before the 07:00 rise, and the flow target steps up gradually while return temperature stays near 40 degrees." loading="lazy" decoding="async"></a>
-  <figcaption>25-27 November, DRL policy. Top: room temperature and target; shading spans the first heating request to the 07:00 rise (dotted). Bottom: policy flow target, return temperature while firing, and five-minute flame samples.</figcaption>
+  <a href="{{ '/assets/residential-heating/anticipation-mornings.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/anticipation-mornings.svg' | relative_url }}" alt="Three consecutive DRL-policy mornings: each preheat starts about four hours before the 07:00 rise, heating stays enabled through the rise, and the flow target steps up gradually from 47 degrees." loading="lazy" decoding="async"></a>
+  <figcaption>25-27 November, DRL policy. Top: room temperature and target; shading spans the first heating request to the 07:00 rise (dotted). Bottom: policy flow target; shading shows the policy's heating-enable decision.</figcaption>
 </figure>
 
 <div class="hs-table" markdown="1" role="region" aria-label="DRL-policy morning preheat" tabindex="0">
