@@ -67,7 +67,7 @@ Those measurements come from a custom thermostat, which replaces the existing on
   <figcaption>Enclosure CAD. The pod separates the room sensor from the processor and display. This design was used for all measurements and controls in this case study.</figcaption>
 </figure>
 
-The sensor sits in a **separate, ventilated pod**, rather than in the warm electronics cavity. The narrow connection and sealed cable passage are intended to reduce conductive heating and warm-air contamination. Temperature sensor accuracy was also checked against two other local references (Siemens REV24 and Shelly Gen3 H&T).
+The sensor sits in a separate, ventilated pod, rather than in the warm electronics cavity. The narrow connection and sealed cable passage are intended to reduce conductive heating and warm-air contamination. Temperature sensor accuracy was also checked against two other local references (Siemens REV24 and Shelly Gen3 H&T).
 
 <figure class="hs-aside hs-right">
   <a href="{{ '/assets/residential-heating/carrier-board.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/carrier-board.svg' | relative_url }}" alt="KiCad carrier-board assembly drawing, including compute-module, display and sensor connections." loading="lazy" decoding="async"></a>
