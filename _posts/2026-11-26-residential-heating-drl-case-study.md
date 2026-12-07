@@ -585,11 +585,6 @@ Most of the baseline's backup use is morning recovery: 67% of it occurs between 
 
 ### Anticipation and backup avoidance: examples
 
-<figure class="hs-wide">
-  <a href="{{ '/assets/residential-heating/hp-anticipation.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/hp-anticipation.svg' | relative_url }}" alt="Room temperature and water target for the baseline and DRL policy around the mornings of 20 October and 20 February 2025." loading="lazy" decoding="async"></a>
-  <figcaption>On 20 October, the policy starts at about 03:45 with a 35-37°C water target; at 06:00 the room is at 20.8°C, against 19.7°C for the baseline. On 20 February, the room coasts to 20.1°C, then the policy reheats from about 03:00, raising the target from 35 to 42°C. The baseline starts at 06:00 from 18.7°C, runs the backup until 09:00 and reaches 20.9°C only at 09:00.</figcaption>
-</figure>
-
 As with the boiler, the policy anticipates the morning rise. It starts early and uses low water targets, avoiding a late, hot recovery; this is consistent with COP falling as water temperature rises.
 
 <figure class="hs-wide">
