@@ -69,12 +69,12 @@ Those measurements come from a custom thermostat, which replaces the existing on
 
 The sensor sits in a **separate, ventilated pod**, rather than in the warm electronics cavity. The narrow connection and sealed cable passage are intended to reduce conductive heating and warm-air contamination. Temperature sensor accuracy was also checked against two other local references (Siemens REV24 and Shelly Gen3 H&T).
 
-Below is a KiCad assembly view of the integration design. The carrier board holds the Compute Module 5, the eBUS adapter and the display connector. The sensor pod is not shown.
-
-<figure class="hs-center-small">
+<figure class="hs-aside hs-right">
   <a href="{{ '/assets/residential-heating/carrier-board.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/carrier-board.svg' | relative_url }}" alt="KiCad carrier-board assembly drawing, including compute-module, display and sensor connections." loading="lazy" decoding="async"></a>
-  <figcaption>KiCad assembly view of the integration design, cropped and recoloured for readability.</figcaption>
+  <figcaption>KiCad assembly view of the integration design.</figcaption>
 </figure>
+
+On the right, a KiCad assembly view of the integration design. The carrier board holds the Compute Module 5, the eBUS adapter and the display connector. The sensor pod is not shown.
 
 ### Measurements and controls
 
