@@ -590,7 +590,7 @@ $$
 \overline{\mathrm{COP}}_{\mathrm{sys}}=\frac{\sum_t \left(\dot Q_{\mathrm{HP},t}+\dot Q_{\mathrm{bk},t}\right)}{\sum_t \left(P_{\mathrm{HP},t}+P_{\mathrm{bk},t}\right)}
 $$
 
-Sums run over the 15-minute time steps $$t$$ of the year. The simulation reports electricity but not delivered heat, so let's rebuild $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, the EnergyPlus formulation, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baseline, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node. Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all three runs. For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings.
+Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix F](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings.
 
 Most of the fixed baseline's backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, capacity-limited heat pump). Under the outdoor reset, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both baselines start the occupied period from the setback: from November to March, the room averages 18.6°C (fixed) and 18.8°C (reset) at 06:00. The policy instead keeps a shallow setback: over the same months, the median nightly minimum is 20.3°C, the room averages 20.7°C at 06:00, and reheating runs slowly at low water temperature. Night electricity rises (383 kWh, against 12 and 3 kWh), but daytime electricity falls further (986 kWh, against 2145 and 1755 kWh).
 
@@ -716,12 +716,20 @@ Under the DRL policy, only 24 November (0.06 K·h) has no off-schedule change. T
 
 Under the on/off baseline, all four days include off-schedule changes (8 in total), all linked to daytime increases to 21°C or above. On 3 December, occupants raised the target to 21°C at 09:15, briefly to 21.5°C between 15:39 and 15:47, and lowered it to 20°C at 21:04. On 4 and 5 December, the target was raised to 21°C at 12:00 and 08:46 and kept until the 22:00 setback. On 6 December, it was raised at 13:22 and lowered back at 17:10.
 
-### Appendix E: gas-day alignment of meter and register data
+### Appendix E: gas-day alignment of meter and register data {#appendix-gas-day-alignment}
 
 **Why 06:00 boundaries.** Splitting register increments at midnight misallocates night heating, such as the DRL policy's 03:00 preheats, relative to the utility's 06:00-06:00 gas day.
 
 **Evidence.** Over the 26 days with both registers available before the 70°C baseline (6 November - 1 December), the day-to-day standard deviation of the gas-to-register ratio drops from 0.082 with midnight boundaries to 0.030 with 06:00 boundaries. Midnight allocation is kept as a sensitivity.
 
 **Stage boundary.** The 1 December gas day ends at 06:00 on 2 December. It is kept in the DRL stage because no heat was requested between the switch to on/off control (22:44) and 06:00.
+
+### Appendix F: Reconstructing heat-pump delivered heat {#appendix-heat-reconstruction}
+
+This appendix details how the annual COPs in [Annual heat-pump evaluation](#annual-heat-pump-evaluation) are computed.
+
+The simulation reports electricity but not delivered heat, so heat-pump heat is rebuilt with the EnergyPlus formulation, $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baseline, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node.
+
+Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all three runs.
 
 </div>
