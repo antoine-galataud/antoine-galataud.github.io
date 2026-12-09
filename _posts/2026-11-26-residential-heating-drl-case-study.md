@@ -303,11 +303,11 @@ In simulation, the policy therefore generalizes beyond the calibration range. Th
 
 ### Deployment architecture
 
-The diagram below summarizes the deployment. Training runs in the cloud; inference runs locally, on the thermostat's CPU.
+The diagram below summarizes the deployment. Training runs on a GPU-backed machine; inference runs locally, on the thermostat's CPU.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/workflow.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/workflow.svg' | relative_url }}" width="1000" height="615" alt="Offline measurement selection, model calibration and PPO training, followed by local inference with fallback and boiler guards." loading="lazy" decoding="async"></a>
-  <figcaption>The cloud is used for training only. For each heating decision, the local controller combines the exported network, its normalization parameters and recurrent state with current observations.</figcaption>
+  <figcaption>A GPU is used for training only. For each heating decision, the local controller combines the exported network, its normalization parameters and recurrent state with current observations.</figcaption>
 </figure>
 
 Episode resets occur at midnight or when the user changes the target. The recurrent state is kept between 15-minute steps and cleared at each reset. The policy does not learn from household interactions during deployment.
