@@ -389,7 +389,7 @@ The daily comfort metrics below cover all benchmark days, including those with m
 
 With five baseline days, the comparison is indicative only. Despite milder weather (6.1°C vs 4.3°C), the on/off baseline has a 36% larger mean deficit and spends 23.1% of the time below target - 0.1 K, against 13.8% under the DRL policy. The gap appears on every day: each baseline day spends 17.7-30.2% of the time below tolerance, while three DRL days (24, 28 and 30 November) stay at or below 2.1%. The coldest baseline day, 7 December (1.3°C mean outdoor), is also the least comfortable (3.17 K·h, 30.2%). Part of the gap comes from the reactive morning: at each 06:00 rise, the room is 0.33-1.57 K below the new target and takes 24-74 min to come within 0.1 K of it, whereas DRL-policy rooms meet the 07:00 rise on time on every morning from 24 November (the 23 November morning still ran the test deployment).
 
-Off-schedule changes occur on eight of the nine DRL days (18 changes, 14 confirmed manual) and on all five baseline days (9 changes). The most frequent are daytime increases to 21°C (6 under the DRL policy, 5 under on/off control, one per day), which create deficits the schedule cannot announce; [Appendix D](#appendix-manual-changes) lists them day by day. In both stages, the integrated deficit therefore combines anticipation with responses to manual changes.
+Off-schedule changes occur on eight of the nine DRL days (18 changes, 14 confirmed manual) and on all five baseline days (9 changes). The most frequent are daytime increases to 21°C (6 under the DRL policy, 5 under on/off control, one per day), which create deficits the schedule cannot announce; the day-by-day log is available as a [JSON file]({{ '/assets/residential-heating/manual-target-changes.json' | relative_url }}). In both stages, the integrated deficit therefore combines anticipation with responses to manual changes.
 
 ### Heating energy benchmark
 
@@ -454,7 +454,7 @@ f_{H,d}=\frac{\Delta M_{H,d}}{\Delta M_{H,d}+\Delta M_{\mathrm{DHW},d}},
 E_{H,d}=E_{\mathrm{gas},d}\,f_{H,d}.
 $$
 
-Here, $$E_{H,d}$$ is the allocated heating gas (kWh); the register scale cancels in the ratio. All quantities use the utility's 06:00-06:00 gas day ([Appendix E](#appendix-gas-day-alignment)).
+Here, $$E_{H,d}$$ is the allocated heating gas (kWh); the register scale cancels in the ratio. All quantities use the utility's 06:00-06:00 gas day ([Appendix D](#appendix-gas-day-alignment)).
 
 <div class="hs-table" markdown="1" role="region" aria-label="Measured heating-gas normalization" tabindex="0">
 
@@ -581,7 +581,7 @@ $$
 \overline{\mathrm{COP}}_{\mathrm{sys}}=\frac{\sum_t \left(\dot Q_{\mathrm{HP},t}+\dot Q_{\mathrm{bk},t}\right)}{\sum_t \left(P_{\mathrm{HP},t}+P_{\mathrm{bk},t}\right)}
 $$
 
-Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix F](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings.
+Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix E](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings.
 
 Most of the fixed baseline's backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, low outdoor air temperature). Under the outdoor reset, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both baselines start the occupied period from the setback: from November to March, the room averages 18.6°C (fixed) and 18.8°C (reset) at 06:00. The policy instead keeps a shallow setback: over the same months, the median nightly minimum is 20.3°C, the room averages 20.7°C at 06:00, and reheating runs slowly at low water temperature. Night electricity rises (383 kWh, against 12 and 3 kWh), but daytime electricity falls further (986 kWh, against 2145 and 1755 kWh).
 
@@ -700,15 +700,7 @@ On 25 November, the room is at about 20.0°C when an occupant raises the target 
 
 The same policy therefore handles both scheduled and manual changes.
 
-### Appendix D: Manual target changes by day {#appendix-manual-changes}
-
-This appendix details the off-schedule target changes summarized in [Analyzing temperature distributions](#analyzing-temperature-distributions).
-
-Under the DRL policy, only 24 November (0.06 K·h) has no off-schedule change. The other eight days include 18 off-schedule changes, 14 of them confirmed manual. They include six daytime increases to 21°C (four confirmed): 27 November (4.92 K·h) follows an increase at 15:40. On 28 and 29 November, three user pauses (7°C, 13-60 min each) were followed by a return to 20°C. Pauses have zero deficit, and the subsequent recovery is reactive.
-
-Under the on/off baseline, all five days include off-schedule changes (9 in total): one daytime increase to 21°C per day, plus a brief step to 21.5°C and returns to 20°C. On 3 December, occupants raised the target to 21°C at 09:15, briefly to 21.5°C between 15:39 and 15:47, and lowered it to 20°C at 21:04. On 4 and 5 December, the target was raised to 21°C at 12:00 and 08:46 and kept until the 22:00 setback. On 6 December, it was raised at 13:22 and lowered back at 17:10. On 7 December, it was raised at 09:59 and kept until the setback.
-
-### Appendix E: gas-day alignment of meter and register data {#appendix-gas-day-alignment}
+### Appendix D: Gas-day alignment of meter and register data {#appendix-gas-day-alignment}
 
 **Why 06:00 boundaries.** The distribution operator's smart gas meter (GRDF Gazpar) reports a daily index read at 06:00 ([TotalEnergies](https://www.totalenergies.fr/particuliers/gaz/compteur-gazpar/suivi-consommation-gazpar)). This matches the European gas day, defined as 05:00-05:00 UTC in winter, i.e. 06:00-06:00 local time in France ([Regulation (EU) 2017/459, Art. 3(16)](https://eur-lex.europa.eu/eli/reg/2017/459/oj)). Splitting register increments at midnight misallocates night heating, such as the DRL policy's 03:00 preheats, relative to this gas day.
 
@@ -716,7 +708,7 @@ Under the on/off baseline, all five days include off-schedule changes (9 in tota
 
 **Stage boundary.** The 1 December gas day ends at 06:00 on 2 December. It is kept in the DRL stage because no heat was requested between the switch to on/off control (22:44) and 06:00.
 
-### Appendix F: Reconstructing heat-pump delivered heat {#appendix-heat-reconstruction}
+### Appendix E: Reconstructing heat-pump delivered heat {#appendix-heat-reconstruction}
 
 This appendix details how the annual COPs in [Annual heat-pump evaluation](#annual-heat-pump-evaluation) are computed.
 
