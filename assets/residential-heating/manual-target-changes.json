@@ -1,0 +1,306 @@
+{
+  "description": "Off-schedule room-target changes on benchmark days. Times are first observed Europe/Paris local times from one-minute target logs. A 7 C target is a user pause.",
+  "classification": {
+    "confirmed_manual": "Independently confirmed by occupants or annotations",
+    "inferred_off_schedule": "Not at a routine schedule boundary; manual candidate"
+  },
+  "stages": {
+    "drl_policy": {
+      "label": "DRL policy",
+      "dates": [
+        "2026-11-23",
+        "2026-12-01"
+      ],
+      "routine_schedule": "20 C from 07:00 to 22:00, 18 C otherwise",
+      "off_schedule_changes": 18,
+      "confirmed_manual_changes": 14,
+      "days": [
+        {
+          "date": "2026-11-23",
+          "deficit_kh": 1.55,
+          "off_schedule_changes": 1,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "20:42",
+              "from_C": 20.0,
+              "to_C": 20.5,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-24",
+          "deficit_kh": 0.06,
+          "off_schedule_changes": 0,
+          "confirmed_manual_changes": 0,
+          "changes": []
+        },
+        {
+          "date": "2026-11-25",
+          "deficit_kh": 2.17,
+          "off_schedule_changes": 2,
+          "confirmed_manual_changes": 2,
+          "changes": [
+            {
+              "time": "11:44",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "confirmed_manual"
+            },
+            {
+              "time": "21:09",
+              "from_C": 21.0,
+              "to_C": 20.0,
+              "classification": "confirmed_manual"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-26",
+          "deficit_kh": 1.79,
+          "off_schedule_changes": 3,
+          "confirmed_manual_changes": 1,
+          "changes": [
+            {
+              "time": "11:44",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            },
+            {
+              "time": "14:19",
+              "from_C": 21.0,
+              "to_C": 20.0,
+              "classification": "inferred_off_schedule"
+            },
+            {
+              "time": "20:59",
+              "from_C": 20.0,
+              "to_C": 20.5,
+              "classification": "confirmed_manual"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-27",
+          "deficit_kh": 4.92,
+          "off_schedule_changes": 1,
+          "confirmed_manual_changes": 1,
+          "changes": [
+            {
+              "time": "15:40",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "confirmed_manual"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-28",
+          "deficit_kh": 0.08,
+          "off_schedule_changes": 2,
+          "confirmed_manual_changes": 2,
+          "changes": [
+            {
+              "time": "14:28",
+              "from_C": 20.0,
+              "to_C": 7.0,
+              "classification": "confirmed_manual"
+            },
+            {
+              "time": "15:28",
+              "from_C": 7.0,
+              "to_C": 20.0,
+              "classification": "confirmed_manual"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-29",
+          "deficit_kh": 0.95,
+          "off_schedule_changes": 5,
+          "confirmed_manual_changes": 5,
+          "changes": [
+            {
+              "time": "10:08",
+              "from_C": 20.0,
+              "to_C": 7.0,
+              "classification": "confirmed_manual"
+            },
+            {
+              "time": "10:21",
+              "from_C": 7.0,
+              "to_C": 20.0,
+              "classification": "confirmed_manual"
+            },
+            {
+              "time": "12:06",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "confirmed_manual"
+            },
+            {
+              "time": "15:25",
+              "from_C": 21.0,
+              "to_C": 7.0,
+              "classification": "confirmed_manual"
+            },
+            {
+              "time": "15:40",
+              "from_C": 7.0,
+              "to_C": 20.0,
+              "classification": "confirmed_manual"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-30",
+          "deficit_kh": 0.2,
+          "off_schedule_changes": 3,
+          "confirmed_manual_changes": 3,
+          "changes": [
+            {
+              "time": "11:57",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "confirmed_manual"
+            },
+            {
+              "time": "19:43",
+              "from_C": 21.0,
+              "to_C": 20.0,
+              "classification": "confirmed_manual"
+            },
+            {
+              "time": "21:03",
+              "from_C": 20.0,
+              "to_C": 20.5,
+              "classification": "confirmed_manual"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-01",
+          "deficit_kh": 2.08,
+          "off_schedule_changes": 1,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "11:25",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        }
+      ]
+    },
+    "on_off_baseline": {
+      "label": "On/off",
+      "dates": [
+        "2026-12-03",
+        "2026-12-07"
+      ],
+      "routine_schedule": "20 C from 06:00 to 22:00, 18 C otherwise",
+      "off_schedule_changes": 9,
+      "confirmed_manual_changes": 0,
+      "days": [
+        {
+          "date": "2026-12-03",
+          "deficit_kh": 2.63,
+          "off_schedule_changes": 4,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "09:15",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            },
+            {
+              "time": "15:39",
+              "from_C": 21.0,
+              "to_C": 21.5,
+              "classification": "inferred_off_schedule"
+            },
+            {
+              "time": "15:47",
+              "from_C": 21.5,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            },
+            {
+              "time": "21:04",
+              "from_C": 21.0,
+              "to_C": 20.0,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-04",
+          "deficit_kh": 1.38,
+          "off_schedule_changes": 1,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "12:00",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-05",
+          "deficit_kh": 1.65,
+          "off_schedule_changes": 1,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "08:46",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-06",
+          "deficit_kh": 1.59,
+          "off_schedule_changes": 2,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "13:22",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            },
+            {
+              "time": "17:10",
+              "from_C": 21.0,
+              "to_C": 20.0,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
+          "deficit_kh": 3.17,
+          "off_schedule_changes": 1,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "09:59",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
