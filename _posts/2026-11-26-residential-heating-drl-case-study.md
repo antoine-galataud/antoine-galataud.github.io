@@ -133,7 +133,7 @@ Two quantities fully describe the response:
 - Time constant $$\tau = C_{\mathrm{th}}/H_{\mathrm{loss}}$$: how fast the zone heats up or cools down.
 - Steady-state rise $$\Delta T_{\mathrm{ss}} = \dot Q_{\mathrm{heat}}/H_{\mathrm{loss}}$$: how far above outdoor temperature constant heating can hold it.
 
-Our twin-generation framework scales losses, heating supply and thermal mass with zone size, so these ratios stay the same at any size. A single-zone surrogate can approximate the dominant temperature response when these ratios and the relevant heating dynamics are represented adequately.
+A custom twin-generation framework scales losses, heating supply and thermal mass with zone size, so these ratios stay the same at any size. A single-zone surrogate can approximate the dominant temperature response when these ratios and the relevant heating dynamics are represented adequately.
 
 The calibrated EnergyPlus model is then deliberately simpler than the reconstructed house: a 7.07 × 7.07 × 2.5 m single zone, with equivalent thermal mass, glazing, infiltration and a hydronic radiator/boiler system.
 
@@ -157,6 +157,7 @@ The best-trial model is rerun over the retained measurement week. For each sampl
 | NMBE | -0.386% |
 
 <details markdown="1"><summary>Metric definitions</summary>
+
 $$
 e_i=\widehat T_i-T_i,\qquad
 \mathrm{RMSE}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}e_i^2},\qquad
@@ -167,6 +168,7 @@ $$
 \mathrm{CVRMSE}=100\frac{\mathrm{RMSE}}{\overline T_{\mathrm{sim}}},\qquad
 \mathrm{NMBE}=100\frac{N^{-1}\sum_{i=1}^{N}e_i}{\overline T_{\mathrm{meas}}}.
 $$
+
 </details>
 
 The fitted parameters are listed below. The model is a surrogate for the thermal dynamics of the room where the thermostat is placed. The fitted parameters reproduce the observed temperature response, but not necessarily the actual physical properties. For instance, high resistance, high infiltration and larger effective storage could compensate for one another.
@@ -303,6 +305,8 @@ In simulation, the policy therefore generalizes beyond the calibration range. Th
 
 ## Real-world deployment
 
+This section describes the deployment of the trained policy in the house. The communication protocol between the thermostat and the boiler isn't described here, it would deserve a separate article. 
+
 ### Deployment architecture
 
 The diagram below summarizes the deployment. Training runs on a GPU-backed machine; inference runs locally, on the thermostat's CPU.
@@ -318,7 +322,7 @@ As a safeguard, missing policy artifacts, unavailable weather or stale room meas
 
 ### Experimental deployment schedule
 
-Basic on/off control ran until 15 November; those days are only used below as illustrative examples. Between 16 and 22 November, the policy was deployed for technical tests (packaging, scheduling, boiler-command refresh and fallbacks). The DRL policy then controlled heating from 23 November to 1 December. On 2 December, both control types were used; that transition day is excluded. The on/off baseline has been running since 3 December, with a fixed 70°C flow target.
+Basic on/off control ran until 15 November; those days are only used below as illustrative examples. Between 16 and 22 November, the policy was deployed for technical tests (packaging, scheduling, boiler-command refresh and fallbacks). The DRL policy then controlled heating from 23 November to 1 December. On 2 December, both control types were used; that transition day is excluded. The on/off baseline has been running since 3 December, with a fixed 70°C flow target. One baseline day, 6 December, is treated as an outlier and excluded from all benchmarks.
 
 | Stage | Period | Use |
 | --- | --- | --- |
@@ -326,7 +330,7 @@ Basic on/off control ran until 15 November; those days are only used below as il
 | Technical deployment tests | 16-22 November | Excluded |
 | DRL policy | 23 November - 1 December | Benchmarks (9 days) |
 | Transition | 2 December | Excluded |
-| On/off baseline, 70°C flow | From 3 December | Benchmarks (5 complete days so far, 3 with utility gas) |
+| On/off baseline, 70°C flow | From 3 December | Benchmarks (4 complete days so far, all with utility gas) |
 
 The routine schedule differs between benchmark stages. The DRL stage uses a 07:00 rise to 20°C, and the on/off baseline a 06:00 rise; the earlier rise compensates for the baseline's lack of anticipation and limits occupant complaints. Both set back to 18°C from 22:00. Occupants also changed the target manually in both stages. Comfort metrics therefore use the target in force at each time step, and energy is normalized by weather.
 
@@ -385,17 +389,17 @@ The daily comfort metrics below cover all benchmark days, including those with m
 | Measured stage | Days | Mean outdoor | Mean target | Raw deficit, K·h/day | Time below target - 0.1 K | Off-schedule changes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | DRL policy, 23 November - 1 December | 9 | 4.3°C | 19.35°C | 1.53 | 13.8% | 18, on 8 days |
-| On/off baseline, 3-7 December | 5 | 6.1°C | 19.76°C | 2.09 | 23.1% | 9, on 5 days |
+| On/off baseline, 3-7 December | 4 | 6.5°C | 19.83°C | 2.21 | 23.7% | 7, on 4 days |
 
 </div>
 
-With five baseline days, the comparison is indicative only. Despite milder weather (6.1°C vs 4.3°C), the on/off baseline has a 36% larger mean deficit and spends 23.1% of the time below target - 0.1 K, against 13.8% under the DRL policy. The gap appears on every day: each baseline day spends 17.7-30.2% of the time below tolerance, while three DRL days (24, 28 and 30 November) stay at or below 2.1%. The coldest baseline day, 7 December (1.3°C mean outdoor), is also the least comfortable (3.17 K·h, 30.2%). Part of the gap comes from the reactive morning: at each 06:00 rise, the room is 0.33-1.57 K below the new target and takes 24-74 min to come within 0.1 K of it, whereas DRL-policy rooms meet the 07:00 rise on time on every morning from 24 November (the 23 November morning still ran the test deployment).
+With four baseline days, the comparison is indicative only. Despite milder weather (6.5°C vs 4.3°C), the on/off baseline has a 44% larger mean deficit and spends 23.7% of the time below target - 0.1 K, against 13.8% under the DRL policy. The gap appears on every day: each baseline day spends 17.7-30.2% of the time below tolerance, while three DRL days (24, 28 and 30 November) stay at or below 2.1%. The coldest baseline day, 7 December (1.3°C mean outdoor), is also the least comfortable (3.17 K·h, 30.2%). Part of the gap comes from the reactive morning: at each 06:00 rise, the room is 0.33-1.57 K below the new target and takes 24-74 min to come within 0.1 K of it, whereas DRL-policy rooms meet the 07:00 rise on time on every morning from 24 November (the 23 November morning still ran the test deployment).
 
-Off-schedule changes occur on eight of the nine DRL days (18 changes, 14 confirmed manual) and on all five baseline days (9 changes). The most frequent are daytime increases to 21°C (6 under the DRL policy, 5 under on/off control, one per day), which create deficits the schedule cannot announce; the day-by-day log is available as a [JSON file]({{ '/assets/residential-heating/manual-target-changes.json' | relative_url }}). In both stages, the integrated deficit therefore combines anticipation with responses to manual changes.
+Off-schedule changes occur on eight of the nine DRL days (18 changes, 14 confirmed manual) and on all four baseline days (7 changes). The most frequent are daytime increases to 21°C (6 under the DRL policy, 4 under on/off control, one per day), which create deficits the schedule cannot announce; the day-by-day log is available as a [JSON file]({{ '/assets/residential-heating/manual-target-changes.json' | relative_url }}). In both stages, the integrated deficit therefore combines anticipation with responses to manual changes.
 
 ### Heating energy benchmark
 
-Two indicators are compared. The boiler's heating-energy register is available every day. Metered utility gas is published a few days late, but it also captures combustion and cycling losses, which makes it the better performance indicator. Results are provisional: the on/off baseline has five register days and three gas days so far.
+Two indicators are compared. The boiler's heating-energy register is available every day. Metered utility gas is published a few days late, but it also captures combustion and cycling losses, which makes it the better performance indicator. Results are provisional: the on/off baseline has four days so far.
 
 #### Weather normalization
 
@@ -435,11 +439,11 @@ The scale $$\kappa$$ is inferred, not documented, so $$E_{\mathrm{reg},d}$$ is r
 | Register days | Days | Mean outdoor | Heating register | HDD18, K·day | kWh-eq. per HDD18 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | DRL policy | 9 | 4.3°C | 603.6 kWh-eq. | 123.5 | 4.89 |
-| On/off baseline | 5 | 6.1°C | 266.6 kWh-eq. | 59.4 | 4.49 |
+| On/off baseline | 4 | 6.5°C | 216.8 kWh-eq. | 45.8 | 4.73 |
 
 </div>
 
-The on/off fit gives $$a=5.2$$ kWh-eq./day and $$b=4.05$$ kWh-eq. per K·day ($$R^2=0.80$$, CVRMSE 14.3%). Under the DRL days' weather, it predicts 547.5 kWh-eq., against 603.6 kWh-eq. observed: +56.1 ± 136.7 kWh-eq. (+10%) for the DRL policy, a difference that is not significant.
+The on/off fit gives $$a=1.6$$ kWh-eq./day and $$b=4.59$$ kWh-eq. per K·day ($$R^2=0.96$$, CVRMSE 7.3%). Under the DRL days' weather, it predicts 581.7 kWh-eq., against 603.6 kWh-eq. observed: +21.9 ± 107.3 kWh-eq. (+3.8%) for the DRL policy, a difference that is not significant.
 
 Besides the register's own bias (Benchmark 2), two factors can raise the register under the DRL policy:
 
@@ -463,17 +467,17 @@ Here, $$E_{H,d}$$ is the allocated heating gas (kWh); the register scale cancels
 | Gas days | Days | Mean outdoor | HDD18, K·day | Allocated heating gas | kWh per HDD18 | DHW share |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | DRL policy | 9 | 4.4°C | 122.8 | 680.7 kWh | **5.54** | 8.9% |
-| On/off baseline | 3 | 8.0°C | 29.9 | 174.5 kWh | **5.83** | 11.0% |
+| On/off baseline | 4 | 6.3°C | 46.9 | 274.0 kWh | **5.84** | 10.0% |
 
 </div>
 
-Utility data currently end on 5 December. Two of the three baseline gas days are milder than any DRL gas day (9.1 vs 11.6-15.7 HDD18), so the intensities are not weather-matched. The gas regression will be fitted once five baseline gas days are available.
+The 7 December gas value is read from the supplier's customer portal. The on/off fit gives $$a=3.6$$ kWh/day and $$b=5.53$$ kWh per K·day ($$R^2=0.96$$, CVRMSE 7.3%). All DRL gas days lie within the baseline range (9.1-17.0 HDD18). Under their weather, the fit predicts 711.7 kWh, against 680.7 kWh observed: -30.9 ± 129.8 kWh (-4.3%) for the DRL policy, a difference that is not significant.
 
-The meter-to-register relationship already differs between stages. The gas-to-register ratio is 1.20-1.32 on baseline gas days, against 1.13-1.16 (median 1.14) under the DRL policy: 5-15% more gas per unit of register energy, consistent with reduced condensing at 70°C flow. This would narrow on the meter the register gap of Benchmark 1. DHW shares overlap (8.6-13.6% vs 5.9-12.9%) and do not explain the difference.
+The meter-to-register relationship differs between stages. The gas-to-register ratio is 1.20-1.32 (median 1.28) on baseline gas days, against 1.13-1.16 (median 1.14) under the DRL policy: 5-15% more gas per unit of register energy, consistent with reduced condensing at 70°C flow. On the meter, the +3.8% register gap of Benchmark 1 becomes -4.3%. DHW shares overlap (8.3-13.6% vs 5.9-12.9%) and do not explain the difference.
 
 <figure class="hs-wide">
-  <a href="{{ '/assets/residential-heating/energy-benchmark.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/energy-benchmark.svg' | relative_url }}" alt="Heating register and allocated utility gas against daily heating degree-days for DRL-policy and on/off baseline days, with the on/off register fit; the gas fit is pending. The DRL-stage gas-to-register ratio stays between 1.13 and 1.16, while the three baseline gas days reach 1.20-1.32." loading="lazy" decoding="async"></a>
-  <figcaption>(a) Boiler heating register per calendar day and (b) allocated utility heating gas per 06:00-06:00 gas day, against daily heating degree-days (base 18°C). The dashed line in (a) is the OLS on/off fit with its 95% daily prediction interval, drawn over the baseline range; the gas fit in (b) will be added when five baseline gas days are available. (c) Ratio of metered utility gas to register total (heating + DHW) per gas day.</figcaption>
+  <a href="{{ '/assets/residential-heating/energy-benchmark.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/energy-benchmark.svg' | relative_url }}" alt="Heating register and allocated utility gas against daily heating degree-days for DRL-policy and on/off baseline days, with on/off fits. The DRL-stage gas-to-register ratio stays between 1.13 and 1.16, while the four baseline gas days reach 1.20-1.32." loading="lazy" decoding="async"></a>
+  <figcaption>(a) Boiler heating register per calendar day and (b) allocated utility heating gas per 06:00-06:00 gas day, against daily heating degree-days (base 18°C). Dashed lines are OLS on/off fits with their 95% daily prediction intervals, drawn over the baseline range. (c) Ratio of metered utility gas to register total (heating + DHW) per gas day.</figcaption>
 </figure>
 
 #### Energy benchmark summary
@@ -613,7 +617,7 @@ On cold days, the policy sometimes selects water targets above 55°C, almost alw
 
 The occupants' main feedback concerns the morning: with the DRL policy, the room is at target when they get up. They also found the house comfortable throughout the day, with fewer "hot then cold" sensations.
 
-The logs are consistent with this. Consider daytime periods (08:00-22:00) with a steady target of at least 19°C, excluding the first two hours after any target change. Under the DRL policy, the median daily range of room temperature minus target is 0.72 K, against 0.96 K under the on/off baseline. The room exceeds the target by more than 0.3 K during 8% of these samples under the DRL policy and 26% under on/off control, while the time more than 0.3 K below target is the same (7%). With a 70°C flow, the radiators keep releasing heat after the burner stops, so the room overshoots before cooling down; lower flow targets deliver heat more gradually. The baseline currently covers four milder days, so these figures are indicative.
+The logs are consistent with this. Consider daytime periods (08:00-22:00) with a steady target of at least 19°C, excluding the first two hours after any target change. Under the DRL policy, the median daily range of room temperature minus target is 0.72 K, against 0.95 K under the on/off baseline. The room exceeds the target by more than 0.3 K during 8% of these samples under the DRL policy and 22% under on/off control, while the time more than 0.3 K below target is similar (7% and 10%). With a 70°C flow, the radiators keep releasing heat after the burner stops, so the room overshoots before cooling down; lower flow targets deliver heat more gradually. The baseline currently covers four days, milder on average, so these figures are indicative.
 
 After discussing whether to revert to basic on/off control for the rest of the winter, all occupants agreed that the DRL policy was preferable.
 

@@ -7,6 +7,9 @@
     "technical_deployment_tests": "2026-11-16 to 2026-11-22",
     "drl_policy": "2026-11-23 to 2026-12-01 (benchmark stage)",
     "transition": "2026-12-02, excluded",
+    "outlier_days_excluded": [
+      "2026-12-06"
+    ],
     "on_off_baseline": "From 2026-12-03 (benchmark stage; 70 C flow target, 06:00-22:00 occupied schedule); complete days to 2026-12-07"
   },
   "methods": {
@@ -28,7 +31,7 @@
     "manual_change_detection": "Transitions in raw one-minute targets, not resampled data. Routine boundaries inferred from recurring profiles: 00:00/07:00/22:00 through 16 October, 00:00/06:00/22:00 through 16 November, 07:00/22:00 through 1 December, 06:00/22:00 thereafter, with a two-minute observation window and matching target levels. Other transitions are manual candidates, not an authenticated user-action audit; automatic override expiry or pause/resume may be included. Changes after observation gaps over five minutes are unclassified. Confirmed manual changes: 25 November 11:44 and 21:09 (notebook annotation), 26 November 20:59 (stored interface override), and all 11 off-schedule changes from 27 to 30 November (occupant confirmation; 7 C targets are user pauses).",
     "comfort_manual_changes": "Whole-day comfort metrics retain all observed targets, including manual candidates. Off-schedule counts measure transitions, not user interventions; timestamps are first observed Europe/Paris times."
   },
-  "utility_last_date": "2026-12-05",
+  "utility_last_date": "2026-12-07",
   "weather_last_date": "2026-12-09",
   "calibration": {
     "n": 672,
@@ -56,16 +59,16 @@
       "confirmed_manual_change_count": 14
     },
     "On/off": {
-      "days": 5,
+      "days": 4,
       "first_day": "2026-12-03",
       "last_day": "2026-12-07",
-      "mean_outdoor": 6.130833333333333,
-      "mean_setpoint": 19.758333333333333,
-      "deficit_kh_per_day": 2.0874611111111103,
-      "tolerated_deficit_kh_per_day": 1.4531944444444433,
-      "underheated_pct": 23.055555555555554,
-      "off_schedule_change_count": 9,
-      "days_with_off_schedule_changes": 5,
+      "mean_outdoor": 6.547916666666667,
+      "mean_setpoint": 19.82465277777778,
+      "deficit_kh_per_day": 2.2109513888888883,
+      "tolerated_deficit_kh_per_day": 1.565159722222221,
+      "underheated_pct": 23.697916666666664,
+      "off_schedule_change_count": 7,
+      "days_with_off_schedule_changes": 4,
       "confirmed_manual_change_count": 0
     }
   },
@@ -129,43 +132,42 @@
       "mean_outdoor": 4.275462962962964
     },
     "On/off": {
-      "days": 5,
+      "days": 4,
       "first_day": "2026-12-03",
       "last_day": "2026-12-07",
-      "energy_kwh": 266.59061,
-      "hdd18": 59.34583333333334,
-      "setpoint_dd": 68.13750000000002,
-      "indoor_dd": 71.41201273148148,
-      "kwh_per_indoor_dd": 3.733133961682548,
-      "mean_indoor": 20.41323587962963,
-      "kwh_per_hdd18": 4.492153787825599,
-      "kwh_per_setpoint_dd": 3.912538763529627,
-      "mean_setpoint": 19.758333333333333,
-      "mean_outdoor": 6.130833333333333
+      "energy_kwh": 216.78126000000003,
+      "hdd18": 45.80833333333334,
+      "setpoint_dd": 53.10694444444445,
+      "indoor_dd": 55.75245023148149,
+      "kwh_per_indoor_dd": 3.8882822028437256,
+      "mean_indoor": 20.486029224537038,
+      "kwh_per_hdd18": 4.732354229579771,
+      "kwh_per_setpoint_dd": 4.0819757616967856,
+      "mean_setpoint": 19.82465277777778,
+      "mean_outdoor": 6.547916666666667
     }
   },
   "register_regression_hdd18": {
     "response": "heating_counter_kwh",
-    "n_baseline": 5,
+    "n_baseline": 4,
     "baseline_dates": [
       "2026-12-03",
       "2026-12-04",
       "2026-12-05",
-      "2026-12-06",
       "2026-12-07"
     ],
-    "intercept": 5.215607452814699,
-    "slope": 4.052728881318707,
-    "r2": 0.8020883738265092,
-    "rmse_kwh": 5.910714761454685,
-    "cvrmse": 0.14311644256897832,
-    "loo_rmse_kwh": 13.545551817498032,
+    "intercept": 1.5930453226515,
+    "slope": 4.59324894399259,
+    "r2": 0.9639509805066007,
+    "rmse_kwh": 2.795674167829069,
+    "cvrmse": 0.07295243738540841,
+    "loo_rmse_kwh": 12.132891354969795,
     "baseline_x_range": [
       8.929166666666667,
       16.6875
     ],
     "baseline_mean_target_range": [
-      19.493055555555557,
+      19.75,
       19.885416666666668
     ],
     "reporting_days": 9,
@@ -173,35 +175,34 @@
       "DRL policy": {
         "n": 9,
         "observed_kwh": 603.6452499999999,
-        "predicted_kwh": 547.5369157698868,
-        "savings_kwh": -56.10833423011322,
-        "iid_ols_prediction_halfwidth_kwh": 136.6604894073063,
+        "predicted_kwh": 581.6993451732816,
+        "savings_kwh": -21.94590482671844,
+        "iid_ols_prediction_halfwidth_kwh": 107.32846398459354,
         "x_outside_baseline": 0
       }
     }
   },
   "register_regression_setpoint_dd": {
     "response": "heating_counter_kwh",
-    "n_baseline": 5,
+    "n_baseline": 4,
     "baseline_dates": [
       "2026-12-03",
       "2026-12-04",
       "2026-12-05",
-      "2026-12-06",
       "2026-12-07"
     ],
-    "intercept": -3.2123699458115036,
-    "slope": 4.148265782117885,
-    "r2": 0.8295945499722039,
-    "rmse_kwh": 5.484614258501936,
-    "cvrmse": 0.13279924902799925,
-    "loo_rmse_kwh": 13.0604105296294,
+    "intercept": -6.298516622121079,
+    "slope": 4.5563782480766974,
+    "r2": 0.9597119711107606,
+    "rmse_kwh": 2.955478709337557,
+    "cvrmse": 0.07712249802496957,
+    "loo_rmse_kwh": 12.389212887467249,
     "baseline_x_range": [
       10.679166666666667,
       18.524305555555557
     ],
     "baseline_mean_target_range": [
-      19.493055555555557,
+      19.75,
       19.885416666666668
     ],
     "reporting_days": 9,
@@ -209,35 +210,34 @@
       "DRL policy": {
         "n": 9,
         "observed_kwh": 603.6452499999999,
-        "predicted_kwh": 534.1566952376068,
-        "savings_kwh": -69.48855476239322,
-        "iid_ols_prediction_halfwidth_kwh": 121.81893065921503,
+        "predicted_kwh": 561.7768324703181,
+        "savings_kwh": -41.868417529681906,
+        "iid_ols_prediction_halfwidth_kwh": 107.65124541801667,
         "x_outside_baseline": 0
       }
     }
   },
   "register_regression_indoor_dd": {
     "response": "heating_counter_kwh",
-    "n_baseline": 5,
+    "n_baseline": 4,
     "baseline_dates": [
       "2026-12-03",
       "2026-12-04",
       "2026-12-05",
-      "2026-12-06",
       "2026-12-07"
     ],
-    "intercept": -8.67081075396278,
-    "slope": 4.34023145286839,
-    "r2": 0.8175371065153824,
-    "rmse_kwh": 5.675336633677014,
-    "cvrmse": 0.13741721977349425,
-    "loo_rmse_kwh": 13.268078027176596,
+    "intercept": -12.633137567434215,
+    "slope": 4.794655825167557,
+    "r2": 0.9525538386084781,
+    "rmse_kwh": 3.2073057739530313,
+    "cvrmse": 0.08369386402130723,
+    "loo_rmse_kwh": 12.814940579556866,
     "baseline_x_range": [
       11.494519675925925,
       18.88092361111111
     ],
     "baseline_mean_target_range": [
-      19.493055555555557,
+      19.75,
       19.885416666666668
     ],
     "reporting_days": 9,
@@ -245,19 +245,19 @@
       "DRL policy": {
         "n": 9,
         "observed_kwh": 603.6452499999999,
-        "predicted_kwh": 538.8204443885425,
-        "savings_kwh": -64.82480561145748,
-        "iid_ols_prediction_halfwidth_kwh": 127.75025485251568,
+        "predicted_kwh": 567.7448126008995,
+        "savings_kwh": -35.90043739910047,
+        "iid_ols_prediction_halfwidth_kwh": 118.70306055951298,
         "x_outside_baseline": 0
       }
     }
   },
   "gas_to_register_ratio": {
-    "days": 12,
-    "median": 1.1456377590711022,
+    "days": 13,
+    "median": 1.1474555519633236,
     "min": 1.1256022102825045,
     "max": 1.315771436852175,
-    "spearman_vs_register_total": -0.7482517482517484
+    "spearman_vs_register_total": -0.532967032967033
   },
   "energy": {
     "DRL policy": {
@@ -283,22 +283,22 @@
       ]
     },
     "On/off": {
-      "days": 3,
+      "days": 4,
       "first_day": "2026-12-03",
-      "last_day": "2026-12-05",
-      "energy_kwh": 174.5370665002766,
-      "hdd18": 29.920833333333334,
-      "setpoint_dd": 35.38263888888889,
-      "indoor_dd": 37.591484953703706,
-      "kwh_per_indoor_dd": 4.642994729131612,
-      "mean_indoor": 20.55688387345679,
-      "kwh_per_hdd18": 5.833295635714578,
-      "kwh_per_setpoint_dd": 4.9328448069792215,
-      "mean_setpoint": 19.82060185185185,
-      "mean_outdoor": 8.026388888888887,
-      "gas_total_kwh": 196.01999999999998,
-      "dhw_fraction": 0.10959562034345173,
-      "gas_to_register_ratio_median": 1.3045239831643571,
+      "last_day": "2026-12-07",
+      "energy_kwh": 274.0223929929859,
+      "hdd18": 46.925,
+      "setpoint_dd": 54.22361111111111,
+      "indoor_dd": 56.865707175925934,
+      "kwh_per_indoor_dd": 4.818763479811135,
+      "mean_indoor": 20.48517679398148,
+      "kwh_per_hdd18": 5.8395821628766305,
+      "kwh_per_setpoint_dd": 5.053562228297171,
+      "mean_setpoint": 19.82465277777778,
+      "mean_outdoor": 6.268749999999999,
+      "gas_total_kwh": 304.52,
+      "dhw_fraction": 0.10014976686921755,
+      "gas_to_register_ratio_median": 1.2772965557055402,
       "gas_to_register_ratio_range": [
         1.1952572761113556,
         1.315771436852175
@@ -307,39 +307,108 @@
   },
   "regression_hdd18": {
     "response": "gas_heating_kwh",
-    "status": "pending",
-    "n_baseline": 3,
-    "minimum_baseline_days": 5,
+    "n_baseline": 4,
     "baseline_dates": [
       "2026-12-03",
       "2026-12-04",
-      "2026-12-05"
+      "2026-12-05",
+      "2026-12-07"
     ],
-    "reporting_days": 9
+    "intercept": 3.6108866581815704,
+    "slope": 5.5317814887641905,
+    "r2": 0.9619732578186123,
+    "rmse_kwh": 3.5371012699083444,
+    "cvrmse": 0.0730190920932439,
+    "loo_rmse_kwh": 12.64917088258188,
+    "baseline_x_range": [
+      9.120833333333334,
+      17.004166666666666
+    ],
+    "baseline_mean_target_range": [
+      19.75,
+      19.885416666666668
+    ],
+    "reporting_days": 9,
+    "reporting": {
+      "DRL policy": {
+        "n": 9,
+        "observed_kwh": 680.7396456808364,
+        "predicted_kwh": 711.6624522066577,
+        "savings_kwh": 30.922806525821287,
+        "iid_ols_prediction_halfwidth_kwh": 129.84450978014218,
+        "x_outside_baseline": 0
+      }
+    }
   },
   "regression_setpoint_dd": {
     "response": "gas_heating_kwh",
-    "status": "pending",
-    "n_baseline": 3,
-    "minimum_baseline_days": 5,
+    "n_baseline": 4,
     "baseline_dates": [
       "2026-12-03",
       "2026-12-04",
-      "2026-12-05"
+      "2026-12-05",
+      "2026-12-07"
     ],
-    "reporting_days": 9
+    "intercept": -5.821499879079143,
+    "slope": 5.483006137309439,
+    "r2": 0.956701295802428,
+    "rmse_kwh": 3.7743344732589366,
+    "cvrmse": 0.07791647890837489,
+    "loo_rmse_kwh": 13.191386050361315,
+    "baseline_x_range": [
+      10.883333333333333,
+      18.84097222222222
+    ],
+    "baseline_mean_target_range": [
+      19.75,
+      19.885416666666668
+    ],
+    "reporting_days": 9,
+    "reporting": {
+      "DRL policy": {
+        "n": 9,
+        "observed_kwh": 680.7396456808364,
+        "predicted_kwh": 687.7571187993738,
+        "savings_kwh": 7.017473118537453,
+        "iid_ols_prediction_halfwidth_kwh": 132.48443771101017,
+        "x_outside_baseline": 0
+      }
+    }
   },
   "regression_indoor_dd": {
     "response": "gas_heating_kwh",
-    "status": "pending",
-    "n_baseline": 3,
-    "minimum_baseline_days": 5,
+    "n_baseline": 4,
     "baseline_dates": [
       "2026-12-03",
       "2026-12-04",
-      "2026-12-05"
+      "2026-12-05",
+      "2026-12-07"
     ],
-    "reporting_days": 9
+    "intercept": -12.907338971346539,
+    "slope": 5.726680719381549,
+    "r2": 0.9579932420090349,
+    "rmse_kwh": 3.7175987755525655,
+    "cvrmse": 0.07674524042248802,
+    "loo_rmse_kwh": 12.990662451175156,
+    "baseline_x_range": [
+      11.639402777777779,
+      19.274222222222225
+    ],
+    "baseline_mean_target_range": [
+      19.75,
+      19.885416666666668
+    ],
+    "reporting_days": 9,
+    "reporting": {
+      "DRL policy": {
+        "n": 9,
+        "observed_kwh": 680.7396456808364,
+        "predicted_kwh": 694.6224097254477,
+        "savings_kwh": 13.88276404461135,
+        "iid_ols_prediction_halfwidth_kwh": 132.06661759878088,
+        "x_outside_baseline": 0
+      }
+    }
   },
   "utility_day_boundary_check": {
     "days": 26,
@@ -358,19 +427,42 @@
   },
   "sensitivity_midnight_allocation": {
     "response": "gas_heating_kwh",
-    "status": "pending",
-    "n_baseline": 3,
-    "minimum_baseline_days": 5,
+    "n_baseline": 4,
     "baseline_dates": [
       "2026-12-03",
       "2026-12-04",
-      "2026-12-05"
+      "2026-12-05",
+      "2026-12-07"
     ],
-    "reporting_days": 9
+    "intercept": -6.377009209440181,
+    "slope": 5.639729974777373,
+    "r2": 0.9691722339669571,
+    "rmse_kwh": 3.18433952596016,
+    "cvrmse": 0.06574194404550353,
+    "loo_rmse_kwh": 11.887855376591006,
+    "baseline_x_range": [
+      10.679166666666667,
+      18.524305555555557
+    ],
+    "baseline_mean_target_range": [
+      19.75,
+      19.885416666666668
+    ],
+    "reporting_days": 9,
+    "reporting": {
+      "DRL policy": {
+        "n": 9,
+        "observed_kwh": 680.5221296702598,
+        "predicted_kwh": 708.1199733685091,
+        "savings_kwh": 27.59784369824925,
+        "iid_ols_prediction_halfwidth_kwh": 115.9873406363542,
+        "x_outside_baseline": 0
+      }
+    }
   },
   "daily_csv_columns": {
     "local_date": "Europe/Paris calendar date, YYYY-MM-DD",
-    "stage": "Benchmark stage: DRL policy, Transition (excluded), On/off (70 C flow baseline) or Not benchmarked",
+    "stage": "Benchmark stage: DRL policy, Transition (excluded), On/off (70 C flow baseline), Excluded (outlier day) or Not benchmarked",
     "coverage": "Fraction of five-minute slots with temperature and target",
     "mean_setpoint": "Mean requested room temperature, degrees Celsius",
     "deficit_kh": "Integral of max(target - room, 0), kelvin-hours",
