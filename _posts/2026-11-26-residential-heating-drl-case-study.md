@@ -152,10 +152,11 @@ The best-trial model is rerun over the retained measurement week. For each sampl
 | --- | ---: |
 | RMSE | 0.299°C |
 | MAE | 0.188°C |
-| Mean signed error, simulated minus measured | -0.078°C |
+| Mean signed error | -0.078°C |
 | CVRMSE | 1.489% |
 | NMBE | -0.386% |
 
+<details markdown="1"><summary>Metric definitions</summary>
 $$
 e_i=\widehat T_i-T_i,\qquad
 \mathrm{RMSE}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}e_i^2},\qquad
@@ -166,6 +167,7 @@ $$
 \mathrm{CVRMSE}=100\frac{\mathrm{RMSE}}{\overline T_{\mathrm{sim}}},\qquad
 \mathrm{NMBE}=100\frac{N^{-1}\sum_{i=1}^{N}e_i}{\overline T_{\mathrm{meas}}}.
 $$
+</details>
 
 The fitted parameters are listed below. The model is a surrogate for the thermal dynamics of the room where the thermostat is placed. The fitted parameters reproduce the observed temperature response, but not necessarily the actual physical properties. For instance, high resistance, high infiltration and larger effective storage could compensate for one another.
 
@@ -225,7 +227,7 @@ The energy used for training and by the thermostat itself is estimated in [Appen
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/training.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/training.svg' | relative_url }}" alt="Training return improves and the training underheat penalty decreases over thirty million simulated steps." loading="lazy" decoding="async"></a>
-  <figcaption>One training run. Lines show 31-iteration rolling medians; bands show the central 80% of that rolling window. With a single seed, no confidence interval across seeds is available. Episode weather and schedules vary, so training return alone does not evaluate the policy.</figcaption>
+  <figcaption>One training run, single seed. Lines show rolling medians; bands show the central 80% of that rolling window.</figcaption>
 </figure>
 
 ### Evaluation on held-out simulation year
