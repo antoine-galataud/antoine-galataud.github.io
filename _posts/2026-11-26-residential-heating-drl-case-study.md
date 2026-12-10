@@ -443,7 +443,7 @@ The scale $$\kappa$$ is inferred, not documented, so $$E_{\mathrm{reg},d}$$ is r
 
 </div>
 
-The on/off fit gives $$a=14.2$$ kWh-eq./day and $$b=3.66$$ kWh-eq. per K·day ($$R^2=0.84$$, CVRMSE 11.6%). Under the DRL days' weather, it predicts 580.4 kWh-eq., against 603.6 kWh-eq. observed: +23.2 ± 96.6 kWh-eq. (+4.0%) for the DRL policy, a difference that is not significant. The largest residual is 9 December (+9.6 kWh-eq.), the first mild day after two cold ones and the windiest baseline day (2.3 m/s mean, against 0.5-1.4 m/s); a degree-day model captures neither stored-heat recovery nor wind-driven infiltration.
+The on/off fit gives $$a=14.2$$ kWh-eq./day and $$b=3.66$$ kWh-eq. per K·day ($$R^2=0.84$$, CVRMSE 11.6%). Under the DRL days' weather, it predicts 580.4 kWh-eq., against 603.6 kWh-eq. observed: +23.2 ± 96.6 kWh-eq. (+4.0%) for the DRL policy. The largest residual is 9 December (+9.6 kWh-eq.), the first mild day after two cold ones and the windiest baseline day (2.3 m/s mean, against 0.5-1.4 m/s); a degree-day model captures neither stored-heat recovery nor wind-driven infiltration.
 
 Besides the register's own bias (Benchmark 2), two factors can raise the register under the DRL policy:
 
@@ -471,7 +471,7 @@ Here, $$E_{H,d}$$ is the allocated heating gas (kWh); the register scale cancels
 
 </div>
 
-The 8 December gas value is read from the supplier's customer portal; 9 December is not yet published. The on/off fit gives $$a=0.7$$ kWh/day and $$b=5.90$$ kWh per K·day ($$R^2=0.95$$, CVRMSE 7.4%). All DRL gas days lie within the baseline range (9.1-17.0 HDD18). Under their weather, the fit predicts 729.5 kWh, against 680.7 kWh observed: -48.8 ± 91.8 kWh (-6.7%) for the DRL policy, a difference that is not significant.
+The 8 December gas value is read from the supplier's customer portal; 9 December is not yet published. The on/off fit gives $$a=0.7$$ kWh/day and $$b=5.90$$ kWh per K·day ($$R^2=0.95$$, CVRMSE 7.4%). All DRL gas days lie within the baseline range (9.1-17.0 HDD18). Under their weather, the fit predicts 729.5 kWh, against 680.7 kWh observed: -48.8 ± 91.8 kWh (-6.7%) for the DRL policy.
 
 The meter-to-register relationship differs between stages. The gas-to-register ratio is 1.20-1.32 (median 1.28) on baseline gas days, against 1.13-1.16 (median 1.14) under the DRL policy: 5-15% more gas per unit of register energy, consistent with reduced condensing at 70°C flow. On the meter, the +4.0% register gap of Benchmark 1 becomes -6.7%. DHW shares overlap (7.9-13.6% vs 5.9-12.9%) and do not explain the difference.
 
