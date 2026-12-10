@@ -518,7 +518,7 @@ Heat-pump curves expose the lever a policy can learn to use: at 7°C outdoors, r
 
 Equipment sizing comes from nameplate-type data and stays fixed: an 8 kW heat pump and a 6 kW backup for the whole house, scaled by the surrogate's share of the house (0.283).
 
-Two rule-based baselines are developed and used, reflecting common practices in dimensioning and control: one with a fixed 55°C water target, the other with an outdoor-air reset curve. The case tests whether the policy learns to balance comfort and efficiency by raising heat-pump COP, and compares it with the baselines.
+Three rule-based baselines are developed and used, reflecting common practices in dimensioning and control: a fixed 55°C water target or an outdoor-air reset curve, with or without a night setback. The case tests whether the policy learns to balance comfort and efficiency by raising heat-pump COP, and compares it with the baselines.
 
 The changes from the gas configuration are few:
 
@@ -552,48 +552,80 @@ The fits are practically identical, but the parameters differ: lower envelope re
 
 ### Annual heat-pump evaluation
 
-Training reuses the gas setup (40 runners, 30M steps). The annual rollout uses the same 2025 weather and 18/21°C schedule as the gas evaluation. The DRL policy is compared with two baselines on the same schedule:
+Training reuses the gas setup (40 runners, 30M steps). The annual rollout uses the same 2025 weather as the gas evaluation. Each baseline combines a thermostat schedule with a water-target rule; names follow that pattern. Comfort is always assessed against the 18/21°C schedule.
 
-- **Fixed:** a constant 55°C water target.
-- **Outdoor reset:** an EnergyPlus outdoor-air reset setpoint manager, interpolating the water target linearly from 55°C at 0°C outdoors to 35°C at 16°C, held constant beyond. Lower curves degraded comfort markedly and were discarded.
+<div class="hs-table" markdown="1" role="region" aria-label="Heat-pump controllers compared" tabindex="0">
 
-<div class="hs-table" markdown="1" role="region" aria-label="Annual simulated heat-pump performance" tabindex="0">
-
-| Annual single-zone simulation | Fixed | Outdoor reset | DRL policy | DRL vs fixed | DRL vs reset |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Water target | 55°C | 55-35°C | Policy-decided | - | - |
-| Median water target while the heat pump runs | 55°C | 41°C | 36°C | - | - |
-| Heating electricity, kWh | 2157 | 1758 | 1369 | -36.5% | -22.1% |
-| Heat-pump electricity, kWh | 1610 | 1409 | 1256 | -22.0% | -10.9% |
-| Backup electricity, kWh | 547 | 349 | 114 | -79.2% | -67.5% |
-| Backup share of heating electricity | 25.4% | 19.8% | 8.3% | - | - |
-| Delivered heat, kWh | 4855 | 4805 | 4818 | -0.8% | +0.3% |
-| Annual heat-pump COP | 2.68 | 3.16 | 3.75 | +40.0% | +18.5% |
-| Annual system COP, backup included | 2.25 | 2.73 | 3.52 | +56.4% | +28.7% |
-| Backup operating time, h | 937 | 656 | 118 | - | - |
-| Deficit beyond 0.1 K, K·h | 763.2 | 854.5 | 32.3 | - | - |
-| Mean deficit at 06:00, K | 1.378 | 1.378 | 0.214 | - | - |
+| Controller | Thermostat schedule | Water target |
+| --- | --- | --- |
+| Setback + 55°C | 18/21°C | Fixed, 55°C |
+| Setback + reset | 18/21°C | Outdoor reset, 55-35°C |
+| Constant + reset | 21°C day and night | Outdoor reset, 55-35°C |
+| DRL policy | 18/21°C, anticipated | Policy-decided, 30-65°C |
 
 </div>
 
-The outdoor-reset curve already captures part of the efficiency gain. It lowers the water target in mild weather, raising heat-pump COP from 2.68 to 3.16 and cutting heating electricity by 18.5% relative to the fixed target. Comfort degrades slightly: lower water temperatures slow the morning recovery, and the deficit grows from 763 to 855 K·h.
+The outdoor reset is an EnergyPlus outdoor-air reset setpoint manager, interpolating the water target linearly from 55°C at 0°C outdoors to 35°C at 16°C, held constant beyond. Lower curves degraded comfort markedly and were discarded. *Constant + reset* mirrors the gas constant baseline: it gives up the night setback, so it shows what full comfort costs with a weather-compensated loop.
 
-The DRL policy uses **36.5% less heating electricity than the fixed baseline and 22.1% less than the outdoor reset**, and nearly eliminates cold periods. Backup electricity falls to 8% of heating electricity, against 25% and 20% for the baselines. Heat-pump electricity also falls, although the heat pump delivers more heat: the policy runs at lower water temperature, and full-load operation drops to 5% of December-February running time, against 41% (fixed) and 38% (reset).
+The first table reports annual totals, grouped by electricity, heat and efficiency, and comfort.
 
-The saving comes from efficiency: delivered heat is almost unchanged across the three controllers (within 1%). I compare annual COPs, i.e. seasonal performance factors over the year:
+<div class="hs-table" markdown="1" role="region" aria-label="Annual simulated heat-pump performance" tabindex="0">
+
+| Annual single-zone simulation | Setback + 55°C | Setback + reset | Constant + reset | DRL policy |
+| --- | ---: | ---: | ---: | ---: |
+| ***Electricity*** | | | | |
+| Heating electricity, kWh | 2157 | 1758 | 1931 | **1369** |
+| Heat-pump electricity, kWh | 1610 | 1409 | 1727 | 1256 |
+| Backup electricity, kWh | 547 | 349 | 204 | 114 |
+| Backup share of heating electricity | 25.4% | 19.8% | 10.6% | 8.3% |
+| ***Heat and efficiency*** | | | | |
+| Delivered heat, kWh | 4855 | 4805 | 5432 | 4818 |
+| Median water target while the heat pump runs | 55°C | 41°C | 43°C | 36°C |
+| Annual heat-pump COP | 2.68 | 3.16 | 3.03 | **3.75** |
+| Annual system COP, backup included | 2.25 | 2.73 | 2.81 | **3.52** |
+| Backup operating time, h | 937 | 656 | 459 | 118 |
+| ***Comfort, 18/21°C target*** | | | | |
+| Deficit beyond 0.1 K, K·h | 763.2 | 854.5 | 0.0 | 32.3 |
+| Mean deficit at 06:00, K | 1.378 | 1.378 | 0.000 | 0.214 |
+
+</div>
+
+The second table gives the DRL policy's change relative to each baseline: relative for energy and efficiency, absolute for the deficit, which is zero for *Constant + reset*.
+
+<div class="hs-table" markdown="1" role="region" aria-label="DRL policy relative to each heat-pump baseline" tabindex="0">
+
+| DRL policy relative to | Setback + 55°C | Setback + reset | Constant + reset |
+| --- | ---: | ---: | ---: |
+| Heating electricity | **-36.5%** | **-22.1%** | **-29.1%** |
+| Heat-pump electricity | -22.0% | -10.9% | -27.3% |
+| Backup electricity | -79.2% | -67.5% | -44.5% |
+| Delivered heat | -0.8% | +0.3% | -11.3% |
+| Annual heat-pump COP | +40.0% | +18.5% | +23.8% |
+| Annual system COP | +56.4% | +28.7% | +25.1% |
+| Deficit beyond 0.1 K, K·h | -731.0 | -822.2 | +32.3 |
+
+</div>
+
+The outdoor-reset curve already captures part of the efficiency gain. It lowers the water target in mild weather, raising heat-pump COP from 2.68 to 3.16 and cutting heating electricity by 18.5% relative to *Setback + 55°C*. Comfort degrades slightly: lower water temperatures slow the morning recovery, and the deficit grows from 763 to 855 K·h.
+
+Removing the setback eliminates the deficit. *Constant + reset* delivers 13.0% more heat than *Setback + reset*, since the room stays warmer at night, and uses 9.9% more heating electricity; it still uses 10.5% less than *Setback + 55°C*. Without a cold-morning recovery, its backup share falls to 10.6% and its system COP rises slightly, to 2.81. Heat-pump COP falls to 3.03, however: 35% of the heat pump's running time is at night (against under 1%), when it is colder outdoors and the reset curve sets hotter water.
+
+The DRL policy uses **36.5% less heating electricity than *Setback + 55°C*, 22.1% less than *Setback + reset* and 29.1% less than *Constant + reset***. It nearly eliminates the setback baselines' cold periods; against *Constant + reset*, it accepts a small residual deficit (32 K·h) for the saving. Backup electricity falls to 8% of heating electricity, against 25%, 20% and 11% for the baselines. Heat-pump electricity also falls, although the heat pump delivers more heat than under the setback baselines: the policy runs at lower water temperature, and full-load operation drops to 5% of December-February running time, against 41%, 38% and 21%.
+
+Against the setback baselines, the saving comes from efficiency: delivered heat is almost unchanged (within 1%). I compare annual COPs, i.e. seasonal performance factors over the year:
 
 $$
 \overline{\mathrm{COP}}_{\mathrm{HP}}=\frac{\sum_t \dot Q_{\mathrm{HP},t}}{\sum_t P_{\mathrm{HP},t}},\qquad
 \overline{\mathrm{COP}}_{\mathrm{sys}}=\frac{\sum_t \left(\dot Q_{\mathrm{HP},t}+\dot Q_{\mathrm{bk},t}\right)}{\sum_t \left(P_{\mathrm{HP},t}+P_{\mathrm{bk},t}\right)}
 $$
 
-Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix E](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings.
+Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix E](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings against the setback baselines. Against *Constant + reset*, both factors contribute: the heat ratio is 4818 / 5432 ≈ 0.89 and the COP ratio 2.81 / 3.52 ≈ 0.80, so electricity scales by about 0.71, a 29% reduction.
 
-Most of the fixed baseline's backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, low outdoor air temperature). Under the outdoor reset, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both baselines start the occupied period from the setback: from November to March, the room averages 18.6°C (fixed) and 18.8°C (reset) at 06:00. The policy instead keeps a shallow setback: over the same months, the median nightly minimum is 20.3°C, the room averages 20.7°C at 06:00, and reheating runs slowly at low water temperature. Night electricity rises (383 kWh, against 12 and 3 kWh), but daytime electricity falls further (986 kWh, against 2145 and 1755 kWh).
+Most of *Setback + 55°C*'s backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, low outdoor air temperature). Under *Setback + reset*, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both setback baselines start the occupied period from the setback: from November to March, the room averages 18.6°C and 18.8°C at 06:00. *Constant + reset* avoids the recovery (26% of its backup in the morning) by holding 21°C all night, at the cost of 782 kWh of night electricity. The policy sits in between, with a shallow setback: over the same months, the median nightly minimum is 20.3°C, the room averages 20.7°C at 06:00, and reheating runs slowly at low water temperature. Its night electricity is 383 kWh (against 12, 3 and 782 kWh), and its daytime electricity is the lowest (986 kWh, against 2145, 1755 and 1149 kWh).
 
 ### Anticipation and backup avoidance: examples
 
-As with the boiler, the policy anticipates the morning rise. It starts early and uses low water targets, avoiding a late, hot recovery; this is consistent with COP falling as water temperature rises. The examples below use the fixed 55°C baseline.
+As with the boiler, the policy anticipates the morning rise. It starts early and uses low water targets, avoiding a late, hot recovery; this is consistent with COP falling as water temperature rises. The examples below use the *Setback + 55°C* baseline.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/hp-backup-days.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/hp-backup-days.svg' | relative_url }}" alt="Room temperature and stacked heat-pump and backup electric power for the baseline and DRL policy on 14 and 9 January 2025." loading="lazy" decoding="async"></a>
@@ -718,8 +750,8 @@ The same policy therefore handles both scheduled and manual changes.
 
 This appendix details how the annual COPs in [Annual heat-pump evaluation](#annual-heat-pump-evaluation) are computed.
 
-The simulation reports electricity but not delivered heat, so heat-pump heat is rebuilt with the EnergyPlus formulation, $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baseline, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node.
+The simulation reports electricity but not delivered heat, so heat-pump heat is rebuilt with the EnergyPlus formulation, $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baselines, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node.
 
-Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all three runs.
+Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all four runs.
 
 </div>
