@@ -200,10 +200,10 @@
       "label": "On/off",
       "dates": [
         "2026-12-03",
-        "2026-12-10"
+        "2026-12-12"
       ],
       "routine_schedule": "20 C from 06:00 to 22:00, 18 C otherwise",
-      "off_schedule_changes": 12,
+      "off_schedule_changes": 14,
       "confirmed_manual_changes": 0,
       "days": [
         {
@@ -328,6 +328,34 @@
           "changes": [
             {
               "time": "11:50",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-11",
+          "deficit_kh": 1.63,
+          "off_schedule_changes": 1,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "10:43",
+              "from_C": 20.0,
+              "to_C": 21.0,
+              "classification": "inferred_off_schedule"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-12",
+          "deficit_kh": 2.12,
+          "off_schedule_changes": 1,
+          "confirmed_manual_changes": 0,
+          "changes": [
+            {
+              "time": "11:15",
               "from_C": 20.0,
               "to_C": 21.0,
               "classification": "inferred_off_schedule"
