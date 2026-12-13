@@ -330,7 +330,7 @@ Basic on/off control ran until 15 November; those days are only used below as il
 | Technical deployment tests | 16-22 November | Excluded |
 | DRL policy | 23 November - 1 December | Benchmarks (9 days) |
 | Transition | 2 December | Excluded |
-| On/off baseline, 70°C flow | 3-12 December | Benchmarks (9 days, 8 with utility gas) |
+| On/off baseline, 70°C flow | 3-12 December | Benchmarks (9 days) |
 
 The routine schedule differs between benchmark stages. The DRL stage uses a 07:00 rise to 20°C, and the on/off baseline a 06:00 rise; the earlier rise compensates for the baseline's lack of anticipation and limits occupant complaints. Both set back to 18°C from 22:00. Occupants also changed the target manually in both stages. Comfort metrics therefore use the target in force at each time step, and energy is normalized by weather.
 
