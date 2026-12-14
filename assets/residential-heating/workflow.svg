@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="615" viewBox="0 0 1000 615" role="img" aria-labelledby="title desc">
   <title id="title">Offline training and local control</title>
-  <desc id="desc">Measurements are selected, used to calibrate a simulator, and followed by PPO training and export. On the local device, observations feed the policy, then operational guards and the boiler. Missing inputs select the basic thermostat. Weather requests are outbound; room measurements remain local.</desc>
+  <desc id="desc">Measurements are selected, used to calibrate a simulator, and followed by reinforcement learning training and export. On the local device, observations feed the policy, then operational guards and the boiler. Missing inputs select the basic thermostat. Weather requests are outbound; room measurements remain local.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="#526b79"/></marker>
     <marker id="fallback" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="#b46b28"/></marker>

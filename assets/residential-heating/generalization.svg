@@ -8,7 +8,7 @@
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
     <dc:title>Simulated morning comfort beyond calibration weather</dc:title>
-    <dc:description>Each point is a 2025 day. Grey band spans daily mean outdoor temperatures of the seven calibration days, not the PPO training-weather range. There is no independent physical validation over a full year.</dc:description>
+    <dc:description>Each point is a 2025 day. Grey band spans daily mean outdoor temperatures of the seven calibration days, not the training-weather range. There is no independent physical validation over a full year.</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>

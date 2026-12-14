@@ -13,7 +13,7 @@ description: "A detailed workflow for residential heating system optimization th
 
 <div class="heating-study" markdown="1">
 
-> **TL;DR**: I replaced my home thermostat with a deep reinforcement learning (DRL) controller trained on a thermal model calibrated from one week of measurements. It runs locally and sets the heating request and boiler water temperature every 15 minutes. Over nine days per controller, despite colder weather, it reached the morning target on time, cut the time spent below target from 22.3% to 13.8%, and used 5.1% less weather-adjusted gas than on/off control. In simulation, the same pipeline applied to a heat pump cut annual heating electricity by 22-37% against rule-based controllers.
+> **TL;DR**: I replaced my home thermostat with a custom controller trained on a thermal model calibrated from one week of measurements. It runs locally and sets the heating request and boiler water temperature every 15 minutes. Over nine days per controller, despite colder weather, it reached the morning target on time, cut the time spent below target from 22.3% to 13.8%, and used 5.1% less weather-adjusted gas than on/off control. In simulation, the same pipeline applied to a heat pump cut annual heating electricity by 22-37% against rule-based controllers.
 
 ## Introduction
 
@@ -188,9 +188,7 @@ The fitted parameters are listed below. The model is a surrogate for the thermal
 
 ## Learning the control policy
 
-The policy is trained on the calibrated model, then deployed in the house. The learning algorithm, proximal policy optimization (PPO), is on-policy and model-free; the overall workflow is model-based, since all training experience comes from the calibrated simulator.
-
-OpenStudio generates the model; EnergyPlus supplies the dynamics; Gymnasium-style observations and actions connect it to Ray RLlib/PyTorch. PPO collects new trajectories under its current policy and performs clipped on-policy updates.
+The policy is a neural network trained with deep reinforcement learning (DRL): it learns by trial and error on the calibrated model, then is deployed in the house. The learning algorithm itself is model-free; the overall workflow is model-based, since all training experience comes from the calibrated simulator.
 
 ### Observation and action spaces
 
@@ -317,7 +315,7 @@ This section describes the deployment of the trained policy in the house. The co
 The diagram below summarizes the deployment. Training runs on a GPU-backed machine; inference runs locally, on the thermostat's CPU.
 
 <figure class="hs-wide">
-  <a href="{{ '/assets/residential-heating/workflow.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/workflow.svg' | relative_url }}" width="1000" height="615" alt="Offline measurement selection, model calibration and PPO training, followed by local inference with fallback and boiler guards." loading="lazy" decoding="async"></a>
+  <a href="{{ '/assets/residential-heating/workflow.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/workflow.svg' | relative_url }}" width="1000" height="615" alt="Offline measurement selection, model calibration and reinforcement learning training, followed by local inference with fallback and boiler guards." loading="lazy" decoding="async"></a>
   <figcaption>A GPU is used for training only. For each heating decision, the local controller combines the exported network, its normalization parameters and recurrent state with current observations.</figcaption>
 </figure>
 
@@ -542,7 +540,7 @@ The changes from the gas configuration are few:
 | Calibration template | Boiler plant | Heat-pump plant |
 | Water-target action range | 40-70°C | 30-65°C |
 | Energy term in the reward | Gas input | Heating electricity, $$P_{\mathrm{HP},t}+P_{\mathrm{bk},t}$$ |
-| Observations, other reward terms, network, PPO settings | Reference | Unchanged |
+| Observations, other reward terms, network, training settings | Reference | Unchanged |
 
 ### Recalibration against indoor temperature
 
@@ -650,7 +648,7 @@ On cold days, the policy sometimes selects water targets above 55°C, almost alw
 
 ### What transfers to heat pumps
 
-- **Equipment dynamics are learnable across plant types.** The same observations, reward structure and PPO settings produced plant-specific behavior (low water temperature, shallow setback, backup avoidance) without plant-specific rules.
+- **Equipment dynamics are learnable across plant types.** The same observations, reward structure and training settings produced plant-specific behavior (low water temperature, shallow setback, backup avoidance) without plant-specific rules.
 - **Manual adaptation is small.** Model template swap and action range adaptation are the main changes.
 - **Sizing parameters are retrievable, then fixed.** Heat-pump and backup capacities, rating COP and the number and type of emitters come from nameplates or installer documents. Calibration then adjusts only envelope and emitter equivalents, so learning stays bound to a plausible model of the actual installation.
 - **Automation needs only two capabilities.** As in the boiler case: a room-temperature measurement, and a way to set the water target and enable heating. A connected thermostat or a small gateway on the supply equipment's control interface can provide both.
@@ -710,7 +708,7 @@ These extensions are compatible with the current pipeline. The surrogate model c
 | [SDES - Consommation d'énergie par usage du résidentiel](https://www.statistiques.developpement-durable.gouv.fr/consommation-denergie-par-usage-du-residentiel), [SDES - Chiffres clés de l'énergie](https://www.statistiques.developpement-durable.gouv.fr/chiffres-cles-de-lenergie-edition-2024) | Share of heating in residential and national final energy consumption. |
 | [BDNB](https://bdnb.io/), [IGN LiDAR HD](https://geoservices.ign.fr/lidarhd), [BatExplore](https://batexplore.fr/) | Building attributes and geometric context. |
 | [EnergyPlus](https://energyplus.net/) and [OpenStudio](https://openstudio.net/) | Physical simulation and model generation. |
-| [Schulman et al., *Proximal Policy Optimization Algorithms*, 2017](https://arxiv.org/abs/1707.06347) | On-policy clipped policy optimization; implemented with [RLlib](https://docs.ray.io/en/latest/rllib/). |
+| [Ray RLlib](https://docs.ray.io/en/latest/rllib/) | Reinforcement learning training. |
 | [ERA5](https://www.ecmwf.int/en/forecasts/dataset/ecmwf-reanalysis-v5), [CAMS](https://atmosphere.copernicus.eu/), [Xweather](https://www.xweather.com/) | Annual 2025 evaluation weather and the shorter 2026 weather series. |
 | [SHT45 breakout specifications](https://www.adafruit.com/product/5665), [eBUS C6 documentation](https://adapter.ebusd.eu/v5-c6/index.en.html) | Sensor typical accuracy and isolated boiler communication. |
 | [Regulation (EU) 2017/459, Art. 3(16)](https://eur-lex.europa.eu/eli/reg/2017/459/oj), [TotalEnergies - Suivi de consommation Gazpar](https://www.totalenergies.fr/particuliers/gaz/compteur-gazpar/suivi-consommation-gazpar) | Gas-day definition and 06:00 daily meter reading used to align utility gas with boiler registers. |
