@@ -142,7 +142,7 @@ Two quantities fully describe the response:
 - Time constant $$\tau = C_{\mathrm{th}}/H_{\mathrm{loss}}$$: how fast the zone heats up or cools down.
 - Steady-state rise $$\Delta T_{\mathrm{ss}} = \dot Q_{\mathrm{heat}}/H_{\mathrm{loss}}$$: how far above outdoor temperature constant heating can hold it.
 
-The custom residential twin framework scales losses, heating supply and thermal mass with zone size, so these ratios stay the same at any size. A single-zone surrogate can approximate the dominant temperature response when these ratios and the relevant heating dynamics are represented adequately.
+A custom residential twin framework scales losses, heating supply and thermal mass with zone size, so these ratios stay the same at any size. A single-zone surrogate can approximate the dominant temperature response when these ratios and the relevant heating dynamics are represented adequately.
 
 The calibrated EnergyPlus model is then deliberately simpler than the reconstructed house: a 7.07 × 7.07 × 2.5 m single zone, with equivalent thermal mass, glazing, infiltration and a hydronic radiator/boiler system.
 
