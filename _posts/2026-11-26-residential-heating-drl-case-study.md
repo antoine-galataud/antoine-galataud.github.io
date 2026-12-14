@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Optimizing heating consumption in a residential setup: a case study"
-date: 2026-12-07 12:00:00 +0100
+date: 2026-12-14 12:00:00 +0100
 categories: "ai hvac control"
 comments: true
 use_math: true
@@ -325,21 +325,16 @@ As a safeguard, missing policy artifacts, unavailable weather or stale room meas
 
 ### Experimental deployment schedule
 
-Basic on/off control ran until 15 November; those days are only used below as illustrative examples. Between 16 and 22 November, the policy was deployed for technical tests (packaging, scheduling, boiler-command refresh and fallbacks). The DRL policy then controlled heating from 23 November to 1 December. On 2 December, both control types were used; that transition day is excluded. The on/off baseline then ran from 3 to 12 December, with a fixed 70°C flow target. One baseline day, 6 December, is treated as an outlier and excluded from all benchmarks.
+<figure class="hs-wide">
+  <a href="{{ '/assets/residential-heating/deployment-timeline.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/deployment-timeline.svg' | relative_url }}" width="1000" height="244" alt="Timeline: technical tests 16-22 November, DRL policy 23 November - 1 December, transition 2 December, on/off baseline with 70°C flow 3-12 December, with 6 December excluded as an outlier." loading="lazy" decoding="async"></a>
+  <figcaption>Hatched days are excluded from all benchmarks. Each controller is evaluated on nine days. The full schedule is in <a href="#appendix-deployment-schedule">Appendix C</a>.</figcaption>
+</figure>
 
-| Stage | Period | Use |
-| --- | --- | --- |
-| Initial on/off operation | Until 15 November | Illustrative examples only |
-| Technical deployment tests | 16-22 November | Excluded |
-| DRL policy | 23 November - 1 December | Benchmarks (9 days) |
-| Transition | 2 December | Excluded |
-| On/off baseline, 70°C flow | 3-12 December | Benchmarks (9 days) |
+After a week of technical tests, the DRL policy and an on/off baseline with a fixed 70°C flow target each controlled heating for nine benchmark days. The baseline's earlier morning rise compensates for its lack of anticipation. Occupants also changed the target manually in both stages, so comfort metrics use the target in force at each time step, and energy is normalized by weather.
 
-The routine schedule differs between benchmark stages. The DRL stage uses a 07:00 rise to 20°C, and the on/off baseline a 06:00 rise; the earlier rise compensates for the baseline's lack of anticipation and limits occupant complaints. Both set back to 18°C from 22:00. Occupants also changed the target manually in both stages. Comfort metrics therefore use the target in force at each time step, and energy is normalized by weather.
+For field comfort, at each valid five-minute sample $$t$$ let $$S_t$$ be the latest observed room target (°C) and $$T_t$$ the measured room temperature (°C). The instantaneous deficit is $$D_t=\max(S_t-T_t,0)$$ K. I integrate $$D_t$$ over valid samples in K·h and separately report the fraction of valid time with $$T_t<S_t-0.1\ \mathrm{K}$$.
 
-For field comfort, at each valid five-minute sample $$t$$ let $$S_t$$ be the latest observed room target (°C) and $$T_t$$ the measured room temperature (°C). The instantaneous deficit is $$D_t=\max(S_t-T_t,0)$$ K. We integrate $$D_t$$ over valid samples in K·h and separately report the fraction of valid time with $$T_t<S_t-0.1\ \mathrm{K}$$.
-
-Manual changes remain in the daily comfort calculation. They can introduce a new deficit without a scheduled change, so each day's metrics are accompanied by counts and first-observed times of off-schedule target transitions. A user pause sets the target to 7°C; pause intervals are kept and count as manual changes. Manual changes cannot be anticipated, so the policy can only react to them; [Appendix C](#appendix-user-requests) shows an example.
+Manual changes remain in the daily comfort calculation. They can introduce a new deficit without a scheduled change, so each day's metrics are accompanied by counts and first-observed times of off-schedule target transitions. A user pause sets the target to 7°C; pause intervals are kept and count as manual changes. Manual changes cannot be anticipated, so the policy can only react to them; [Appendix D](#appendix-user-requests) shows an example.
 
 ### Anticipating a scheduled change: a comparison
 
@@ -396,7 +391,7 @@ The daily comfort metrics below cover all benchmark days, including those with m
 
 </div>
 
-Despite milder weather (6.9°C vs 4.3°C), the on/off baseline has a 35% larger mean deficit and spends 22.3% of the time below target - 0.1 K, against 13.8% under the DRL policy. The gap appears on every day: each baseline day spends 16.3-30.2% of the time below tolerance, while three DRL days (24, 28 and 30 November) stay at or below 2.1%. The coldest baseline day, 7 December (1.3°C mean outdoor), is also the least comfortable (3.17 K·h, 30.2%). Part of the gap comes from the reactive morning: at each 06:00 rise, the room is 0.22-1.57 K below the new target and takes 24-74 min to come within 0.1 K of it, whereas DRL-policy rooms meet the 07:00 rise on time on every morning from 24 November (the 23 November morning still ran the test deployment).
+Despite milder weather (6.9°C vs 4.3°C), the on/off baseline has a 35% larger mean deficit and spends 22.3% of the time below target - 0.1 K, against 13.8% under the DRL policy. The gap appears on every day: each baseline day spends 16.3-30.2% of the time below tolerance, while three DRL days (24, 28 and 30 November) stay at or below 2.1%. The coldest baseline day, 7 December (1.3°C mean outdoor), is also the least comfortable (3.17 K·h, 30.2%). Part of the gap comes from the reactive morning: at each 06:00 rise, the room is 0.22-1.57 K below the new target and takes 24-74 min to come within 0.1 K of it, whereas DRL-policy rooms meet the 07:00 rise on time on every morning from 23 November.
 
 Off-schedule changes occur on eight of the nine DRL days (18 changes, 14 confirmed manual) and on all nine baseline days (14 changes). The most frequent are daytime increases to 21°C (6 under the DRL policy, 9 under on/off control, one per day), which create deficits the schedule cannot announce. In both stages, the integrated deficit therefore combines anticipation with responses to manual changes.
 
@@ -446,7 +441,7 @@ The scale $$\kappa$$ is inferred, not documented, so $$E_{\mathrm{reg},d}$$ is r
 
 </div>
 
-The on/off fit gives $$a=14.0$$ kWh-eq./day and $$b=3.61$$ kWh-eq. per K·day ($$R^2=0.86$$, CVRMSE 10.0%). Under the DRL days' weather, it predicts 571.5 kWh-eq., against 603.6 kWh-eq. observed: +32.2 ± 62.6 kWh-eq. (+5.6%) for the DRL policy. The largest residual is 9 December (+10.3 kWh-eq.), the first mild day after two cold ones and also windy (2.3 m/s mean, against 0.5-1.4 m/s on the other baseline days except 10 December); a degree-day model captures neither stored-heat recovery nor wind-driven infiltration. The windiest day, 10 December (3.0 m/s), lies close to the fit (+1.2 kWh-eq.), so wind alone does not explain the 9 December residual.
+The on/off fit gives $$a=14.0$$ kWh-eq./day and $$b=3.61$$ kWh-eq. per K·day ($$R^2=0.86$$, CVRMSE 10.0%). Under the DRL days' weather, it predicts 571.5 kWh-eq., against 603.6 kWh-eq. observed: +32.2 ± 62.6 kWh-eq. (+5.6%) for the DRL policy. The largest residual of the fit, on 9 December, is discussed in [Appendix E](#appendix-register-residual).
 
 Besides the register's own bias (Benchmark 2), two factors can raise the register under the DRL policy:
 
@@ -463,7 +458,7 @@ f_{H,d}=\frac{\Delta M_{H,d}}{\Delta M_{H,d}+\Delta M_{\mathrm{DHW},d}},
 E_{H,d}=E_{\mathrm{gas},d}\,f_{H,d}.
 $$
 
-Here, $$E_{H,d}$$ is the allocated heating gas (kWh); the register scale cancels in the ratio. All quantities use the utility's 06:00-06:00 gas day ([Appendix D](#appendix-gas-day-alignment)).
+Here, $$E_{H,d}$$ is the allocated heating gas (kWh); the register scale cancels in the ratio. All quantities use the utility's 06:00-06:00 gas day ([Appendix F](#appendix-gas-day-alignment)).
 
 <div class="hs-table" markdown="1" role="region" aria-label="Measured heating-gas normalization" tabindex="0">
 
@@ -631,9 +626,9 @@ $$
 \overline{\mathrm{COP}}_{\mathrm{sys}}=\frac{\sum_t \left(\dot Q_{\mathrm{HP},t}+\dot Q_{\mathrm{bk},t}\right)}{\sum_t \left(P_{\mathrm{HP},t}+P_{\mathrm{bk},t}\right)}
 $$
 
-Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix E](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings against the setback baselines. Against *Constant + reset*, both factors contribute: the heat ratio is 4818 / 5432 ≈ 0.89 and the COP ratio 2.81 / 3.52 ≈ 0.80, so electricity scales by about 0.71, a 29% reduction.
+Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix G](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings against the setback baselines. Against *Constant + reset*, both factors contribute: the heat ratio is 4818 / 5432 ≈ 0.89 and the COP ratio 2.81 / 3.52 ≈ 0.80, so electricity scales by about 0.71, a 29% reduction.
 
-Most of *Setback + 55°C*'s backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, low outdoor air temperature). Under *Setback + reset*, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both setback baselines start the occupied period from the setback: from November to March, the room averages 18.6°C and 18.8°C at 06:00. *Constant + reset* avoids the recovery (26% of its backup in the morning) by holding 21°C all night, at the cost of 782 kWh of night electricity. The policy sits in between, with a shallow setback: over the same months, the median nightly minimum is 20.3°C, the room averages 20.7°C at 06:00, and reheating runs slowly at low water temperature. Its night electricity is 383 kWh (against 12, 3 and 782 kWh), and its daytime electricity is the lowest (986 kWh, against 2145, 1755 and 1149 kWh).
+Under the setback baselines, much of the backup use is morning recovery from a deep setback. *Constant + reset* avoids the recovery by holding 21°C all night, at the cost of high night electricity. The policy sits in between, with a shallow setback: from November to March, the median nightly minimum is 20.3°C, and reheating runs slowly at low water temperature. [Appendix H](#appendix-hp-backup-timing) breaks down backup use and electricity by time of day.
 
 ### Anticipation and backup avoidance: examples
 
@@ -749,7 +744,24 @@ A street address was needed only for initial building lookup. Approximate locati
 
 While only an experiment, further work will explore privacy and security in a production deployment. This is an essential step, the control system must be trusted to operate safely and securely in a private home.
 
-### Appendix C: Responding to user requests, an example {#appendix-user-requests}
+### Appendix C: Field experiment schedule {#appendix-deployment-schedule}
+
+Between 16 and 22 November, the policy was deployed for technical tests (packaging, scheduling, boiler-command refresh and fallbacks). The DRL policy then controlled heating from 23 November to 1 December. On 2 December, both control types were used; that transition day is excluded. The on/off baseline then ran from 3 to 12 December, with a fixed 70°C flow target. One baseline day, 6 December, is treated as an outlier and excluded from all benchmarks.
+
+<div class="hs-table" markdown="1" role="region" aria-label="Field experiment stages" tabindex="0">
+
+| Stage | Period | Use |
+| --- | --- | --- |
+| Technical deployment tests | 16-22 November | Excluded |
+| DRL policy | 23 November - 1 December | Benchmarks (9 days) |
+| Transition | 2 December | Excluded |
+| On/off baseline, 70°C flow | 3-12 December | Benchmarks (9 days) |
+
+</div>
+
+The routine schedule differs between benchmark stages. The DRL stage uses a 07:00 rise to 20°C, and the on/off baseline a 06:00 rise; the earlier rise compensates for the baseline's lack of anticipation and limits occupant complaints. Both set back to 18°C from 22:00.
+
+### Appendix D: Responding to user requests, an example {#appendix-user-requests}
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/user-changes.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/user-changes.svg' | relative_url }}" alt="On 25 November the controller anticipates a scheduled morning rise, then responds to a manual increase to 21 degrees and a later decrease to 20 degrees." loading="lazy" decoding="async"></a>
@@ -760,20 +772,41 @@ On 25 November, the room is at about 20.0°C when an occupant raises the target 
 
 The same policy therefore handles both scheduled and manual changes.
 
-### Appendix D: Gas-day alignment of meter and register data {#appendix-gas-day-alignment}
+### Appendix E: Largest register residual {#appendix-register-residual}
+
+In [Benchmark 1](#benchmark-1-boiler-heating-register), the largest residual of the on/off fit is 9 December (+10.3 kWh-eq.). It was the first mild day after two cold ones and also windy (2.3 m/s mean, against 0.5-1.4 m/s on the other baseline days except 10 December); a degree-day model captures neither stored-heat recovery nor wind-driven infiltration. The windiest day, 10 December (3.0 m/s), lies close to the fit (+1.2 kWh-eq.), so wind alone does not explain the 9 December residual.
+
+### Appendix F: Gas-day alignment of meter and register data {#appendix-gas-day-alignment}
 
 **Why 06:00 boundaries.** The distribution operator's smart gas meter (GRDF Gazpar) reports a daily index read at 06:00 ([TotalEnergies](https://www.totalenergies.fr/particuliers/gaz/compteur-gazpar/suivi-consommation-gazpar)). This matches the European gas day, defined as 05:00-05:00 UTC in winter, i.e. 06:00-06:00 local time in France ([Regulation (EU) 2017/459, Art. 3(16)](https://eur-lex.europa.eu/eli/reg/2017/459/oj)). Splitting register increments at midnight misallocates night heating, such as the DRL policy's 03:00 preheats, relative to this gas day.
 
 **Evidence.** Over the 26 days with both registers available before the 70°C baseline (6 November - 1 December), the day-to-day standard deviation of the gas-to-register ratio drops from 0.082 with midnight boundaries to 0.030 with 06:00 boundaries. Midnight allocation is kept as a sensitivity: it gives the same DRL gas estimate (-36.8 ± 94.9 kWh, -5.1%) with a tighter on/off fit (R² = 0.83).
 
-**Stage boundary.** The 1 December gas day ends at 06:00 on 2 December. It is kept in the DRL stage because no heat was requested between the switch to on/off control (22:44) and 06:00.
+**Stage boundary.** The 1 December gas day ends at 06:00 on 2 December. It is kept in the DRL stage because no heat was requested between the switch to on/off control and 06:00.
 
-### Appendix E: Reconstructing heat-pump delivered heat {#appendix-heat-reconstruction}
+### Appendix G: Reconstructing heat-pump delivered heat {#appendix-heat-reconstruction}
 
 This appendix details how the annual COPs in [Annual heat-pump evaluation](#annual-heat-pump-evaluation) are computed.
 
 The simulation reports electricity but not delivered heat, so heat-pump heat is rebuilt with the EnergyPlus formulation, $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baselines, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node.
 
 Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all four runs.
+
+### Appendix H: Heat-pump backup and electricity by time of day {#appendix-hp-backup-timing}
+
+This appendix complements [Annual heat-pump evaluation](#annual-heat-pump-evaluation).
+
+Most of *Setback + 55°C*'s backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, low outdoor air temperature). Under *Setback + reset*, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both setback baselines start the occupied period from the setback: from November to March, the room averages 18.6°C and 18.8°C at 06:00. *Constant + reset* avoids the recovery (26% of its backup in the morning) by holding 21°C all night. Over the same months, the DRL policy's room averages 20.7°C at 06:00.
+
+<div class="hs-table" markdown="1" role="region" aria-label="Annual heat-pump heating electricity by time of day" tabindex="0">
+
+| Heating electricity, kWh | Setback + 55°C | Setback + reset | Constant + reset | DRL policy |
+| --- | ---: | ---: | ---: | ---: |
+| Night | 12 | 3 | 782 | 383 |
+| Daytime | 2145 | 1755 | 1149 | **986** |
+
+</div>
+
+The policy's night electricity is about half that of *Constant + reset*, and its daytime electricity is the lowest of the four controllers.
 
 </div>
