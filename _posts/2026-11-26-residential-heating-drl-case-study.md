@@ -643,6 +643,14 @@ On cold days, the policy sometimes selects water targets above 55°C, almost alw
 
 ## Discussion and future work
 
+What started as a replacement for my home thermostat became an experiment in how far a learned controller could go with limited instrumentation, a simplified physical model and a relatively short measurement history.
+
+A controller trained entirely in simulation is now operating my heating system. It anticipates our morning routine, responds to changes in our preferences and runs locally on the thermostat. My family wants to keep it.
+
+The next challenge is repeatability. How much information is really needed to characterize a new installation? How much manual intervention can be eliminated? And how consistently can these results be reproduced across different homes and heating systems?
+
+These are the questions I would like to investigate next, particularly through experiments on additional installations and collaborations with people working on residential heating equipment, embedded controls and energy management.
+
 ### Experiment summary
 
 - **Thermal model.** A single-zone surrogate calibrated on one week of measurements reproduces room temperature with 0.30°C RMSE.
