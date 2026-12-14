@@ -13,6 +13,10 @@ description: "A detailed workflow for residential heating system optimization th
 
 <div class="heating-study" markdown="1">
 
+> **TL;DR**: I replaced my home thermostat with a deep reinforcement learning (DRL) controller trained on a thermal model calibrated from one week of measurements. It runs locally and sets the heating request and boiler water temperature every 15 minutes. Over nine days per controller, despite colder weather, it reached the morning target on time, cut the time spent below target from 22.3% to 13.8%, and used 5.1% less weather-adjusted gas than on/off control. In simulation, the same pipeline applied to a heat pump cut annual heating electricity by 22-37% against rule-based controllers.
+
+## Introduction
+
 Space heating accounts for about two-thirds of residential energy consumption in France, roughly one-fifth of the country’s total final energy consumption ([SDES, *Chiffres clés de l'énergie*](https://www.statistiques.developpement-durable.gouv.fr/chiffres-cles-de-lenergie-edition-2024)). Improving how heating systems are controlled could therefore matter at scale. I wanted to explore what that means in practice, starting with my own home.
 
 I replaced my thermostat with a custom controller trained in simulation. It now runs locally, deciding every 15 minutes whether to request heating and what water temperature to ask from the boiler. The aim is to anticipate when warmth will be needed and deliver it efficiently, while keeping everyday controls simple for the household.
@@ -29,8 +33,6 @@ Finally, I explore the same workflow with a simulated heat pump, and discuss wha
 </figure>
 
 The installation is a house near Rouen, in northern France. A condensing gas boiler supplies domestic hot water (DHW) and a conventional hydronic radiator loop. The boiler retains its internal modulation, DHW priority and equipment protections.
-
-The previous Siemens REV24 was operated here as a scheduled on/off controller, without recovery or optimal start.
 
 The [French National Building Database, BDNB](https://bdnb.io/), produced by the [CSTB](https://www.cstb.fr/) by cross-referencing public datasets (cadastre, IGN BD TOPO, energy-performance certificates and others), provides initial envelope information. The retrieved record indicates two storeys, an approximately 125 m² footprint, a tiled roof with rooms beneath the roof slopes, internally insulated walls and double glazing. Footprint is not conditioned floor area and the database is not an as-built survey, so the following table is only indicative of the envelope's thermal properties.
 
@@ -50,9 +52,12 @@ These attributes come from administrative and energy-certificate records, withou
   <img src="{{ '/assets/residential-heating/house-rotation.gif' | relative_url }}" width="956" height="724" alt="Rotating view of the reconstructed house, including roof slopes and approximate glazing." loading="lazy" decoding="async">
 </details>
 
-## A thermostat that can also embed custom controls
+## A smart thermostat built for learned control
 
-I introduce here a custom thermostat, which replaces the existing one and adds instrumentation and boiler control. It is built around a Raspberry Pi Compute Module 5. An isolated eBUS adapter reads boiler measurements and writes the heating-enable state and flow-temperature target. The interface remains available on the local network and on a touchscreen.
+I introduce here a custom thermostat, which replaces the existing one, a Siemens REV24 that was operated as a scheduled on/off controller, without recovery or optimal start. 
+
+The new thermostat adds instrumentation and boiler control. It is built around a Raspberry Pi Compute Module 5. An isolated eBUS adapter reads boiler measurements and writes the heating-enable state and flow-temperature target. The interface remains available on the local network and on a touchscreen.
+
 
 | Component | Role and relevant specification |
 | --- | --- |
