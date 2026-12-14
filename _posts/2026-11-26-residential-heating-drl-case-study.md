@@ -314,7 +314,7 @@ But the policy has so far operated within the same simulator that generated its 
 
 ## Real-world deployment
 
-This section describes the deployment of the trained policy in the house. The communication protocol between the thermostat and the boiler isn't described here, it would deserve a separate article. 
+In November 2026, I gave the trained controller responsibility for heating my home.
 
 ### Deployment architecture
 
@@ -803,7 +803,7 @@ Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reco
 | Heating electricity, kWh | Setback + 55°C | Setback + reset | Constant + reset | DRL policy |
 | --- | ---: | ---: | ---: | ---: |
 | Night | 12 | 3 | 782 | 383 |
-| Daytime | 2145 | 1755 | 1149 | **986** |
+| Daytime | 2145 | 1755 | 1149 | 986 |
 
 </div>
 
