@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Optimizing heating consumption in a residential setup: a case study"
+title: "Optimizing residential heating with reinforcement learning: a case study"
 date: 2026-12-14 12:00:00 +0100
 categories: "ai hvac control"
 comments: true
@@ -13,17 +13,19 @@ description: "A detailed workflow for residential heating system optimization th
 
 <div class="heating-study" markdown="1">
 
-> **TL;DR**: I replaced my home thermostat with a custom controller trained on a thermal model calibrated from one week of measurements. It runs locally and sets the heating request and boiler water temperature every 15 minutes. Over nine days per controller, despite colder weather, it reached the morning target on time, cut the time spent below target from 22.3% to 13.8%, and used 5.1% less weather-adjusted gas than on/off control. In simulation, the same pipeline applied to a heat pump cut annual heating electricity by 22-37% against rule-based controllers.
+> **TL;DR**: I replaced my home thermostat with a custom controller trained on a thermal model calibrated from one week of measurements. It runs locally and sets the heating request and boiler water temperature every 15 minutes. Over nine days per controller, despite colder weather, it reached the morning target on time, cut the time spent below target from 22.3% to 13.8%, and used 5.1% less weather-adjusted gas than on/off control, although the experiment remains too short to establish a statistically significant saving. In simulation, the same pipeline applied to a heat pump cut annual heating electricity by 22-37% against rule-based controllers.
 
 ## Introduction
 
-Space heating accounts for about two-thirds of residential energy consumption in France, roughly one-fifth of the country’s total final energy consumption ([SDES, *Chiffres clés de l'énergie*](https://www.statistiques.developpement-durable.gouv.fr/chiffres-cles-de-lenergie-edition-2024)). Improving how heating systems are controlled could therefore matter at scale. I wanted to explore what that means in practice, starting with my own home.
+Space heating accounts for about two-thirds of residential energy consumption in France, roughly one-fifth of the country’s total final energy consumption ([SDES, *Chiffres clés de l'énergie*](https://www.statistiques.developpement-durable.gouv.fr/chiffres-cles-de-lenergie-edition-2024)). Improving how heating systems are controlled could therefore matter at scale.
 
-I replaced my thermostat with a custom controller trained in simulation. It now runs locally, deciding every 15 minutes whether to request heating and what water temperature to ask from the boiler. The aim is to anticipate when warmth will be needed and deliver it efficiently, while keeping everyday controls simple for the household.
+After several years working on building control, I wanted to explore how much of that experience could be applied closer to home.
 
-This article follows the complete experiment: instrumenting the installation, identifying a compact thermal model from measurements, training a control policy and deploying it in an occupied home.
+My existing thermostat followed a schedule and switched heating on and off around a temperature threshold. Yet my boiler exposed considerably more control capabilities. Could a controller learn when to start heating, how hot the water should be, and how to adapt both decisions to the weather and the thermal response of my house?
 
-Finally, I explore the same workflow with a simulated heat pump, and discuss what it would take to extend the approach to other homes and heating systems.
+To investigate this, I built my own thermostat, instrumented the heating system and trained a reinforcement-learning controller in simulation.
+
+Finally, I explored the same workflow with a simulated heat pump, and discuss what it would take to extend the approach to other homes and heating systems.
 
 ## The house and the heating system
 
@@ -47,6 +49,8 @@ The [French National Building Database, BDNB](https://bdnb.io/), produced by the
 
 These attributes come from administrative and energy-certificate records, without measurement. They cannot identify the building's thermal dynamics, which the following sections derive from measured data.
 
+This reconstruction provides useful context for understanding the building and estimating its initial characteristics. For control purposes, however, I wanted to investigate a more practical question. How much of this detail is actually necessary to learn the building’s thermal response?
+
 <details class="hs-animation">
   <summary>Animated view of the reconstructed envelope</summary>
   <img src="{{ '/assets/residential-heating/house-rotation.gif' | relative_url }}" width="956" height="724" alt="Rotating view of the reconstructed house, including roof slopes and approximate glazing." loading="lazy" decoding="async">
@@ -54,7 +58,7 @@ These attributes come from administrative and energy-certificate records, withou
 
 ## A smart thermostat built for learned control
 
-I introduce here a custom thermostat, which replaces the existing one, a Siemens REV24 that was operated as a scheduled on/off controller, without recovery or optimal start. 
+I built a custom thermostat to replace my Siemens REV24, that was operated as a scheduled on/off controller, without recovery or optimal start. 
 
 The new thermostat adds instrumentation and boiler control. It is built around a Raspberry Pi Compute Module 5. An isolated eBUS adapter reads boiler measurements and writes the heating-enable state and flow-temperature target. The interface remains available on the local network and on a touchscreen.
 
@@ -304,7 +308,9 @@ The selected windows include mornings colder than the calibration week. The foll
 
 The annual weather reaches -5.9°C, well below the calibration minimum. On the 65 days with mean outdoor temperature below 5°C, mean deficit falls from 2.76 K to 0.40 K. Across all mornings, the share within 0.1 K of target rises from 12.9% to 38.6%, so anticipation improves substantially but remains imperfect.
 
-In simulation, the policy therefore generalizes beyond the calibration range. The surrogate is an imperfect representation of the house, yet it captures enough dynamics for the policy to learn useful anticipation. The next section tests this behavior in the house.
+The simulated policy anticipates heating needs across a wide range of weather conditions, including temperatures well below those observed during calibration.
+
+But the policy has so far operated within the same simulator that generated its training experience. Would the behaviour survive the transition to a real boiler, imperfect weather forecasts, sensor measurements and occupants who occasionally change their minds?
 
 ## Real-world deployment
 
@@ -613,22 +619,9 @@ The second table gives the DRL policy's change relative to each baseline: relati
 
 </div>
 
-The outdoor-reset curve already captures part of the efficiency gain. It lowers the water target in mild weather, raising heat-pump COP from 2.68 to 3.16 and cutting heating electricity by 18.5% relative to *Setback + 55°C*. Comfort degrades slightly: lower water temperatures slow the morning recovery, and the deficit grows from 763 to 855 K·h.
+Interpretation: the learned policy settles on an intermediate strategy. During the heating season, the median nightly minimum is 20.3°C, despite a scheduled setback to 18°C. The controller allows some cooling, then gradually restores the temperature using relatively low water temperatures. This limits both the additional heat demand associated with continuous heating and the electric backup required by rapid morning recovery.
 
-Removing the setback eliminates the deficit. *Constant + reset* delivers 13.0% more heat than *Setback + reset*, since the room stays warmer at night, and uses 9.9% more heating electricity; it still uses 10.5% less than *Setback + 55°C*. Without a cold-morning recovery, its backup share falls to 10.6% and its system COP rises slightly, to 2.81. Heat-pump COP falls to 3.03, however: 35% of the heat pump's running time is at night (against under 1%), when it is colder outdoors and the reset curve sets hotter water.
-
-The DRL policy uses **36.5% less heating electricity than *Setback + 55°C*, 22.1% less than *Setback + reset* and 29.1% less than *Constant + reset***. It nearly eliminates the setback baselines' cold periods; against *Constant + reset*, it accepts a small residual deficit (32 K·h) for the saving. Backup electricity falls to 8% of heating electricity, against 25%, 20% and 11% for the baselines. Heat-pump electricity also falls, although the heat pump delivers more heat than under the setback baselines: the policy runs at lower water temperature, and full-load operation drops to 5% of December-February running time, against 41%, 38% and 21%.
-
-Against the setback baselines, the saving comes from efficiency: delivered heat is almost unchanged (within 1%). I compare annual COPs, i.e. seasonal performance factors over the year:
-
-$$
-\overline{\mathrm{COP}}_{\mathrm{HP}}=\frac{\sum_t \dot Q_{\mathrm{HP},t}}{\sum_t P_{\mathrm{HP},t}},\qquad
-\overline{\mathrm{COP}}_{\mathrm{sys}}=\frac{\sum_t \left(\dot Q_{\mathrm{HP},t}+\dot Q_{\mathrm{bk},t}\right)}{\sum_t \left(P_{\mathrm{HP},t}+P_{\mathrm{bk},t}\right)}
-$$
-
-Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix G](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings against the setback baselines. Against *Constant + reset*, both factors contribute: the heat ratio is 4818 / 5432 ≈ 0.89 and the COP ratio 2.81 / 3.52 ≈ 0.80, so electricity scales by about 0.71, a 29% reduction.
-
-Under the setback baselines, much of the backup use is morning recovery from a deep setback. *Constant + reset* avoids the recovery by holding 21°C all night, at the cost of high night electricity. The policy sits in between, with a shallow setback: from November to March, the median nightly minimum is 20.3°C, and reheating runs slowly at low water temperature. [Appendix H](#appendix-hp-backup-timing) breaks down backup use and electricity by time of day.
+[Appendix G](#appendix-hp-analysis) compares the controllers in detail: what the outdoor-reset curve and the setback each change, how the savings split between delivered heat and efficiency, and when backup and electricity are used during the day.
 
 ### Anticipation and backup avoidance: examples
 
@@ -746,7 +739,7 @@ While only an experiment, further work will explore privacy and security in a pr
 
 ### Appendix C: Field experiment schedule {#appendix-deployment-schedule}
 
-Between 16 and 22 November, the policy was deployed for technical tests (packaging, scheduling, boiler-command refresh and fallbacks). The DRL policy then controlled heating from 23 November to 1 December. On 2 December, both control types were used; that transition day is excluded. The on/off baseline then ran from 3 to 12 December, with a fixed 70°C flow target. One baseline day, 6 December, is treated as an outlier and excluded from all benchmarks.
+Between 16 and 22 November, the policy was deployed for technical tests (packaging, scheduling, boiler-command refresh and fallbacks). The DRL policy then controlled heating from 23 November to 1 December. On 2 December, both control types were used; that transition day is excluded. The on/off baseline then ran from 3 to 12 December, with a fixed 70°C flow target. One baseline day, 6 December, is treated as an outlier and excluded from all benchmarks: we had a lot of people in the house, gains from occupancy were atypical.
 
 <div class="hs-table" markdown="1" role="region" aria-label="Field experiment stages" tabindex="0">
 
@@ -784,19 +777,26 @@ In [Benchmark 1](#benchmark-1-boiler-heating-register), the largest residual of 
 
 **Stage boundary.** The 1 December gas day ends at 06:00 on 2 December. It is kept in the DRL stage because no heat was requested between the switch to on/off control and 06:00.
 
-### Appendix G: Reconstructing heat-pump delivered heat {#appendix-heat-reconstruction}
-
-This appendix details how the annual COPs in [Annual heat-pump evaluation](#annual-heat-pump-evaluation) are computed.
-
-The simulation reports electricity but not delivered heat, so heat-pump heat is rebuilt with the EnergyPlus formulation, $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baselines, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node.
-
-Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all four runs.
-
-### Appendix H: Heat-pump backup and electricity by time of day {#appendix-hp-backup-timing}
+### Appendix G: Heat-pump results in detail {#appendix-hp-analysis}
 
 This appendix complements [Annual heat-pump evaluation](#annual-heat-pump-evaluation).
 
-Most of *Setback + 55°C*'s backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, low outdoor air temperature). Under *Setback + reset*, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both setback baselines start the occupied period from the setback: from November to March, the room averages 18.6°C and 18.8°C at 06:00. *Constant + reset* avoids the recovery (26% of its backup in the morning) by holding 21°C all night. Over the same months, the DRL policy's room averages 20.7°C at 06:00.
+**Baselines.** The outdoor-reset curve already captures part of the efficiency gain. It lowers the water target in mild weather, raising heat-pump COP from 2.68 to 3.16 and cutting heating electricity by 18.5% relative to *Setback + 55°C*. Comfort degrades slightly: lower water temperatures slow the morning recovery, and the deficit grows from 763 to 855 K·h.
+
+Removing the setback eliminates the deficit. *Constant + reset* delivers 13.0% more heat than *Setback + reset*, since the room stays warmer at night, and uses 9.9% more heating electricity; it still uses 10.5% less than *Setback + 55°C*. Without a cold-morning recovery, its backup share falls to 10.6% and its system COP rises slightly, to 2.81. Heat-pump COP falls to 3.03, however: 35% of the heat pump's running time is at night (against under 1%), when it is colder outdoors and the reset curve sets hotter water.
+
+**DRL policy.** The DRL policy uses **36.5% less heating electricity than *Setback + 55°C*, 22.1% less than *Setback + reset* and 29.1% less than *Constant + reset***. It nearly eliminates the setback baselines' cold periods; against *Constant + reset*, it accepts a small residual deficit (32 K·h) for the saving. Backup electricity falls to 8% of heating electricity, against 25%, 20% and 11% for the baselines. Heat-pump electricity also falls, although the heat pump delivers more heat than under the setback baselines: the policy runs at lower water temperature, and full-load operation drops to 5% of December-February running time, against 41%, 38% and 21%.
+
+**Savings decomposition.** Against the setback baselines, the saving comes from efficiency: delivered heat is almost unchanged (within 1%). I compare annual COPs, i.e. seasonal performance factors over the year:
+
+$$
+\overline{\mathrm{COP}}_{\mathrm{HP}}=\frac{\sum_t \dot Q_{\mathrm{HP},t}}{\sum_t P_{\mathrm{HP},t}},\qquad
+\overline{\mathrm{COP}}_{\mathrm{sys}}=\frac{\sum_t \left(\dot Q_{\mathrm{HP},t}+\dot Q_{\mathrm{bk},t}\right)}{\sum_t \left(P_{\mathrm{HP},t}+P_{\mathrm{bk},t}\right)}
+$$
+
+Sums run over the 15-minute time steps $$t$$ of the year (delivered heat is reconstructed from simulation outputs; see [Appendix H](#appendix-heat-reconstruction)). For equal heat, electricity scales with the inverse system COP: 2.25 / 3.52 ≈ 0.64 and 2.73 / 3.52 ≈ 0.78, i.e. reductions of 36% and 22% that account for nearly all of the savings against the setback baselines. Against *Constant + reset*, both factors contribute: the heat ratio is 4818 / 5432 ≈ 0.89 and the COP ratio 2.81 / 3.52 ≈ 0.80, so electricity scales by about 0.71, a 29% reduction.
+
+**Backup and electricity by time of day.** Most of *Setback + 55°C*'s backup use is morning recovery: 67% of it occurs between 06:00 and 09:00 (deep setback, low outdoor air temperature). Under *Setback + reset*, this share falls to 43%, and evening backup (18:00-22:00) rises from 27 to 94 kWh. Both setback baselines start the occupied period from the setback: from November to March, the room averages 18.6°C and 18.8°C at 06:00. *Constant + reset* avoids the recovery (26% of its backup in the morning) by holding 21°C all night, at the cost of 782 kWh of night electricity. The DRL policy sits in between, with a shallow setback: over the same months, the median nightly minimum is 20.3°C, the room averages 20.7°C at 06:00, and reheating runs slowly at low water temperature.
 
 <div class="hs-table" markdown="1" role="region" aria-label="Annual heat-pump heating electricity by time of day" tabindex="0">
 
@@ -808,5 +808,13 @@ Most of *Setback + 55°C*'s backup use is morning recovery: 67% of it occurs bet
 </div>
 
 The policy's night electricity is about half that of *Constant + reset*, and its daytime electricity is the lowest of the four controllers.
+
+### Appendix H: Reconstructing heat-pump delivered heat {#appendix-heat-reconstruction}
+
+This appendix details how the annual COPs in [Annual heat-pump evaluation](#annual-heat-pump-evaluation) are computed.
+
+The simulation reports electricity but not delivered heat, so heat-pump heat is rebuilt with the EnergyPlus formulation, $$\dot Q_{\mathrm{HP},t}=\dot Q_{\max,t}\,\mathrm{PLR}_t\,\mathrm{CR}_t$$, from the reported part-load ratio $$\mathrm{PLR}_t$$ and cycling ratio $$\mathrm{CR}_t$$ (on-time fraction of the step when the load is below the minimum part-load ratio, 1 otherwise), with $$\dot Q_{\max,t}$$ evaluated at the water target. For the outdoor-reset baselines, $$T_w$$ is the reset-curve value, which the setpoint manager applies at the supply node.
+
+Feeding this heat back through $$f_{\mathrm{EIR}}$$ reproduces reported heat-pump electricity within 0.6% over the year for all four runs.
 
 </div>
