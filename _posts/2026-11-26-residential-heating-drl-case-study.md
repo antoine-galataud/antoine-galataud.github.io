@@ -125,7 +125,7 @@ It is a deliberately simple single-zone model, built without a detailed survey o
   </figcaption>
 </figure>
 
-A small zone can stand in for the whole house because, in a lumped thermal model, temperature behavior depends on **ratios**, not absolute size. The zone obeys a simple energy balance:
+A small zone can stand in for the whole house because, in a lumped thermal model, temperature behavior depends on ratios, not absolute size. The zone obeys a simple energy balance:
 
 $$
 C_{\mathrm{th}}\,\frac{dT}{dt} = \dot Q_{\mathrm{heat}} - H_{\mathrm{loss}}\,(T - T_{\mathrm{out}})
