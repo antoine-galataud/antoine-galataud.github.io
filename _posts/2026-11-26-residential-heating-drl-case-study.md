@@ -180,7 +180,7 @@ $$
 
 </details>
 
-The fitted parameters are listed below. The model is a surrogate for the thermal dynamics of the room where the thermostat is placed. The fitted parameters reproduce the observed temperature response, but not necessarily the actual physical properties. For instance, high resistance, high infiltration and larger effective storage could compensate for one another.
+Main fitted parameters are listed below. The model is a surrogate for the thermal dynamics of the room where the thermostat is placed. The fitted parameters reproduce the observed temperature response, but not necessarily the actual physical properties. For instance, high resistance, high infiltration and larger effective storage could compensate for one another.
 
 | Equivalent fitted parameter | Best value |
 | --- | ---: |
