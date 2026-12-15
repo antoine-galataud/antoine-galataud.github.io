@@ -584,7 +584,7 @@ After discussing whether to revert to basic on/off control for the rest of the w
 There are two main bottlenecks to scaling this approach to multiple households.
 
 First, the surrogate model and agent training process are specific to the building and heating plant. The surrogate model is calibrated to the building's thermal response, and the agent is trained on that model. This means that for each new household, a new calibration and training process would be required.
-However, [experiments conducted on office buildings](https://lnkd.in/p/gb9CfKEU) show that a pool of agents trained on a variety of systems, combined with counterfactual analysis and transfer learning, can be used to adapt to new buildings with zero additional training. This could significantly reduce the time and computational resources required for each new household.
+However, similar buildings with similar heating systems could potentially share a surrogate model and agent, reducing the need for individual calibration and training.
 
 Second, communication protocols and interfaces vary widely across heating systems. The current implementation communicates with the boiler over eBUS, whose message sets are manufacturer-specific and largely undocumented, and many boilers and heat pumps use other interfaces. Scaling to multiple households would require a more universal interface, or a set of adapters for different boiler and heat-pump models.
 
