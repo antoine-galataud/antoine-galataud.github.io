@@ -146,16 +146,14 @@ A custom residential twin framework scales losses, heating supply and thermal ma
 
 The calibrated EnergyPlus model is then deliberately simpler than the reconstructed house: a 7.07 × 7.07 × 2.5 m single zone, with equivalent thermal mass, glazing, infiltration and a hydronic radiator/boiler system.
 
-Room temperature is the main calibration target. Measured room targets and flow-temperature schedules are supplied as inputs. Occupancy is approximated from comfort/setback targets, without a separate occupancy measurement.
-
-For each of the $$N$$ paired samples, the simulated zone temperature $$\widehat T_i(\theta)$$ (°C) under parameter vector $$\theta$$ should match the measured room temperature $$T_i$$ (°C). An optimizer searches $$\theta$$, running one simulation per evaluated parameter combination, to minimize this temperature error.
+Room temperature is the main adjustment target. Measured room targets and flow-temperature schedules are supplied as inputs. For each of the $$N$$ paired samples, the simulated zone temperature $$\widehat T_i(\theta)$$ (°C) under parameter vector $$\theta$$ should match the measured room temperature $$T_i$$ (°C). An optimizer searches $$\theta$$, running one simulation per evaluated parameter combination, to minimize the error.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/twin-fit.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/twin-fit.svg' | relative_url }}" alt="Seven days of measured and simulated room temperature; the main cooling and recovery dynamics agree, while measured daytime oscillations remain." loading="lazy" decoding="async"></a>
   <figcaption>During the calibration week, the model tracks cooling and reheating more closely than the short daytime fluctuations. The root mean square error is 0.30°C.</figcaption>
 </figure>
 
-The best-trial model is rerun over the retained measurement week. For each sample $$i$$, the signed error is simulated minus measured temperature. With $$\overline T_{\mathrm{sim}}$$ and $$\overline T_{\mathrm{meas}}$$ denoting the respective arithmetic means in °C, the reported metrics are:
+The best-trial model is rerun over the retained measurement week. For each sample $$i$$, the signed error is simulated minus measured temperature. The reported metrics are:
 
 | Calibration metric | Value |
 | --- | ---: |
@@ -166,6 +164,8 @@ The best-trial model is rerun over the retained measurement week. For each sampl
 | NMBE | -0.386% |
 
 <details markdown="1"><summary>Metric definitions</summary>
+
+With $$\overline T_{\mathrm{sim}}$$ and $$\overline T_{\mathrm{meas}}$$ denoting the respective arithmetic means in °C:
 
 $$
 e_i=\widehat T_i-T_i,\qquad
