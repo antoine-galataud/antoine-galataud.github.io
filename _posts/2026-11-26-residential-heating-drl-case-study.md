@@ -559,7 +559,7 @@ A controller trained entirely in simulation is now operating my heating system. 
 
 The next challenge is repeatability. How much information is really needed to characterize a new installation? How much manual intervention can be eliminated? And how consistently can these results be reproduced across different homes and heating systems?
 
-These are the questions I would like to investigate next, particularly through experiments on additional installations and collaborations with people working on residential heating equipment, embedded controls and energy management.
+These are the questions I would like to investigate next, particularly through experiments on additional installations.
 
 ### Experiment summary
 
