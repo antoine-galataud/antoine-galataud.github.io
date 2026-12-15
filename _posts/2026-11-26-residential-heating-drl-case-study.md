@@ -221,17 +221,6 @@ $$
 
 The terms penalize cold discomfort, gas input and boiler starts. All steps last 15 minutes, so the power term is proportional to interval energy. Here, $$\alpha\geq0$$ sets the quadratic growth of the discomfort penalty and $$D_{\max}$$ caps it; $$w_E$$ and $$w_c$$ are dimensionless reward weights for gas input and boiler starts. $$P_{\mathrm{ref}}$$ (W) is the power-normalization reference, which can be deduced from the estimated nominal heating capacity.
 
-Training episodes randomize weather, occupancy and target schedules. The main training settings are:
-
-| Training setting | Value |
-| --- | ---: |
-| Parallel environment runners | 40 |
-| Training batch / minibatch sizes | 32000 / 2048 steps |
-| Epochs per training batch | 10 |
-| Discount factor | 0.94 |
-| Completed steps | 30M |
-| Wall time | 2 h 19 min |
-
 The energy used for training and by the thermostat itself is estimated in [Appendix A](#appendix-compute-footprint).
 
 <figure class="hs-wide">
@@ -489,7 +478,7 @@ Different parameters gave similar fits: lower infiltration and higher internal g
 
 In simulation, the learned controller used **22.1% to 36.5% less heating electricity** than the three rule-based controllers. It came close to the comfort of keeping the house at 21°C all night, though only that baseline eliminated the temperature deficit entirely.
 
-I reused the boiler training setup (40 runners, 30 million steps) and the same 2025 weather. I assessed comfort against the 18/21°C schedule for all four controllers.
+I reused the boiler training setup and the same 2025 weather. I assessed comfort against the 18/21°C schedule for all four controllers.
 
 <div class="hs-table" markdown="1" role="region" aria-label="Heat-pump controllers compared" tabindex="0">
 
