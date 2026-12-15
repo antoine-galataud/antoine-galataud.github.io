@@ -771,8 +771,6 @@ In [Benchmark 1](#benchmark-1-boiler-heating-register), the largest residual of 
 
 **Evidence.** Over the 26 days with both registers available before the 70°C baseline (6 November - 1 December), the day-to-day standard deviation of the gas-to-register ratio drops from 0.082 with midnight boundaries to 0.030 with 06:00 boundaries. Midnight allocation is kept as a sensitivity: it gives the same DRL gas estimate (-36.8 ± 94.9 kWh, -5.1%) with a tighter on/off fit (R² = 0.83).
 
-**Stage boundary.** The 1 December gas day ends at 06:00 on 2 December. It is kept in the DRL stage because no heat was requested between the switch to on/off control and 06:00.
-
 ### Appendix G: Heat-pump results in detail {#appendix-hp-analysis}
 
 This appendix complements [Annual heat-pump evaluation](#annual-heat-pump-evaluation).
