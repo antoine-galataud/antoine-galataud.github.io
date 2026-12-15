@@ -603,7 +603,7 @@ The control problem has three parts: what the policy observes, what it acts on, 
 
 </div>
 
-These extensions are compatible with the current pipeline. The surrogate model can be extended to include solar gains, battery state and EV charging, and the policy can be trained to anticipate these signals. The main challenge is the availability of accurate forecasts for these external signals.
+These extensions are compatible with the current pipeline. The surrogate model can be extended to include solar gains, battery state and EV charging, and the policy can be trained to anticipate these signals.
 
 ## References
 
