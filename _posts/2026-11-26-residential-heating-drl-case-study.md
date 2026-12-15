@@ -297,7 +297,7 @@ But the policy has so far operated within the same simulator that generated its 
 
 ## Real-world deployment
 
-In November 2026, I handed control of my home's heating to the trained controller. The first difference we noticed was in the morning: the room was already warm when we got up.
+In November 2026, I handed control of my home's heating to the trained controller.
 
 ### Deployment architecture
 
