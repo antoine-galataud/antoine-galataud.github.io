@@ -472,7 +472,7 @@ The heat-pump model matched the recorded room temperatures almost as closely as 
 | Nominal infiltration, air changes/h | 1.40 | 1.00 |
 | Equivalent emitter capacity, kW | 3.90 | 3.60 |
 
-Different parameters gave similar fits: lower infiltration and higher internal gains offset lower envelope resistances. The boiler heated the house during that week, so this gives me a plausible model for training, not validation against a real heat pump.
+Different parameters gave similar fits: lower infiltration and higher internal gains offset lower envelope resistances.
 
 ### Annual heat-pump evaluation
 
@@ -550,7 +550,6 @@ On cold days, the policy sometimes selects water targets above 55°C, almost alw
 - **Equipment dynamics are learnable across plant types.** The same observations, reward structure and training settings produced plant-specific behavior (low water temperature, shallow setback, backup avoidance) without plant-specific rules.
 - **Manual adaptation is small.** Model template swap and action range adaptation are the main changes.
 - **Sizing parameters are retrievable, then fixed.** Heat-pump and backup capacities, rating COP and the number and type of emitters come from nameplates or installer documents. Calibration then adjusts only envelope and emitter equivalents, so learning stays bound to a plausible model of the actual installation.
-- **Automation needs only two capabilities.** As in the boiler case: a room-temperature measurement, and a way to set the water target and enable heating. A connected thermostat or a small gateway on the supply equipment's control interface can provide both.
 
 ## Discussion and future work
 
