@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Optimizing residential heating with reinforcement learning: a case study"
+title: "Optimizing residential heating with AI: a case study"
 date: 2026-12-14 12:00:00 +0100
 categories: "ai hvac control"
 comments: true
