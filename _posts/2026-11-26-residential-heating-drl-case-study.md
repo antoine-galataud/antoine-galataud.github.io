@@ -152,7 +152,7 @@ For each of the $$N$$ paired samples, the simulated zone temperature $$\widehat 
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/twin-fit.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/twin-fit.svg' | relative_url }}" alt="Seven days of measured and simulated room temperature; the main cooling and recovery dynamics agree, while measured daytime oscillations remain." loading="lazy" decoding="async"></a>
-  <figcaption>Best-trial simulation rerun from the saved model, reproducing the recorded scores. The fit captures broad recovery and cooling behavior. </figcaption>
+  <figcaption>During the calibration week, the model tracks cooling and reheating more closely than the short daytime fluctuations. The root mean square error is 0.30°C.</figcaption>
 </figure>
 
 The best-trial model is rerun over the retained measurement week. For each sample $$i$$, the signed error is simulated minus measured temperature. With $$\overline T_{\mathrm{sim}}$$ and $$\overline T_{\mathrm{meas}}$$ denoting the respective arithmetic means in °C, the reported metrics are:
@@ -241,12 +241,14 @@ The energy used for training and by the thermostat itself is estimated in [Appen
 
 ### Evaluation on held-out simulation year
 
-A separate annual rollout compares the final *DRL policy* with two reactive on/off baselines, using Rouen's 2025 weather, reconstructed from ERA5/CAMS. The comfort target is a fixed 18°C night / 21°C daytime schedule, rising at 06:00 and falling at 22:00.
+Over a simulated year, the learned controller used **9.3% less gas than the on/off thermostat following the same schedule**. It also brought the room much closer to 21°C by 06:00: the average shortfall fell from 1.43°C to 0.18°C.
+
+I tested all three controllers against Rouen's 2025 weather (ERA5/CAMS), a year I kept out of training. I measured comfort against the same schedule throughout: 21°C from 06:00 and 18°C from 22:00.
 
 - The *setback baseline* follows that schedule directly. It uses a constant 65°C flow temperature.
 - The *constant baseline* holds 21°C day and night with a constant 75°C flow temperature. It gives up the night setback and runs a hotter loop, so it shows what comfort costs without any anticipation.
 
-All other parameters are the same across the three controllers. The evaluation year is not used for training, so it is a held-out test.
+All other settings were identical.
 
 <div class="hs-table" markdown="1" role="region" aria-label="Annual simulated performance" tabindex="0">
 
@@ -261,28 +263,22 @@ All other parameters are the same across the three controllers. The evaluation y
 
 </div>
 
-The DRL policy substantially reduces cold periods and morning deficits compared with the setback baseline, and comes close to the constant baseline's comfort.
-
-It also uses the least gas: 9.3% less than the setback baseline and 14.4% less than the constant baseline. The saving against the setback baseline is notable because that baseline does not anticipate recovery at all, which already lowers its consumption. The DRL policy anticipates the rise and still uses less gas, which is consistent with lower flow targets and therefore lower return temperatures and higher condensing-boiler efficiency. The simulation outputs do not separate delivered heat from boiler efficiency, so the two contributions are not quantified individually.
-
-The constant baseline uses 6.0% more gas than the setback baseline. This gap combines the missing night setback and the hotter 75°C loop, so it does not isolate either effect.
+The controller used less gas even though it started heating earlier. Lower water temperatures can help a condensing boiler run more efficiently, but the simulation doesn't separate that effect from changes in the amount of heat delivered. The constant baseline also changes two things at once: it removes the setback and raises the flow temperature.
 
 ### A brief analysis of policy decisions and anticipation
 
-The DRL policy's decisions over the year show how it anticipates and responds to conditions. The following figures show the joint heating-enable frequency and flow-temperature commands, then selected anticipation windows.
+The clearest sign of anticipation is a heating request while the room is still warmer than the 18°C night target. There's no immediate need for heat, but the controller has a higher target to meet at 06:00.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/policy-response.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/policy-response.svg' | relative_url }}" alt="DRL heating-enable frequency and enabled flow-temperature commands by hour and outdoor temperature." loading="lazy" decoding="async"></a>
   <figcaption>Joint heating decisions over the annual DRL rollout, including disabled intervals. Bubble area encodes the fraction of decisions enabling heating; colour encodes the median flow command when enabled. Bins span one hour and 1°C. Grey dots mark bins with at least five observations; crosses indicate always OFF.</figcaption>
 </figure>
 
-This first figure shows several interesting behaviors learned by the policy. First, flow temperature and enable decisions seem highly correlated with outdoor temperature, which seem reasonable. Second, the decided flow temperature is kept low most of the time, which is consistent with a more efficient condensing-boiler operation. Third, the policy enables heating even when the room is already above the current target in early morning, which is consistent with anticipation of a future rise.
-
-Then let's check control episodes individually. Each selected window spans the evening before and the morning of a target change. The DRL policy anticipates the morning target, while the baseline waits for the target to change before starting recovery.
+Both the frequency of heating requests and the water temperature vary with the weather. Most of the time, the controller keeps the water temperature low.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/anticipation-days-1.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/anticipation-days-1.svg' | relative_url }}" alt="DRL room temperature, target, outdoor temperature, flow command and heating enable around the mornings of 14 January, 20 February and 21 March 2025." loading="lazy" decoding="async"></a>
-  <figcaption>Selected anticipation windows from the evaluation notebook: 18:00 on the previous day to noon on the labelled date. Grey shading marks the 18°C setback, from 22:00 to the 21°C target at 06:00. The outdoor trace uses the right-hand axis. Flow commands are faint when disabled; enable commands appear separately below.</figcaption>
+  <figcaption>Each trace runs from 18:00 to noon the next day. Grey shading marks the night setback. Read outdoor temperature on the right axis. Faint flow commands indicate that heating is off.</figcaption>
 </figure>
 
 <figure class="hs-wide">
@@ -290,39 +286,37 @@ Then let's check control episodes individually. Each selected window spans the e
   <figcaption>Additional examples illustrate overnight preparation and the morning response across seasons.</figcaption>
 </figure>
 
-These examples illustrate the policy's anticipation capability. During anticipation, the room can already exceed the night target while still needing heat for a higher future target. The temperature-error distributions below complement the selected traces without clipping warm deviations to zero.
+Starting early also risks overheating. To check for both undershoot and overshoot, I kept the sign of the temperature error at 06:00.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/morning-error.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/morning-error.svg' | relative_url }}" alt="Median and boxplot distributions of signed room-minus-target temperature error at 06:00, comparing the baseline and DRL policy by outdoor temperature." loading="lazy" decoding="async"></a>
-  <figcaption>Morning error at exactly 06:00: room temperature minus 21°C, so negative values indicate undershoot.</figcaption>
+  <figcaption>Morning error = room temperature minus 21°C. Negative values indicate undershoot.</figcaption>
 </figure>
 
 ### Assessing generalization beyond calibration conditions
 
-The selected windows include mornings colder than the calibration week. The following figure extends the comparison to all mornings of the 2025 evaluation year: the DRL policy has smaller deficits than the baseline, including on cold days outside the calibration range.
+On the 65 simulated days with a mean outdoor temperature below 5°C, the learned controller cut the average morning shortfall from 2.76°C to 0.40°C compared with the setback baseline.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/generalization.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/generalization.svg' | relative_url }}" alt="Across simulated 2025 mornings, the DRL policy has smaller setpoint deficits than the baseline, including cold days outside the calibration range." loading="lazy" decoding="async"></a>
   <figcaption>365 simulated mornings per panel. Grey spans the calibration week's daily mean outdoor temperatures. The dashed line is the 0.1 K tolerance. Mornings outside the grey span lie beyond the weather seen during calibration.</figcaption>
 </figure>
 
-The annual weather reaches -5.9°C, well below the calibration minimum. On the 65 days with mean outdoor temperature below 5°C, mean deficit falls from 2.76 K to 0.40 K. Across all mornings, the share within 0.1 K of target rises from 12.9% to 38.6%, so anticipation improves substantially but remains imperfect.
-
-The simulated policy anticipates heating needs across a wide range of weather conditions, including temperatures well below those observed during calibration.
+Timing was still imperfect. Across the year, the room was within 0.1°C of target at 06:00 on 38.6% of mornings, up from 12.9% with the setback baseline.
 
 But the policy has so far operated within the same simulator that generated its training experience. Would the behaviour survive the transition to a real boiler, imperfect weather forecasts, sensor measurements and occupants who occasionally change their minds?
 
 ## Real-world deployment
 
-In November 2026, I gave the trained controller responsibility for heating my home.
+In November 2026, I handed control of my home's heating to the trained controller. The first difference we noticed was in the morning: the room was already warm when we got up.
 
 ### Deployment architecture
 
-The diagram below summarizes the deployment. Training runs on a GPU-backed machine; inference runs locally, on the thermostat's CPU.
+I trained the controller on a GPU, but it runs locally on the thermostat's CPU.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/workflow.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/workflow.svg' | relative_url }}" width="1000" height="615" alt="Offline measurement selection, model calibration and reinforcement learning training, followed by local inference with fallback and boiler guards." loading="lazy" decoding="async"></a>
-  <figcaption>A GPU is used for training only. For each heating decision, the local controller combines the exported network, its normalization parameters and recurrent state with current observations.</figcaption>
+  <figcaption>At each step, the thermostat normalizes the latest measurements and passes them to the network along with its state from the previous step.</figcaption>
 </figure>
 
 Episode resets occur at midnight or when the user changes the target. The recurrent state is kept between 15-minute steps and cleared at each reset. The policy does not learn from household interactions during deployment.
@@ -336,28 +330,26 @@ As a safeguard, missing policy artifacts, unavailable weather or stale room meas
   <figcaption>Hatched days are excluded from all benchmarks. Each controller is evaluated on nine days. The full schedule is in <a href="#appendix-deployment-schedule">Appendix C</a>.</figcaption>
 </figure>
 
-After a week of technical tests, the DRL policy and an on/off baseline with a fixed 70°C flow target each controlled heating for nine benchmark days. The baseline's earlier morning rise compensates for its lack of anticipation. Occupants also changed the target manually in both stages, so comfort metrics use the target in force at each time step, and energy is normalized by weather.
+I scheduled the on/off thermostat to switch to 20°C an hour earlier because it couldn't anticipate the change. In both stages, I measured comfort against the target actually in force, including manual changes.
 
 For field comfort, at each valid five-minute sample $$t$$ let $$S_t$$ be the latest observed room target (°C) and $$T_t$$ the measured room temperature (°C). The instantaneous deficit is $$D_t=\max(S_t-T_t,0)$$ K. I integrate $$D_t$$ over valid samples in K·h and separately report the fraction of valid time with $$T_t<S_t-0.1\ \mathrm{K}$$.
 
-Manual changes remain in the daily comfort calculation. They can introduce a new deficit without a scheduled change, so each day's metrics are accompanied by counts and first-observed times of off-schedule target transitions. A user pause sets the target to 7°C; pause intervals are kept and count as manual changes. Manual changes cannot be anticipated, so the policy can only react to them; [Appendix D](#appendix-user-requests) shows an example.
+I logged the number and timing of off-schedule changes, including pauses, which set the target to 7°C. Unlike scheduled changes, these requests give the controller no warning ([Appendix D](#appendix-user-requests)).
 
 ### Anticipating a scheduled change: a comparison
 
-Two mornings with similar overnight weather illustrate the difference between the controllers: one under the 70°C on/off baseline and one under the DRL policy. The on/off controller waits for the target to change before starting recovery; the DRL policy anticipates the scheduled rise.
+On 24 November, the room was within 0.1°C of 20°C at the scheduled rise. On 7 December, after an almost equally cold night, the on/off thermostat took about 75 minutes to get there.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/morning-traces.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/morning-traces.svg' | relative_url }}" alt="The on/off controller enables heating at its 06:00 target rise with a fixed 70°C flow target; the DRL policy enables heating from 02:30, before its 07:00 rise, and raises the flow target in steps." loading="lazy" decoding="async"></a>
-  <figcaption>Anticipation illustration. Mean outdoor temperature between 00:00 and 07:00 is 1.5°C on 7 December and 1.6°C on 24 November. On 7 December, the target rises at 06:00 with a 1.57 K deficit. On 24 November, the 07:00 rise finds the room at 19.90°C for a 20°C target. Shading shows the controller's heating-enable decision.</figcaption>
+  <figcaption>Mean outdoor temperature from midnight to 07:00 was 1.5°C on 7 December and 1.6°C on 24 November. Shading marks heating requests.</figcaption>
 </figure>
 
-On 7 December, the room is 18.43°C when the target becomes 20°C. The on/off controller enables heating at the change, at a fixed 70°C flow target. The room comes within 0.1 K for two consecutive five-minute samples after 1 h 15 min, then overshoots to 20.38°C at 07:50.
-
-On 24 November, the policy enables heating at 02:30 and raises the flow target in steps, from 47°C to 65°C at the scheduled rise. The room is already within approximately 0.1 K at the first new-target sample. That day is much colder than the calibration week: outdoor temperature ranges from 1.3 to 6.0°C, with a daily mean of 3.9°C.
-
-The policy therefore anticipates a scheduled change in conditions colder than the calibration week. The following mornings check that this behavior repeats.
+On 7 December, the thermostat waited until 06:00, then requested 70°C water. The room started at 18.43°C and overshot to 20.38°C by 07:50. On 24 November, the learned controller started at 02:30 and raised the water target gradually from 47°C to 65°C by 07:00.
 
 ### More examples of morning anticipation
+
+On four consecutive mornings, the controller started heating 3.5 to 4.5 hours before the scheduled rise. The room was still 0.7 to 1.3°C above the night target, so the controller wasn't simply maintaining 18°C.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/anticipation-mornings.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/anticipation-mornings.svg' | relative_url }}" alt="Three consecutive DRL-policy mornings: each preheat starts about four hours before the 07:00 rise, heating stays enabled through the rise, and the flow target steps up gradually from 47 degrees." loading="lazy" decoding="async"></a>
@@ -375,13 +367,13 @@ The policy therefore anticipates a scheduled change in conditions colder than th
 
 </div>
 
-The behavior is consistent across the four mornings. On each morning the policy requests heat 3.5-4.5 h before the rise, while the room is still 0.7-1.3 K above the 18°C setback, so these requests are not setback maintenance. The room reaches the 20°C target by 07:00 within 0.1 K, or slightly above. The start time also varies with state: on 26 November, the warmest room at 03:00 (19.3°C) and mildest outdoor conditions coincide with the latest start. Overshoot is largest that day (+0.4 K), so timing is not yet tight.
+The mildest morning, 26 November, saw both the latest start and the largest overshoot (+0.4°C). Even with a later start, the controller supplied more heat than needed.
 
 The policy also raises the flow target gently. It starts at 47°C and steps to 58°C over 3-4 hours. Measured flow stays at or below 54°C and returns average about 40°C while firing, well inside the condensing range. This is consistent with the reward's gas-input term, which favors low flow temperatures.
 
 ### Analyzing temperature distributions
 
-The daily comfort metrics below cover all benchmark days, including those with manual changes.
+The room spent **13.8% of the time more than 0.1°C below target** with the learned controller, compared with **22.3%** under on/off control. The learned controller faced colder weather, but the average requested temperature was also lower.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/daily-comfort.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/daily-comfort.svg' | relative_url }}" alt="Daily deficit distributions and time below comfort tolerance from 23 November to 12 December, with off-schedule change times and counts for every day." loading="lazy" decoding="async"></a>
@@ -397,105 +389,35 @@ The daily comfort metrics below cover all benchmark days, including those with m
 
 </div>
 
-Despite milder weather (6.9°C vs 4.3°C), the on/off baseline has a 35% larger mean deficit and spends 22.3% of the time below target - 0.1 K, against 13.8% under the DRL policy. The gap appears on every day: each baseline day spends 16.3-30.2% of the time below tolerance, while three DRL days (24, 28 and 30 November) stay at or below 2.1%. The coldest baseline day, 7 December (1.3°C mean outdoor), is also the least comfortable (3.17 K·h, 30.2%). Part of the gap comes from the reactive morning: at each 06:00 rise, the room is 0.22-1.57 K below the new target and takes 24-74 min to come within 0.1 K of it, whereas DRL-policy rooms meet the 07:00 rise on time on every morning from 23 November.
+Morning recovery explains part of the gap. The on/off thermostat took 24 to 74 minutes to bring the room within 0.1°C of the new target. With the learned controller, the room was already warm enough at 07:00 every morning.
 
-Off-schedule changes occur on eight of the nine DRL days (18 changes, 14 confirmed manual) and on all nine baseline days (14 changes). The most frequent are daytime increases to 21°C (6 under the DRL policy, 9 under on/off control, one per day), which create deficits the schedule cannot announce. In both stages, the integrated deficit therefore combines anticipation with responses to manual changes.
+Daytime requests for 21°C were the most common unscheduled change. The daily deficit therefore reflects both how well each controller anticipated the morning rise and how quickly it responded to our requests.
 
 ### Heating energy benchmark
 
-Two indicators are compared. The boiler's heating-energy register is available every day. Metered utility gas is published a few days late, but it also captures combustion and cycling losses, which makes it the better performance indicator. The on/off baseline provides nine register days and eight gas days; the 12 December gas value was not yet published at the time of writing.
+Did warmer mornings cost us more gas? I estimated that the learned controller used **5.1% less gas for heating** after adjusting for weather. The trial was too short to establish a saving: both 95% prediction intervals below include zero.
 
-#### Weather normalization
-
-Each day is normalized by its heating degree-days, base 18°C, in K·day:
-
-$$
-\mathrm{HDD}_{18,d}=\frac{1}{24\ \mathrm{h}}\int_{\mathrm{day}\ d}
-\max\bigl(18\ ^{\circ}\mathrm{C}-T_o(t),0\ \mathrm{K}\bigr)\,dt.
-$$
-
-Here, $$T_o(t)$$ is the outdoor temperature (°C) and $$t$$ local clock time in hours over day $$d$$. Heating degree-days depend on weather alone, so anticipation, overshoot and undershoot remain part of each controller's outcome; energy results are read together with the comfort metrics above.
-
-Following the adjusted-baseline logic of [IPMVP](https://evo-world.org/en/products-services-mainmenu-en/protocols/ipmvp), an ordinary least-squares (OLS) model fitted on on/off days predicts what on/off control would have used under each DRL day's weather:
-
-$$
-\widehat E^{base}_{d}=a+b\,\mathrm{HDD}_{18,d},
-\qquad
-\widehat{\mathrm{Savings}}=\sum_{d\in\mathcal{R}}
-\left(\widehat E^{base}_{d}-E^{obs}_{d}\right).
-$$
-
-Here, $$a$$ (kWh/day) and $$b$$ (kWh per K·day) are the fitted intercept and slope, $$E^{obs}_{d}$$ is the observed daily energy (kWh) and $$\mathcal{R}$$ the set of DRL-policy days. Half-widths are aggregate 95% OLS prediction intervals under independent errors. Tables also report period intensities, $$\sum_d E_d/\sum_d \mathrm{HDD}_{18,d}$$.
-
-#### Benchmark 1: boiler heating register
-
-Let $$\Delta M_{H,d}$$ and $$\Delta M_{\mathrm{DHW},d}$$ be the daily increases in the boiler's cumulative heating and DHW registers, in native units. The heating-register energy is:
-
-$$
-E_{\mathrm{reg},d}=\kappa\,\Delta M_{H,d},
-\qquad \kappa=10^{-5}\ \mathrm{kWh\ per\ unit}.
-$$
-
-The scale $$\kappa$$ is inferred, not documented, so $$E_{\mathrm{reg},d}$$ is reported in kWh-equivalent (kWh-eq.) per local calendar day.
-
-<div class="hs-table" markdown="1" role="region" aria-label="Boiler heating-register normalization" tabindex="0">
-
-| Register days | Days | Mean outdoor | Heating register | HDD18, K·day | kWh-eq. per HDD18 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| DRL policy | 9 | 4.3°C | 603.6 kWh-eq. | 123.5 | 4.89 |
-| On/off baseline | 9 | 6.9°C | 486.6 kWh-eq. | 100.0 | 4.87 |
-
-</div>
-
-The on/off fit gives $$a=14.0$$ kWh-eq./day and $$b=3.61$$ kWh-eq. per K·day ($$R^2=0.86$$, CVRMSE 10.0%). Under the DRL days' weather, it predicts 571.5 kWh-eq., against 603.6 kWh-eq. observed: +32.2 ± 62.6 kWh-eq. (+5.6%) for the DRL policy. The largest residual of the fit, on 9 December, is discussed in [Appendix E](#appendix-register-residual).
-
-Besides the register's own bias (Benchmark 2), two factors can raise the register under the DRL policy:
-
-- **Night preheating.** The DRL policy starts heating between 02:30 and 03:40, while the 18°C night target is active. From 24 November, heat delivered before the 07:00 target rise is 17-22 kWh-eq. per day, 24-35% of the daily register. The on/off controller delivers none before its 06:00 rise and leaves the room below target instead ([Anticipating a scheduled change](#anticipating-a-scheduled-change-a-comparison)).
-- **Single measurement point.** At 70°C flow, the measured room reaches its target quickly and the burner stops, possibly before other rooms are warm. Longer, lower-temperature firing heats the house more evenly, which raises total heat loss for the same measured temperature.
-
-#### Benchmark 2: utility gas
-
-The utility meter measures the fuel burned, including losses the register does not see: reduced condensing at high return temperature, ignition and purge cycles, standby losses and short cycling. Daily utility gas $$E_{\mathrm{gas},d}$$ (kWh) covers heating and DHW; the register increments split it:
-
-$$
-f_{H,d}=\frac{\Delta M_{H,d}}{\Delta M_{H,d}+\Delta M_{\mathrm{DHW},d}},
-\qquad
-E_{H,d}=E_{\mathrm{gas},d}\,f_{H,d}.
-$$
-
-Here, $$E_{H,d}$$ is the allocated heating gas (kWh); the register scale cancels in the ratio. All quantities use the utility's 06:00-06:00 gas day ([Appendix F](#appendix-gas-day-alignment)).
-
-<div class="hs-table" markdown="1" role="region" aria-label="Measured heating-gas normalization" tabindex="0">
-
-| Gas days | Days | Mean outdoor | HDD18, K·day | Allocated heating gas | kWh per HDD18 | DHW share |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| DRL policy | 9 | 4.4°C | 122.8 | 680.7 kWh | **5.54** | 8.9% |
-| On/off baseline | 8 | 7.1°C | 87.2 | 548.5 kWh | **6.29** | 10.2% |
-
-</div>
-
-Gas values from 8 to 11 December are read from the supplier's customer portal. The on/off fit gives $$a=24.2$$ kWh/day and $$b=4.07$$ kWh per K·day ($$R^2=0.66$$, CVRMSE 16.1%). All DRL gas days (11.6-15.7 HDD18) lie within the baseline range (7.1-17.0 HDD18). Under their weather, the fit predicts 717.7 kWh, against 680.7 kWh observed: -37.0 ± 138.2 kWh (-5.1%) for the DRL policy.
-
-The meter-to-register relationship differs between stages. The gas-to-register ratio is 1.20-1.33 (median 1.31) on baseline gas days, against 1.13-1.16 (median 1.14) under the DRL policy: 15% more gas per unit of register energy at the medians, consistent with reduced condensing at 70°C flow. On the meter, the +5.6% register gap of Benchmark 1 becomes -5.1%. DHW shares overlap (7.9-13.6% vs 5.9-12.9%) and do not explain the difference.
-
-<figure class="hs-wide">
-  <a href="{{ '/assets/residential-heating/energy-benchmark.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/energy-benchmark.svg' | relative_url }}" alt="Heating register and allocated utility gas against daily heating degree-days for DRL-policy and on/off baseline days, with on/off fits. The DRL-stage gas-to-register ratio stays between 1.13 and 1.16, while the eight baseline gas days reach 1.20-1.33." loading="lazy" decoding="async"></a>
-  <figcaption>(a) Boiler heating register per calendar day and (b) allocated utility heating gas per 06:00-06:00 gas day, against daily heating degree-days (base 18°C). Dashed lines are OLS on/off fits with their 95% daily prediction intervals, drawn over the baseline range. (c) Ratio of metered utility gas to register total (heating + DHW) per gas day.</figcaption>
-</figure>
-
-#### Energy benchmark summary
+I used the on/off days to estimate how much energy the thermostat would have used in the colder weather of the nine DRL days. The utility hadn't yet published the 12 December reading, leaving eight baseline days for gas.
 
 <div class="hs-table" markdown="1" role="region" aria-label="Weather-adjusted energy results" tabindex="0">
 
-| Indicator | Baseline days | Fit R² | DRL policy vs adjusted on/off baseline |
-| --- | ---: | ---: | ---: |
-| Boiler heating register | 9 | 0.86 | +32.2 ± 62.6 kWh-eq. (+5.6%) |
-| Allocated utility heating gas | 8 | 0.66 | **-37.0 ± 138.2 kWh (-5.1%)** |
+| Indicator | Baseline days | DRL policy vs adjusted on/off baseline |
+| --- | ---: | ---: |
+| Boiler heating register | 9 | +32.2 ± 62.6 kWh-eq. (+5.6%) |
+| Metered gas allocated to heating | 8 | −37.0 ± 138.2 kWh (−5.1%) |
 
 </div>
 
-Both 95% intervals include zero, so nine days per stage do not establish a significant difference on either indicator. The two indicators nevertheless move in opposite directions. The DRL policy delivers slightly more heat, consistent with night preheating and longer low-temperature firing, but each unit of that heat costs less gas: at the medians, the on/off baseline burns 15% more gas per unit of register energy. On the meter, the efficiency gain outweighs the extra heat. Period intensities point the same way: 5.54 vs 6.29 kWh per HDD18, -12%. This energy result comes with better comfort (13.8% vs 22.3% of the time below tolerance), so it is not obtained at the occupants' expense.
+Why do the estimates point in opposite directions? The boiler register estimates heat delivered, while the gas meter records fuel burned, including losses. To separate space heating from hot water, I used each one's share of the boiler's register readings.
+
+<figure class="hs-wide">
+  <a href="{{ '/assets/residential-heating/energy-benchmark.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/energy-benchmark.svg' | relative_url }}" alt="Heating register and allocated utility gas against daily heating degree-days for DRL-policy and on/off baseline days, with on/off fits. The DRL-stage gas-to-register ratio stays between 1.13 and 1.16, while the eight baseline gas days reach 1.20-1.33." loading="lazy" decoding="async"></a>
+  <figcaption>(a) Boiler register and (b) heating gas by heating degree-days (base 18°C). Dashed lines show the on/off estimates, with 95% daily prediction intervals. (c) Metered gas per unit of registered energy, including hot water.</figcaption>
+</figure>
+
+The boiler burned less gas per unit of registered energy on every DRL day than on any baseline day. One possible explanation is that preheating increased heat demand, but lower water temperatures helped the boiler condense more efficiently. A longer trial would help establish whether that translated into gas savings.
+
+[Appendix E](#appendix-energy-methods) details the weather adjustment and gas allocation. [Appendix F](#appendix-gas-day-alignment) explains how I aligned the meter and boiler readings.
 
 ## Towards heat pumps control optimization
 
@@ -545,7 +467,7 @@ The changes from the gas configuration are few:
 
 ### Recalibration against indoor temperature
 
-The heat-pump twin is recalibrated on the same measured week, with the same search ranges and the same replayed room targets and flow-temperature schedule, which now drives the heat-pump water target. The search automatically evaluates thousands of parameter combinations.
+The heat-pump model matched the recorded room temperatures almost as closely as the boiler model. I used the same calibration week, parameter ranges, room targets and water temperature schedule.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/hp-twin-fit.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/hp-twin-fit.svg' | relative_url }}" alt="Measured room temperature over seven days with the heat-pump and gas-boiler twins, which nearly overlap." loading="lazy" decoding="async"></a>
@@ -561,11 +483,13 @@ The heat-pump twin is recalibrated on the same measured week, with the same sear
 | Nominal infiltration, air changes/h | 1.40 | 1.00 |
 | Equivalent emitter capacity, kW | 3.90 | 3.60 |
 
-The fits are practically identical, but the parameters differ: lower envelope resistances are offset by lower infiltration and higher internal gains. As noted for the gas twin, one week of room temperature constrains the thermal response without identifying unique physical properties. The measured week was heated by the gas boiler, so the heat-pump twin is a plausible counterpart with the same observed response; it does not identify a real installation. The policy is trained on this calibrated model.
+Different parameters gave similar fits: lower infiltration and higher internal gains offset lower envelope resistances. The boiler heated the house during that week, so this gives me a plausible model for training, not validation against a real heat pump.
 
 ### Annual heat-pump evaluation
 
-Training reuses the gas setup (40 runners, 30M steps). The annual rollout uses the same 2025 weather as the gas evaluation. Each baseline combines a thermostat schedule with a water-target rule; names follow that pattern. Comfort is always assessed against the 18/21°C schedule.
+In simulation, the learned controller used **22.1% to 36.5% less heating electricity** than the three rule-based controllers. It came close to the comfort of keeping the house at 21°C all night, though only that baseline eliminated the temperature deficit entirely.
+
+I reused the boiler training setup (40 runners, 30 million steps) and the same 2025 weather. I assessed comfort against the 18/21°C schedule for all four controllers.
 
 <div class="hs-table" markdown="1" role="region" aria-label="Heat-pump controllers compared" tabindex="0">
 
@@ -578,9 +502,7 @@ Training reuses the gas setup (40 runners, 30M steps). The annual rollout uses t
 
 </div>
 
-The outdoor reset is an EnergyPlus outdoor-air reset setpoint manager, interpolating the water target linearly from 55°C at 0°C outdoors to 35°C at 16°C, held constant beyond. Lower curves degraded comfort markedly and were discarded. *Constant + reset* mirrors the gas constant baseline: it gives up the night setback, so it shows what full comfort costs with a weather-compensated loop.
-
-The first table reports annual totals, grouped by electricity, heat and efficiency, and comfort.
+Outdoor reset lowers the water target linearly from 55°C at 0°C outdoors to 35°C at 16°C, holding it constant beyond those limits. I discarded lower curves because they noticeably reduced comfort.
 
 <div class="hs-table" markdown="1" role="region" aria-label="Annual simulated heat-pump performance" tabindex="0">
 
@@ -603,7 +525,7 @@ The first table reports annual totals, grouped by electricity, heat and efficien
 
 </div>
 
-The second table gives the DRL policy's change relative to each baseline: relative for energy and efficiency, absolute for the deficit, which is zero for *Constant + reset*.
+Against both setback baselines, the controller delivered almost the same amount of heat. The electricity savings came mainly from higher efficiency and less use of the electric backup.
 
 <div class="hs-table" markdown="1" role="region" aria-label="DRL policy relative to each heat-pump baseline" tabindex="0">
 
@@ -619,17 +541,17 @@ The second table gives the DRL policy's change relative to each baseline: relati
 
 </div>
 
-Interpretation: the learned policy settles on an intermediate strategy. During the heating season, the median nightly minimum is 20.3°C, despite a scheduled setback to 18°C. The controller allows some cooling, then gradually restores the temperature using relatively low water temperatures. This limits both the additional heat demand associated with continuous heating and the electric backup required by rapid morning recovery.
+The controller let the house cool a little, then reheated it gradually. From November to March, the median nightly minimum was 20.3°C, even though the schedule allowed the room to cool to 18°C.
 
-[Appendix G](#appendix-hp-analysis) compares the controllers in detail: what the outdoor-reset curve and the setback each change, how the savings split between delivered heat and efficiency, and when backup and electricity are used during the day.
+[Appendix G](#appendix-hp-analysis) breaks down the savings by heat demand, efficiency and time of day.
 
 ### Anticipation and backup avoidance: examples
 
-As with the boiler, the policy anticipates the morning rise. It starts early and uses low water targets, avoiding a late, hot recovery; this is consistent with COP falling as water temperature rises. The examples below use the *Setback + 55°C* baseline.
+Starting early almost eliminated the need for backup on 9 January. On the colder morning of 14 January, both controllers still needed it.
 
 <figure class="hs-wide">
   <a href="{{ '/assets/residential-heating/hp-backup-days.svg' | relative_url }}"><img src="{{ '/assets/residential-heating/hp-backup-days.svg' | relative_url }}" alt="Room temperature and stacked heat-pump and backup electric power for the baseline and DRL policy on 14 and 9 January 2025." loading="lazy" decoding="async"></a>
-  <figcaption>On 14 January (mean -2.0°C), both controllers need the backup. The policy uses 6.3 kWh against 10.4 kWh, in bursts around the 06:00 rise, then holds the day almost entirely on the heat pump (0.2 kWh of backup after 09:00). On 9 January (mean 3.2°C), the baseline uses 4.0 kWh of backup during recovery; the policy keeps comfort with 0.2 kWh.</figcaption>
+  <figcaption>Backup electricity, learned controller vs <em>Setback + 55°C</em>: 6.3 vs 10.4 kWh on 14 January (mean −2.0°C) and 0.2 vs 4.0 kWh on 9 January (mean 3.2°C).</figcaption>
 </figure>
 
 On cold days, the policy sometimes selects water targets above 55°C, almost always with the backup on: 46 h over the year, at a mean outdoor temperature of -1.9°C. Note that the curves are bounded at 55°C, so the model does not penalize COP further above that value; this is one of the model's limits, along with generic linear curves and no defrost penalty.
@@ -656,7 +578,7 @@ These are the questions I would like to investigate next, particularly through e
 - **Thermal model.** A single-zone surrogate calibrated on one week of measurements reproduces room temperature with 0.30°C RMSE.
 - **Simulation.** Over a held-out year, the DRL policy uses 9.3% less gas than a reactive setback baseline at 65°C flow and reduces the deficit beyond 0.1 K from 572 to 34 K·h.
 - **Field comfort.** Over nine days per stage, and despite colder weather (4.3°C vs 6.9°C), the DRL policy reduces the mean daily deficit by 26% (1.53 vs 2.07 K·h/day) and the time below target - 0.1 K from 22.3% to 13.8%. It meets the scheduled morning rise on time, where the on/off controller needs 24-74 min.
-- **Field energy.** After weather adjustment, the DRL policy uses 5.6% more boiler heat (register) and 5.1% less utility gas. The gas-to-register ratio is consistently lower under the DRL policy (median 1.14 vs 1.31), consistent with more condensing at low flow temperatures. A 9+9 days comparison is too short to establish a significant difference, but the trend is consistent with the simulation.
+- **Field energy.** The weather-adjusted estimates point to 5.6% more registered heat and 5.1% less gas for heating. Neither difference is statistically significant.
 - **Heat pump (simulation).** With the same pipeline, the policy reduces annual heating electricity by 22.1-36.5% against three rule-based controllers, mainly through lower water targets and less backup use.
 
 The field comparison has limits. The two stages are sequential, so weather, occupancy and manual changes differ; their morning rises also differ (07:00 vs 06:00). Gas is metered for the whole household and allocated to heating with register fractions. Alternating the controllers over several weeks would narrow the energy intervals.
@@ -773,7 +695,85 @@ On 25 November, the room is at about 20.0°C when an occupant raises the target 
 
 The same policy therefore handles both scheduled and manual changes.
 
-### Appendix E: Largest register residual {#appendix-register-residual}
+### Appendix E: Measuring heating energy and adjusting for weather {#appendix-energy-methods}
+
+The [heating energy benchmark](#heating-energy-benchmark) reports observed energy minus the adjusted baseline. The savings formula below uses the opposite sign: positive values mean lower consumption.
+
+#### Weather normalization
+
+Each day is normalized by its heating degree-days, base 18°C, in K·day:
+
+$$
+\mathrm{HDD}_{18,d}=\frac{1}{24\ \mathrm{h}}\int_{\mathrm{day}\ d}
+\max\bigl(18\ ^{\circ}\mathrm{C}-T_o(t),0\ \mathrm{K}\bigr)\,dt.
+$$
+
+Here, $$T_o(t)$$ is the outdoor temperature (°C) and $$t$$ local clock time in hours over day $$d$$. Heating degree-days depend on weather alone, so anticipation, overshoot and undershoot remain part of each controller's outcome; energy results are read together with the comfort metrics above.
+
+Following the adjusted-baseline logic of [IPMVP](https://evo-world.org/en/products-services-mainmenu-en/protocols/ipmvp), an ordinary least-squares (OLS) model fitted on on/off days predicts what on/off control would have used under each DRL day's weather:
+
+$$
+\widehat E^{base}_{d}=a+b\,\mathrm{HDD}_{18,d},
+\qquad
+\widehat{\mathrm{Savings}}=\sum_{d\in\mathcal{R}}
+\left(\widehat E^{base}_{d}-E^{obs}_{d}\right).
+$$
+
+Here, $$a$$ (kWh/day) and $$b$$ (kWh per K·day) are the fitted intercept and slope, $$E^{obs}_{d}$$ is the observed daily energy (kWh) and $$\mathcal{R}$$ the set of DRL-policy days. Half-widths are aggregate 95% OLS prediction intervals under independent errors. Tables also report period intensities, $$\sum_d E_d/\sum_d \mathrm{HDD}_{18,d}$$.
+
+#### Benchmark 1: boiler heating register
+
+Let $$\Delta M_{H,d}$$ and $$\Delta M_{\mathrm{DHW},d}$$ be the daily increases in the boiler's cumulative heating and DHW registers, in native units. The heating-register energy is:
+
+$$
+E_{\mathrm{reg},d}=\kappa\,\Delta M_{H,d},
+\qquad \kappa=10^{-5}\ \mathrm{kWh\ per\ unit}.
+$$
+
+The scale $$\kappa$$ is inferred, not documented, so $$E_{\mathrm{reg},d}$$ is reported in kWh-equivalent (kWh-eq.) per local calendar day.
+
+<div class="hs-table" markdown="1" role="region" aria-label="Boiler heating-register normalization" tabindex="0">
+
+| Register days | Days | Mean outdoor | Heating register | HDD18, K·day | kWh-eq. per HDD18 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DRL policy | 9 | 4.3°C | 603.6 kWh-eq. | 123.5 | 4.89 |
+| On/off baseline | 9 | 6.9°C | 486.6 kWh-eq. | 100.0 | 4.87 |
+
+</div>
+
+The on/off fit gives $$a=14.0$$ kWh-eq./day and $$b=3.61$$ kWh-eq. per K·day ($$R^2=0.86$$, CVRMSE 10.0%). Under the DRL days' weather, it predicts 571.5 kWh-eq., against 603.6 kWh-eq. observed: +32.2 ± 62.6 kWh-eq. (+5.6%) for the DRL policy. The [largest residual](#appendix-register-residual) occurred on 9 December.
+
+Besides the register's own bias (Benchmark 2), two factors can raise the register under the DRL policy:
+
+- **Night preheating.** The DRL policy starts heating between 02:30 and 03:40, while the 18°C night target is active. From 24 November, heat delivered before the 07:00 target rise is 17-22 kWh-eq. per day, 24-35% of the daily register. The on/off controller delivers none before its 06:00 rise and leaves the room below target instead ([Anticipating a scheduled change](#anticipating-a-scheduled-change-a-comparison)).
+- **Single measurement point.** At 70°C flow, the measured room reaches its target quickly and the burner stops, possibly before other rooms are warm. Longer, lower-temperature firing heats the house more evenly, which raises total heat loss for the same measured temperature.
+
+#### Benchmark 2: utility gas
+
+The utility meter measures the fuel burned, including losses the register does not see: reduced condensing at high return temperature, ignition and purge cycles, standby losses and short cycling. Daily utility gas $$E_{\mathrm{gas},d}$$ (kWh) covers heating and DHW; the register increments split it:
+
+$$
+f_{H,d}=\frac{\Delta M_{H,d}}{\Delta M_{H,d}+\Delta M_{\mathrm{DHW},d}},
+\qquad
+E_{H,d}=E_{\mathrm{gas},d}\,f_{H,d}.
+$$
+
+Here, $$E_{H,d}$$ is the allocated heating gas (kWh); the register scale cancels in the ratio. All quantities use the utility's 06:00-06:00 gas day ([Appendix F](#appendix-gas-day-alignment)).
+
+<div class="hs-table" markdown="1" role="region" aria-label="Measured heating-gas normalization" tabindex="0">
+
+| Gas days | Days | Mean outdoor | HDD18, K·day | Allocated heating gas | kWh per HDD18 | DHW share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| DRL policy | 9 | 4.4°C | 122.8 | 680.7 kWh | **5.54** | 8.9% |
+| On/off baseline | 8 | 7.1°C | 87.2 | 548.5 kWh | **6.29** | 10.2% |
+
+</div>
+
+Gas values from 8 to 11 December are read from the supplier's customer portal. The on/off fit gives $$a=24.2$$ kWh/day and $$b=4.07$$ kWh per K·day ($$R^2=0.66$$, CVRMSE 16.1%). All DRL gas days (11.6-15.7 HDD18) lie within the baseline range (7.1-17.0 HDD18). Under their weather, the fit predicts 717.7 kWh, against 680.7 kWh observed: -37.0 ± 138.2 kWh (-5.1%) for the DRL policy.
+
+The meter-to-register relationship differs between stages. The gas-to-register ratio is 1.20-1.33 (median 1.31) on baseline gas days, against 1.13-1.16 (median 1.14) under the DRL policy: 15% more gas per unit of register energy at the medians, consistent with reduced condensing at 70°C flow. On the meter, the +5.6% register gap of Benchmark 1 becomes -5.1%. DHW shares overlap (7.9-13.6% vs 5.9-12.9%) and do not explain the difference.
+
+#### Largest register residual {#appendix-register-residual}
 
 In [Benchmark 1](#benchmark-1-boiler-heating-register), the largest residual of the on/off fit is 9 December (+10.3 kWh-eq.). It was the first mild day after two cold ones and also windy (2.3 m/s mean, against 0.5-1.4 m/s on the other baseline days except 10 December); a degree-day model captures neither stored-heat recovery nor wind-driven infiltration. The windiest day, 10 December (3.0 m/s), lies close to the fit (+1.2 kWh-eq.), so wind alone does not explain the 9 December residual.
 
