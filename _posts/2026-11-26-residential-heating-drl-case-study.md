@@ -192,7 +192,7 @@ Main fitted parameters are listed below. They reproduce the observed temperature
 
 ## Learning the control policy
 
-The policy is a neural network trained with deep reinforcement learning (DRL): it learns by trial and error on the calibrated model, then is deployed in the house. The learning algorithm itself is model-free; the overall workflow is model-based, since all training experience comes from the calibrated simulator.
+The policy is a neural network trained with deep reinforcement learning (DRL): it learns by trial and error on the surrogate model. The learning algorithm itself is model-free; the overall workflow can be considered model-based, since all training experience comes from the simulator and not from real interactions.
 
 ### Observation and action spaces
 
