@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="490" viewBox="0 0 860 490" role="img" aria-labelledby="title desc">
+  <title id="title">Explained variance and heat pump electricity in the last 100 iterations</title>
+  <desc id="desc">Each dot is a training report. Iteration 926 had the lowest heat pump consumption and negative EV. Iteration 857 had the highest consumption and positive EV.</desc>
+  <style>
+    text { font: 18px Arial, sans-serif; fill: #44586b }
+    .title { font-weight: bold; font-size: 21px; fill: #172738 }
+    .grid { stroke: #dce3ea }
+    .zero { stroke: #576778; stroke-width: 1.5 }
+  </style>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <text x="92.0" y="32.0" text-anchor="start" class="title">Explained variance</text>
+  <path class="grid" d="M92 395.0H828"/>
+  <text x="79.0" y="401.0" text-anchor="end">−1</text>
+  <path class="grid" d="M92 338.3H828"/>
+  <text x="79.0" y="344.3" text-anchor="end">−0.75</text>
+  <path class="grid" d="M92 281.7H828"/>
+  <text x="79.0" y="287.7" text-anchor="end">−0.5</text>
+  <path class="grid" d="M92 225.0H828"/>
+  <text x="79.0" y="231.0" text-anchor="end">−0.25</text>
+  <path class="zero" d="M92 168.3H828"/>
+  <text x="79.0" y="174.3" text-anchor="end">0</text>
+  <path class="grid" d="M92 111.7H828"/>
+  <text x="79.0" y="117.7" text-anchor="end">0.25</text>
+  <path class="grid" d="M92 55.0H828"/>
+  <text x="79.0" y="61.0" text-anchor="end">0.5</text>
+  <path class="grid" d="M92.0 55V395"/>
+  <text x="92.0" y="426.0" text-anchor="middle">0.002</text>
+  <path class="grid" d="M189.6 55V395"/>
+  <text x="189.6" y="426.0" text-anchor="middle">0.005</text>
+  <path class="grid" d="M263.5 55V395"/>
+  <text x="263.5" y="426.0" text-anchor="middle">0.01</text>
+  <path class="grid" d="M337.3 55V395"/>
+  <text x="337.3" y="426.0" text-anchor="middle">0.02</text>
+  <path class="grid" d="M435.0 55V395"/>
+  <text x="435.0" y="426.0" text-anchor="middle">0.05</text>
+  <path class="grid" d="M508.8 55V395"/>
+  <text x="508.8" y="426.0" text-anchor="middle">0.1</text>
+  <path class="grid" d="M582.7 55V395"/>
+  <text x="582.7" y="426.0" text-anchor="middle">0.2</text>
+  <path class="grid" d="M680.3 55V395"/>
+  <text x="680.3" y="426.0" text-anchor="middle">0.5</text>
+  <path class="grid" d="M754.1 55V395"/>
+  <text x="754.1" y="426.0" text-anchor="middle">1</text>
+  <path class="grid" d="M828.0 55V395"/>
+  <text x="828.0" y="426.0" text-anchor="middle">2</text>
+  <text x="460.0" y="467.0" text-anchor="middle">Mean heat pump electricity (kWh/day, log scale)</text>
+  <g fill="#006d69" fill-opacity=".75" stroke="white">
+    <circle cx="628.91" cy="286.77" r="5.3"/>
+    <circle cx="675.69" cy="245.51" r="5.3"/>
+    <circle cx="605.13" cy="288.21" r="5.3"/>
+    <circle cx="680.76" cy="153.85" r="5.3"/>
+    <circle cx="762.75" cy="189.26" r="5.3"/>
+    <circle cx="758.92" cy="247.86" r="5.3"/>
+    <circle cx="614.03" cy="245.96" r="5.3"/>
+    <circle cx="505.03" cy="307.60" r="5.3"/>
+    <circle cx="680.60" cy="292.96" r="5.3"/>
+    <circle cx="462.74" cy="294.16" r="5.3"/>
+    <circle cx="599.11" cy="316.31" r="5.3"/>
+    <circle cx="518.70" cy="269.70" r="5.3"/>
+    <circle cx="587.16" cy="216.60" r="5.3"/>
+    <circle cx="551.82" cy="219.18" r="5.3"/>
+    <circle cx="522.34" cy="254.66" r="5.3"/>
+    <circle cx="604.84" cy="195.20" r="5.3"/>
+    <circle cx="616.58" cy="192.81" r="5.3"/>
+    <circle cx="641.73" cy="195.25" r="5.3"/>
+    <circle cx="725.08" cy="213.07" r="5.3"/>
+    <circle cx="594.84" cy="249.93" r="5.3"/>
+    <circle cx="617.73" cy="254.46" r="5.3"/>
+    <circle cx="463.97" cy="291.90" r="5.3"/>
+    <circle cx="311.67" cy="317.64" r="5.3"/>
+    <circle cx="398.20" cy="336.58" r="5.3"/>
+    <circle cx="530.76" cy="244.44" r="5.3"/>
+    <circle cx="557.85" cy="281.83" r="5.3"/>
+    <circle cx="531.01" cy="294.94" r="5.3"/>
+    <circle cx="527.56" cy="322.96" r="5.3"/>
+    <circle cx="526.66" cy="325.03" r="5.3"/>
+    <circle cx="448.05" cy="325.40" r="5.3"/>
+    <circle cx="347.87" cy="371.06" r="5.3"/>
+    <circle cx="595.78" cy="250.82" r="5.3"/>
+    <circle cx="741.94" cy="150.83" r="5.3"/>
+    <circle cx="624.96" cy="196.43" r="5.3"/>
+    <circle cx="543.32" cy="251.15" r="5.3"/>
+    <circle cx="539.53" cy="316.35" r="5.3"/>
+    <circle cx="474.44" cy="335.83" r="5.3"/>
+    <circle cx="437.08" cy="317.00" r="5.3"/>
+    <circle cx="428.88" cy="334.55" r="5.3"/>
+    <circle cx="502.61" cy="254.08" r="5.3"/>
+    <circle cx="575.42" cy="275.18" r="5.3"/>
+    <circle cx="508.07" cy="274.09" r="5.3"/>
+    <circle cx="488.67" cy="327.03" r="5.3"/>
+    <circle cx="615.31" cy="259.00" r="5.3"/>
+    <circle cx="619.27" cy="250.10" r="5.3"/>
+    <circle cx="645.01" cy="210.31" r="5.3"/>
+    <circle cx="659.32" cy="104.21" r="5.3"/>
+    <circle cx="685.05" cy="173.99" r="5.3"/>
+    <circle cx="502.28" cy="256.40" r="5.3"/>
+    <circle cx="485.61" cy="301.60" r="5.3"/>
+    <circle cx="506.39" cy="278.04" r="5.3"/>
+    <circle cx="587.95" cy="253.10" r="5.3"/>
+    <circle cx="572.61" cy="258.60" r="5.3"/>
+    <circle cx="562.43" cy="260.66" r="5.3"/>
+    <circle cx="563.05" cy="300.49" r="5.3"/>
+    <circle cx="531.19" cy="255.11" r="5.3"/>
+    <circle cx="571.80" cy="264.64" r="5.3"/>
+    <circle cx="511.17" cy="326.94" r="5.3"/>
+    <circle cx="539.09" cy="320.76" r="5.3"/>
+    <circle cx="543.06" cy="269.17" r="5.3"/>
+    <circle cx="577.65" cy="143.60" r="5.3"/>
+    <circle cx="713.22" cy="155.26" r="5.3"/>
+    <circle cx="658.09" cy="238.92" r="5.3"/>
+    <circle cx="567.13" cy="298.50" r="5.3"/>
+    <circle cx="585.35" cy="252.56" r="5.3"/>
+    <circle cx="712.40" cy="298.86" r="5.3"/>
+    <circle cx="561.50" cy="296.05" r="5.3"/>
+    <circle cx="583.36" cy="279.99" r="5.3"/>
+    <circle cx="489.77" cy="321.85" r="5.3"/>
+    <circle cx="379.06" cy="360.99" r="5.3"/>
+    <circle cx="460.15" cy="342.86" r="5.3"/>
+    <circle cx="528.85" cy="329.74" r="5.3"/>
+    <circle cx="591.29" cy="264.68" r="5.3"/>
+    <circle cx="627.77" cy="264.51" r="5.3"/>
+    <circle cx="481.84" cy="305.94" r="5.3"/>
+    <circle cx="755.53" cy="69.17" r="5.3"/>
+    <circle cx="754.87" cy="151.30" r="5.3"/>
+    <circle cx="655.96" cy="208.60" r="5.3"/>
+    <circle cx="617.33" cy="198.28" r="5.3"/>
+    <circle cx="710.48" cy="167.73" r="5.3"/>
+    <circle cx="616.95" cy="230.17" r="5.3"/>
+    <circle cx="410.79" cy="306.61" r="5.3"/>
+    <circle cx="568.83" cy="283.69" r="5.3"/>
+    <circle cx="466.39" cy="325.88" r="5.3"/>
+    <circle cx="223.66" cy="382.93" r="5.3"/>
+    <circle cx="257.87" cy="383.69" r="5.3"/>
+    <circle cx="128.42" cy="382.05" r="5.3"/>
+    <circle cx="340.90" cy="387.40" r="5.3"/>
+    <circle cx="603.45" cy="177.66" r="5.3"/>
+    <circle cx="654.13" cy="224.20" r="5.3"/>
+    <circle cx="472.01" cy="304.76" r="5.3"/>
+    <circle cx="506.42" cy="308.45" r="5.3"/>
+    <circle cx="522.88" cy="319.80" r="5.3"/>
+    <circle cx="331.56" cy="327.05" r="5.3"/>
+    <circle cx="451.84" cy="300.49" r="5.3"/>
+    <circle cx="429.60" cy="310.83" r="5.3"/>
+    <circle cx="469.61" cy="272.00" r="5.3"/>
+    <circle cx="542.53" cy="235.86" r="5.3"/>
+  </g>
+  <text x="146.0" y="295.0" text-anchor="start" class="title">Iteration 926</text>
+  <path d="M146 289H105.29V383.16" stroke="#b64218" fill="none" stroke-width="1.8"/>
+  <g fill="#b64218" stroke="white" stroke-width="1.5">
+    <circle cx="105.29" cy="383.16" r="7"/>
+  </g>
+  <text x="785.0" y="32.0" text-anchor="end" class="title">Iteration 857</text>
+  <path d="M785 26H790.46V89.44" stroke="#b64218" fill="none" stroke-width="1.8"/>
+  <g fill="#b64218" stroke="white" stroke-width="1.5">
+    <circle cx="790.46" cy="89.44" r="7"/>
+  </g>
+</svg>
