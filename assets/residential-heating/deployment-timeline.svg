@@ -1,74 +1,101 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="244" viewBox="0 6 1000 244" role="img" aria-labelledby="title desc">
   <title id="title">Field experiment timeline</title>
-  <desc id="desc">Technical deployment tests from 16 to 22 November 2026, excluded. DRL policy from 23 November to 1 December: 9 benchmark days, target rise to 20°C at 07:00. Transition on 2 December, excluded. On/off baseline with 70°C flow from 3 to 12 December: 9 benchmark days after excluding the 6 December outlier, target rise to 20°C at 06:00. Both stages set back to 18°C from 22:00.</desc>
+  <desc id="desc">Technical deployment tests from 16 to 22 November 2026, excluded. First DRL stage from 23 November to 1 December: 9 benchmark days, target rise to 20°C at 07:00. Transition on 2 December, excluded. On/off baseline with 70°C flow from 3 to 12 December: 9 benchmark days after excluding the 6 December outlier, target rise to 20°C at 06:00. Second DRL stage from 13 to 27 December: 15 benchmark days, target rise to 20°C at 06:00, including a 24-hour absence from 24 December 16:00. All stages set back to 18°C from 22:00.</desc>
   <defs>
     <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f1f5f7"/><path d="M0 0V8" stroke="#c3ced5" stroke-width="3"/></pattern>
   </defs>
-  <rect width="1000" height="250" fill="#fff"/>
+  <rect y="6" width="1000" height="244" fill="#fff"/>
   <g font-family="DejaVu Sans,Arial,sans-serif" fill="#243440">
-    <text x="40" y="28" font-size="20" font-weight="600">Field experiment, 16 November - 12 December 2026</text>
-    <rect x="40" y="62" width="238" height="74" fill="url(#hatch)" stroke="#afc0ca" stroke-width="1.5"/>
-    <rect x="278" y="62" width="306" height="74" fill="#176a98" stroke="#176a98" stroke-width="1.5"/>
-    <rect x="584" y="62" width="34" height="74" fill="url(#hatch)" stroke="#afc0ca" stroke-width="1.5"/>
-    <rect x="618" y="62" width="340" height="74" fill="#858d95" stroke="#858d95" stroke-width="1.5"/>
-    <rect x="720" y="62" width="34" height="74" fill="url(#hatch)" stroke="#afc0ca" stroke-width="1.5"/>
-    <g font-size="16" text-anchor="middle">
-      <text x="159.0" y="94" font-weight="600">Technical tests</text>
-      <text x="159.0" y="116" fill="#526b79">excluded</text>
-      <text x="431.0" y="94" font-weight="600" fill="#fff">DRL policy</text>
-      <text x="431.0" y="116" fill="#fff">9 benchmark days</text>
-      <text x="856.0" y="94" font-weight="600" fill="#fff">On/off, 70°C flow</text>
-      <text x="856.0" y="116" fill="#fff">9 benchmark days</text>
+    <text x="40" y="28" font-size="20" font-weight="600">Field experiment, 16 November - 27 December 2026</text>
+    <rect x="40.0" y="62" width="153.3" height="74" fill="url(#hatch)" stroke="#afc0ca" stroke-width="1.5"/>
+    <rect x="193.3" y="62" width="197.1" height="74" fill="#176a98" stroke="#176a98" stroke-width="1.5"/>
+    <rect x="390.5" y="62" width="21.9" height="74" fill="url(#hatch)" stroke="#afc0ca" stroke-width="1.5"/>
+    <rect x="412.4" y="62" width="219.0" height="74" fill="#858d95" stroke="#858d95" stroke-width="1.5"/>
+    <rect x="478.1" y="62" width="21.9" height="74" fill="url(#hatch)" stroke="#afc0ca" stroke-width="1.5"/>
+    <rect x="631.4" y="62" width="328.6" height="74" fill="#176a98" stroke="#176a98" stroke-width="1.5"/>
+    <rect x="887.0" y="62" width="21.9" height="74" fill="#fff" fill-opacity="0.28"/>
+    <g font-size="14" text-anchor="middle">
+      <text x="116.7" y="94" font-weight="600">Technical tests</text>
+      <text x="116.7" y="116" fill="#526b79">excluded</text>
+      <text x="291.9" y="94" font-weight="600" fill="#fff">DRL policy</text>
+      <text x="291.9" y="116" fill="#fff">9 benchmark days</text>
+      <text x="565.7" y="94" font-weight="600" fill="#fff">On/off, 70°C</text>
+      <text x="565.7" y="116" fill="#fff">9 benchmark days</text>
+      <text x="795.7" y="94" font-weight="600" fill="#fff">DRL policy</text>
+      <text x="795.7" y="116" fill="#fff">15 benchmark days</text>
     </g>
     <g stroke="#8fa7b4" stroke-width="1">
-      <path d="M40 136v8"/>
-      <path d="M74 136v8"/>
-      <path d="M108 136v8"/>
-      <path d="M142 136v8"/>
-      <path d="M176 136v8"/>
-      <path d="M210 136v8"/>
-      <path d="M244 136v8"/>
-      <path d="M278 136v8"/>
-      <path d="M312 136v8"/>
-      <path d="M346 136v8"/>
-      <path d="M380 136v8"/>
-      <path d="M414 136v8"/>
-      <path d="M448 136v8"/>
-      <path d="M482 136v8"/>
-      <path d="M516 136v8"/>
-      <path d="M550 136v8"/>
-      <path d="M584 136v8"/>
-      <path d="M618 136v8"/>
-      <path d="M652 136v8"/>
-      <path d="M686 136v8"/>
-      <path d="M720 136v8"/>
-      <path d="M754 136v8"/>
-      <path d="M788 136v8"/>
-      <path d="M822 136v8"/>
-      <path d="M856 136v8"/>
-      <path d="M890 136v8"/>
-      <path d="M924 136v8"/>
-      <path d="M958 136v8"/>
+      <path d="M40.0 136v8"/>
+      <path d="M61.9 136v8"/>
+      <path d="M83.8 136v8"/>
+      <path d="M105.7 136v8"/>
+      <path d="M127.6 136v8"/>
+      <path d="M149.5 136v8"/>
+      <path d="M171.4 136v8"/>
+      <path d="M193.3 136v8"/>
+      <path d="M215.2 136v8"/>
+      <path d="M237.1 136v8"/>
+      <path d="M259.0 136v8"/>
+      <path d="M281.0 136v8"/>
+      <path d="M302.9 136v8"/>
+      <path d="M324.8 136v8"/>
+      <path d="M346.7 136v8"/>
+      <path d="M368.6 136v8"/>
+      <path d="M390.5 136v8"/>
+      <path d="M412.4 136v8"/>
+      <path d="M434.3 136v8"/>
+      <path d="M456.2 136v8"/>
+      <path d="M478.1 136v8"/>
+      <path d="M500.0 136v8"/>
+      <path d="M521.9 136v8"/>
+      <path d="M543.8 136v8"/>
+      <path d="M565.7 136v8"/>
+      <path d="M587.6 136v8"/>
+      <path d="M609.5 136v8"/>
+      <path d="M631.4 136v8"/>
+      <path d="M653.3 136v8"/>
+      <path d="M675.2 136v8"/>
+      <path d="M697.1 136v8"/>
+      <path d="M719.0 136v8"/>
+      <path d="M741.0 136v8"/>
+      <path d="M762.9 136v8"/>
+      <path d="M784.8 136v8"/>
+      <path d="M806.7 136v8"/>
+      <path d="M828.6 136v8"/>
+      <path d="M850.5 136v8"/>
+      <path d="M872.4 136v8"/>
+      <path d="M894.3 136v8"/>
+      <path d="M916.2 136v8"/>
+      <path d="M938.1 136v8"/>
+      <path d="M960.0 136v8"/>
     </g>
-    <g font-size="14" text-anchor="middle" fill="#526b79">
-      <text x="57.0" y="162">16 Nov</text>
-      <text x="295.0" y="162">23 Nov</text>
-      <text x="567.0" y="162">1 Dec</text>
-      <text x="635.0" y="162">3 Dec</text>
-      <text x="941.0" y="162">12 Dec</text>
+    <g font-size="14" fill="#526b79">
+      <text x="40.0" y="162" text-anchor="start">16 Nov</text>
+      <text x="193.3" y="162" text-anchor="start">23 Nov</text>
+      <text x="390.5" y="162" text-anchor="end">1 Dec</text>
+      <text x="412.4" y="162" text-anchor="start">3 Dec</text>
+      <text x="628.4" y="162" text-anchor="end">12 Dec</text>
+      <text x="634.4" y="162" text-anchor="start">13 Dec</text>
+      <text x="960.0" y="162" text-anchor="end">27 Dec</text>
     </g>
-    <g font-size="14" text-anchor="middle" fill="#526b79">
-      <path d="M601.0 62V54" stroke="#8fa7b4"/>
-      <path d="M737.0 62V54" stroke="#8fa7b4"/>
-      <text x="595.0" y="50" text-anchor="end">2 Dec transition</text>
-      <text x="743.0" y="50" text-anchor="start">6 Dec outlier</text>
+    <g font-size="14" fill="#526b79">
+      <path d="M401.4 62V54" stroke="#8fa7b4"/>
+      <path d="M489.0 62V54" stroke="#8fa7b4"/>
+      <path d="M897.9 62V54" stroke="#8fa7b4"/>
+      <text x="395.4" y="50" text-anchor="end">2 Dec transition</text>
+      <text x="495.0" y="50" text-anchor="start">6 Dec outlier</text>
+      <text x="891.9" y="50" text-anchor="end">24-25 Dec absence</text>
     </g>
-    <path d="M278 192H584" stroke="#176a98" stroke-width="2"/>
-    <path d="M618 192H958" stroke="#858d95" stroke-width="2"/>
+    <path d="M193.3 192H390.5" stroke="#176a98" stroke-width="2"/>
+    <path d="M412.4 192H631.4" stroke="#858d95" stroke-width="2"/>
+    <path d="M631.4 192H960.0" stroke="#176a98" stroke-width="2"/>
     <g font-size="15" text-anchor="middle">
-      <text x="431.0" y="218">20°C from 07:00, 18°C from 22:00</text>
-      <text x="788.0" y="218">20°C from 06:00, 18°C from 22:00</text>
+      <text x="291.9" y="216">20°C from 07:00</text>
+      <text x="291.9" y="236">18°C from 22:00</text>
+      <text x="686.2" y="216">20°C from 06:00</text>
+      <text x="686.2" y="236">18°C from 22:00</text>
     </g>
-    <text x="40" y="218" font-size="15" fill="#526b79">Routine schedule</text>
+    <text x="40" y="216" font-size="15" fill="#526b79">Routine</text>
+    <text x="40" y="236" font-size="15" fill="#526b79">schedule</text>
   </g>
 </svg>
