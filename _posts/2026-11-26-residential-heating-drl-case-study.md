@@ -432,7 +432,7 @@ Last winter, the Siemens REV24 ran the heating as a scheduled on/off controller.
 
 Intervals are 95% prediction intervals for each stage total, widened for day-to-day correlation of the model residuals; bold values exclude zero. Both DRL stages used significantly less heating gas than last winter under the same weather.
 
-This winter's on/off stage also used 6.6% ± 10.8% less, a difference that isn't significant. This part of the gap probably reflects changes other than the controller, such as occupancy, targets or flow temperature, none of which were logged last winter. Fitting last winter's model on other windows (October-March, November-February, December-February) moves the pooled DRL difference to between −9.3% and −13.0%, but the gap between the DRL and on/off stages stays at about 9 points. This is consistent with the in-season estimate of −9.3%.
+This winter's on/off stage also used 6.6% ± 10.8% less, a difference that isn't significant. This part of the gap probably reflects changes other than the controller, such as occupancy, targets or flow temperature, none of which were logged last winter.
 
 ## Towards heat pumps control optimization
 
