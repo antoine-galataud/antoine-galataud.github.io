@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="490" viewBox="0 0 700 490" role="img" aria-labelledby="title desc">
+  <title id="title">Effective single-zone control model</title>
+  <desc id="desc">The calibrated model is a 7.07 by 7.07 metre square, 2.5 metres high, with south and west windows and an equivalent hydronic radiator. It is not the reconstructed house geometry.</desc>
+  <rect width="700" height="490" fill="#fff"/>
+  <g stroke="#536775" stroke-width="2" stroke-linejoin="round">
+    <path d="M115 170 345 65 585 170 355 295Z" fill="#e8edf0"/>
+    <path d="M115 170 355 295 355 405 115 280Z" fill="#cedce4"/>
+    <path d="M355 295 585 170 585 280 355 405Z" fill="#e3ebef"/>
+    <path d="m160 214 95 50v43l-95-50Z" fill="#79b8cf" stroke="#286b87"/>
+    <path d="m405 288 125-68v44l-125 68Z" fill="#79b8cf" stroke="#286b87"/>
+    <path d="m282 302 40 21v53l-40-21Z" fill="#d7a27c" stroke="#a25724"/>
+    <path d="m292 307 0 51m10-45 0 51m10-46 0 51" stroke="#a25724"/>
+  </g>
+  <g fill="#243440" font-family="DejaVu Sans,Arial,sans-serif" text-anchor="middle">
+    <text x="350" y="34" font-size="24">Effective control model</text>
+    <text x="350" y="449" font-size="20">7.07 m x 7.07 m x 2.5 m</text>
+    <text x="350" y="478" font-size="17">One thermal zone; about 50 m&#178; floor area</text>
+    <text x="150" y="340" font-size="17" text-anchor="end">West</text>
+    <text x="535" y="343" font-size="17" text-anchor="start">South</text>
+  </g>
+</svg>
