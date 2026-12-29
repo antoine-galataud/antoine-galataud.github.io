@@ -62,7 +62,7 @@ $$
 A^\pi(s,a) = Q^\pi(s,a) - V^\pi(s).
 $$
 
-On our cold morning, $Q^\pi(s,a)$ is the expected return if we start heating now and then follow the policy. $V^\pi(s)$ is the expected return if the policy makes this decision as well. A positive advantage means starting now does better than the policy usually would, even if it uses more electricity in the short term.
+On our cold morning, $Q^\pi(s,a)$ is the expected return if we start heating now and follow the policy afterwards. $V^\pi(s)$ is the expected return from the same morning if we simply follow the policy, whether it would start heating now or wait. A positive advantage means starting now does better than the policy does on average from that state, even if it uses more electricity in the short term.
 
 With [generalized advantage estimation (GAE)](https://arxiv.org/abs/1506.02438), we compare the value estimate at each step with the reward just received plus the discounted estimate of what's left. GAE combines these prediction errors over successive steps to estimate the advantage $\hat A_t$.
 
